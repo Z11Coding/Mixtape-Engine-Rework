@@ -41,44 +41,45 @@ class PlayStateFunctions
     funk.set('difficultyPath', Difficulty.getFilePath());
     funk.set('difficultyNameTranslation', Difficulty.getString(true));
 
-    funk.set('weekRaw', PlayState.storyWeek);
-    funk.set('week', WeekData.weeksList[PlayState.storyWeek]);
-    funk.set('seenCutscene', PlayState.seenCutscene);
-    funk.set('hasVocals', PlayfieldManager.SONG.needsVoices);
+    // funk.set('weekRaw', PlayState.storyWeek);
+    // funk.set('week', WeekData.weeksList[PlayState.storyWeek]);
+    funk.set('seenCutscene', game.isInCutscene);
+    funk.set('hasVocals', (game.vocals != null));
 
     if (game != null) @:privateAccess
     {
-      var curSection:SwagSection = PlayfieldManager.SONG.notes[MegaManager.conductor.currentMeasure];
-      funk.set('curSection', MegaManager.conductor.currentMeasure);
-      funk.set('curBeat', MegaManager.conductor.currentBeat);
-      funk.set('curStep', MegaManager.conductor.currentStep);
-      funk.set('curDecBeat', MegaManager.conductor.beatLengthMs);
-      funk.set('curDecStep', MegaManager.conductor.stepLengthMs);
+      funk.set('curSection', Conductor.instance.currentMeasure);
+      funk.set('curBeat', Conductor.instance.currentBeat);
+      funk.set('curStep', Conductor.instance.currentStep);
+      funk.set('curDecBeat', Conductor.instance.beatLengthMs);
+      funk.set('curDecStep', Conductor.instance.stepLengthMs);
 
-      funk.set('score', game.comboManager?.songScore);
-      funk.set('misses', game.comboManager?.songMisses);
-      funk.set('hits', game.comboManager?.songHits);
-      funk.set('combo', game.comboManager?.combo);
+      /*funk.set('score', game.comboManager?.songScore);
+        funk.set('misses', game.comboManager?.songMisses);
+        funk.set('hits', game.comboManager?.songHits);
+        funk.set('combo', game.comboManager?.combo);
+       */
       funk.set('deaths', PlayState.deathCounter);
+      /*
 
-      funk.set('rating', game.comboManager?.ratingPercent);
-      funk.set('ratingName', game.comboManager?.ratingName);
-      funk.set('ratingFC', game.comboManager?.ratingFC);
-      funk.set('totalPlayed', game.comboManager?.totalPlayed);
-      funk.set('totalNotesHit', game.comboManager?.totalNotesHit);
+        funk.set('rating', game.comboManager?.ratingPercent);
+        funk.set('ratingName', game.comboManager?.ratingName);
+        funk.set('ratingFC', game.comboManager?.ratingFC);
+        funk.set('totalPlayed', game.comboManager?.totalPlayed);
+        funk.set('totalNotesHit', game.comboManager?.totalNotesHit);
 
-      // Backwards compat
-      funk.set('songScore', game.comboManager?.songScore);
-      funk.set('songMisses', game.comboManager?.songMisses);
-      funk.set('ratingPercent', game.comboManager?.ratingPercent);
+        // Backwards compat
+        funk.set('songScore', game.comboManager?.songScore);
+          funk.set('songMisses', game.comboManager?.songMisses);
+          funk.set('ratingPercent', game.comboManager?.ratingPercent); */
 
-      funk.set('inGameOver', GameOverSubstate.instance != null);
-      funk.set('mustHitSection', curSection != null ? (curSection.mustHitSection == true) : false);
-      funk.set('altAnim', curSection != null ? (curSection.altAnim == true) : false);
-      funk.set('gfSection', curSection != null ? (curSection.gfSection == true) : false);
+      funk.set('inGameOver', game.isPlayerDying);
+      // funk.set('mustHitSection', curSection != null ? (curSection.mustHitSection == true) : false);
+      // funk.set('altAnim', curSection != null ? (curSection.altAnim == true) : false);
+      // funk.set('gfSection', curSection != null ? (curSection.gfSection == true) : false);
 
-      funk.set('healthGainMult', game.healthGain);
-      funk.set('healthLossMult', game.healthLoss);
+      // funk.set('healthGainMult', game.healthGain);
+      // funk.set('healthLossMult', game.healthLoss);
 
       #if FLX_PITCH
       funk.set('playbackRate', game.playbackRate);
@@ -86,62 +87,68 @@ class PlayStateFunctions
       funk.set('playbackRate', 1);
       #end
 
-      funk.set('guitarHeroSustains', game.guitarHeroSustains);
-      funk.set('instakillOnMiss', game.instakillOnMiss);
+      // funk.set('guitarHeroSustains', game.guitarHeroSustains);
+      // funk.set('instakillOnMiss', game.instakillOnMiss);
       funk.set('botPlay', game.isBotPlayMode);
       funk.set('practice', game.isPracticeMode);
 
       // Default character data
-      funk.set('defaultBoyfriendX', game.BF_X);
-      funk.set('defaultBoyfriendY', game.BF_Y);
-      funk.set('defaultOpponentX', game.DAD_X);
-      funk.set('defaultOpponentY', game.DAD_Y);
-      funk.set('defaultGirlfriendX', game.GF_X);
-      funk.set('defaultGirlfriendY', game.GF_Y);
+      /*funk.set('defaultBoyfriendX', game.BF_X);
+        funk.set('defaultBoyfriendY', game.BF_Y);
+        funk.set('defaultOpponentX', game.DAD_X);
+        funk.set('defaultOpponentY', game.DAD_Y);
+        funk.set('defaultGirlfriendX', game.GF_X);
+        funk.set('defaultGirlfriendY', game.GF_Y); */
 
-      funk.set('boyfriendName', game.boyfriend != null ? game.boyfriend.curCharacter : PlayfieldManager.SONG.player1);
-      funk.set('dadName', game.dad != null ? game.dad.curCharacter : PlayfieldManager.SONG.player2);
-      funk.set('gfName', game.gf != null ? game.gf.curCharacter : PlayfieldManager.SONG.gfVersion);
+      funk.set(
+        'boyfriendName',
+        game.currentStage?.getBoyfriend() != null ? game.currentStage?.getBoyfriend()?.characterId : game.currentChart?.characters.player
+      );
+      funk.set('dadName', game.currentStage?.getDad() != null ? game.currentStage?.getDad()?.characterId : game.currentChart?.characters.opponent);
+      funk.set(
+        'gfName',
+        game.currentStage?.getGirlfriend() != null ? game.currentStage?.getGirlfriend()?.characterId : game.currentChart?.characters.girlfriend
+      );
 
       // Noteskin/Splash
-      funk.set('noteSkin', ClientPrefs.data.noteSkin);
-      funk.set('noteSkinPostfix', Note.getNoteSkinPostfix());
-      funk.set('splashSkin', ClientPrefs.data.splashSkin);
-      funk.set('splashSkinPostfix', NoteSplash.getSplashSkinPostfix());
-      funk.set('splashAlpha', ClientPrefs.data.splashAlpha);
+      /*funk.set('noteSkin', ClientPrefs.data.noteSkin);
+        funk.set('noteSkinPostfix', Note.getNoteSkinPostfix());
+        funk.set('splashSkin', ClientPrefs.data.splashSkin);
+        funk.set('splashSkinPostfix', NoteSplash.getSplashSkinPostfix());
+        funk.set('splashAlpha', ClientPrefs.data.splashAlpha); */
     }
 
     // stupid bietch ass functions
-    Lua_helper.add_callback(lua, "addScore", function(value:Int = 0)
-    {
-      game.comboManager.songScore += value;
-      game.comboManager.RecalculateRating();
-    });
-    Lua_helper.add_callback(lua, "addMisses", function(value:Int = 0)
-    {
-      game.comboManager.songMisses += value;
-      game.comboManager.RecalculateRating();
-    });
-    Lua_helper.add_callback(lua, "addHits", function(value:Int = 0)
-    {
-      game.comboManager.songHits += value;
-      game.comboManager.RecalculateRating();
-    });
-    Lua_helper.add_callback(lua, "setScore", function(value:Int = 0)
-    {
-      game.comboManager.songScore = value;
-      game.comboManager.RecalculateRating();
-    });
-    Lua_helper.add_callback(lua, "setMisses", function(value:Int = 0)
-    {
-      game.comboManager.songMisses = value;
-      game.comboManager.RecalculateRating();
-    });
-    Lua_helper.add_callback(lua, "setHits", function(value:Int = 0)
-    {
-      game.comboManager.songHits = value;
-      game.comboManager.RecalculateRating();
-    });
+    /*Lua_helper.add_callback(lua, "addScore", function(value:Int = 0)
+      {
+        game.comboManager.songScore += value;
+        game.comboManager.RecalculateRating();
+      });
+      Lua_helper.add_callback(lua, "addMisses", function(value:Int = 0)
+      {
+        game.comboManager.songMisses += value;
+        game.comboManager.RecalculateRating();
+      });
+      Lua_helper.add_callback(lua, "addHits", function(value:Int = 0)
+      {
+        game.comboManager.songHits += value;
+        game.comboManager.RecalculateRating();
+      });
+      Lua_helper.add_callback(lua, "setScore", function(value:Int = 0)
+      {
+        game.comboManager.songScore = value;
+        game.comboManager.RecalculateRating();
+      });
+      Lua_helper.add_callback(lua, "setMisses", function(value:Int = 0)
+      {
+        game.comboManager.songMisses = value;
+        game.comboManager.RecalculateRating();
+      });
+      Lua_helper.add_callback(lua, "setHits", function(value:Int = 0)
+      {
+        game.comboManager.songHits = value;
+        game.comboManager.RecalculateRating();
+    });*/
     Lua_helper.add_callback(lua, "setHealth", function(value:Float = 1) game.health = value);
     Lua_helper.add_callback(lua, "addHealth", function(value:Float = 0) game.health += value);
     Lua_helper.add_callback(lua, "damage", function(value:Float = 0, ?lethal:Bool = true, ?causeOfDeath:String = null)
@@ -179,26 +186,26 @@ class PlayStateFunctions
     });
     Lua_helper.add_callback(lua, "getHealth", function() return game.health);
 
-    Lua_helper.add_callback(lua, "addCharacterToList", function(name:String, type:String)
-    {
-      var charType:Int = 0;
-      switch (type.toLowerCase())
+    /*Lua_helper.add_callback(lua, "addCharacterToList", function(name:String, type:String)
       {
-        case 'dad':
-          charType = 1;
-        case 'gf' | 'girlfriend':
-          charType = 2;
-      }
-      game.addCharacterToList(name, charType);
-    });
+        var charType:Int = 0;
+        switch (type.toLowerCase())
+        {
+          case 'dad':
+            charType = 1;
+          case 'gf' | 'girlfriend':
+            charType = 2;
+        }
+        game.addCharacterToList(name, charType);
+      });
 
-    // others
-    Lua_helper.add_callback(lua, "triggerEvent", function(name:String, ?value1:String = '', ?value2:String = '')
-    {
-      game.triggerEvent(name, value1, value2, Conductor.songPosition);
-      // trace('Triggered event: ' + name + ', ' + value1 + ', ' + value2);
-      return true;
-    });
+      // others
+      Lua_helper.add_callback(lua, "triggerEvent", function(name:String, ?value1:String = '', ?value2:String = '')
+        {
+          game.triggerEvent(name, value1, value2, Conductor.songPosition);
+          // trace('Triggered event: ' + name + ', ' + value1 + ', ' + value2);
+          return true;
+    });*/
 
     Lua_helper.add_callback(lua, "startCountdown", function()
     {
@@ -207,140 +214,127 @@ class PlayStateFunctions
     });
     Lua_helper.add_callback(lua, "endSong", function()
     {
-      MegaManager.playfield.killDaNotes();
       game.endSong();
       return true;
     });
     Lua_helper.add_callback(lua, "restartSong", function(?skipTransition:Bool = false)
     {
-      game.persistentUpdate = false;
-      FlxG.camera.followLerp = 0;
-      PauseSubState.restartSong(skipTransition);
+      game.needsReset = true;
       return true;
     });
-    Lua_helper.add_callback(lua, "exitSong", function(?skipTransition:Bool = false)
-    {
-      if (skipTransition)
-      {
-        FlxTransitionableState.skipNextTransIn = true;
-        FlxTransitionableState.skipNextTransOut = true;
-      }
+    /*Lua_helper.add_callback(lua, "exitSong", function(?skipTransition:Bool = false)
+        {
+          if (skipTransition)
+          {
+            FlxTransitionableState.skipNextTransIn = true;
+            FlxTransitionableState.skipNextTransOut = true;
+          }
 
-      if (PlayState.isStoryMode) MusicBeatState.switchState(new StoryMenuState());
-      else
-        FreeplayManager.openFreeplay();
+          if (PlayState.isStoryMode) MusicBeatState.switchState(new StoryMenuState());
+          else
+            FreeplayManager.openFreeplay();
+          return true;
+      });
+      Lua_helper.add_callback(lua, "getCharacterX", function(type:String)
+        {
+          switch (type.toLowerCase())
+          {
+            case 'dad' | 'opponent':
+              return game.dadGroup.x;
+            case 'gf' | 'girlfriend':
+              return game.gfGroup.x;
+            default:
+              return game.boyfriendGroup.x;
+          }
+        });
+        Lua_helper.add_callback(lua, "setCharacterX", function(type:String, value:Float)
+        {
+          switch (type.toLowerCase())
+          {
+            case 'dad' | 'opponent':
+              game.dadGroup.x = value;
+            case 'gf' | 'girlfriend':
+              game.gfGroup.x = value;
+            default:
+              game.boyfriendGroup.x = value;
+          }
+        });
+        Lua_helper.add_callback(lua, "getCharacterY", function(type:String)
+        {
+          switch (type.toLowerCase())
+          {
+            case 'dad' | 'opponent':
+              return game.dadGroup.y;
+            case 'gf' | 'girlfriend':
+              return game.gfGroup.y;
+            default:
+              return game.boyfriendGroup.y;
+          }
+        });
+        Lua_helper.add_callback(lua, "setCharacterY", function(type:String, value:Float)
+        {
+          switch (type.toLowerCase())
+          {
+            case 'dad' | 'opponent':
+              game.dadGroup.y = value;
+            case 'gf' | 'girlfriend':
+              game.gfGroup.y = value;
+            default:
+              game.boyfriendGroup.y = value;
+          }
+        });
+        Lua_helper.add_callback(lua, "cameraSetTarget", function(target:String)
+          {
+            switch (target.trim().toLowerCase())
+            {
+              case 'gf', 'girlfriend':
+                game.moveCameraToGirlfriend();
+              case 'dad', 'opponent':
+                game.moveCamera(true);
+              default:
+                game.moveCamera(false);
+            }
+    });*/
 
-      #if DISCORD_ALLOWED DiscordClient.resetClientID(); #end
-
-      MusicManager.playMenuMusic();
-      PlayState.changedDifficulty = false;
-      PlayState.chartingMode = false;
-      game.transitioning = true;
-      FlxG.camera.followLerp = 0;
-      Mods.loadTopMod();
-      return true;
-    });
-
-    Lua_helper.add_callback(lua, "getCharacterX", function(type:String)
-    {
-      switch (type.toLowerCase())
-      {
-        case 'dad' | 'opponent':
-          return game.dadGroup.x;
-        case 'gf' | 'girlfriend':
-          return game.gfGroup.x;
-        default:
-          return game.boyfriendGroup.x;
-      }
-    });
-    Lua_helper.add_callback(lua, "setCharacterX", function(type:String, value:Float)
-    {
-      switch (type.toLowerCase())
-      {
-        case 'dad' | 'opponent':
-          game.dadGroup.x = value;
-        case 'gf' | 'girlfriend':
-          game.gfGroup.x = value;
-        default:
-          game.boyfriendGroup.x = value;
-      }
-    });
-    Lua_helper.add_callback(lua, "getCharacterY", function(type:String)
-    {
-      switch (type.toLowerCase())
-      {
-        case 'dad' | 'opponent':
-          return game.dadGroup.y;
-        case 'gf' | 'girlfriend':
-          return game.gfGroup.y;
-        default:
-          return game.boyfriendGroup.y;
-      }
-    });
-    Lua_helper.add_callback(lua, "setCharacterY", function(type:String, value:Float)
-    {
-      switch (type.toLowerCase())
-      {
-        case 'dad' | 'opponent':
-          game.dadGroup.y = value;
-        case 'gf' | 'girlfriend':
-          game.gfGroup.y = value;
-        default:
-          game.boyfriendGroup.y = value;
-      }
-    });
-    Lua_helper.add_callback(lua, "cameraSetTarget", function(target:String)
-    {
-      switch (target.trim().toLowerCase())
-      {
-        case 'gf', 'girlfriend':
-          game.moveCameraToGirlfriend();
-        case 'dad', 'opponent':
-          game.moveCamera(true);
-        default:
-          game.moveCamera(false);
-      }
-    });
-
-    Lua_helper.add_callback(lua, "setCameraFollowPoint", function(x:Float, y:Float) game.camFollow.setPosition(x, y));
+    Lua_helper.add_callback(lua, "setCameraFollowPoint", function(x:Float, y:Float) game.cameraFollowPoint.setPosition(x, y));
     Lua_helper.add_callback(lua, "addCameraFollowPoint", function(?x:Float = 0, ?y:Float = 0)
     {
-      game.camFollow.x += x;
-      game.camFollow.y += y;
+      game.cameraFollowPoint.x += x;
+      game.cameraFollowPoint.y += y;
     });
-    Lua_helper.add_callback(lua, "getCameraFollowX", () -> game.camFollow.x);
-    Lua_helper.add_callback(lua, "getCameraFollowY", () -> game.camFollow.y);
+    Lua_helper.add_callback(lua, "getCameraFollowX", () -> game.cameraFollowPoint.x);
+    Lua_helper.add_callback(lua, "getCameraFollowY", () -> game.cameraFollowPoint.y);
 
-    Lua_helper.add_callback(lua, "setRatingPercent", function(value:Float)
-    {
-      game.comboManager.ratingPercent = value;
-      game.setOnScripts('rating', game.comboManager.ratingPercent);
-    });
-    Lua_helper.add_callback(lua, "setRatingName", function(value:String)
-    {
-      game.comboManager.ratingName = value;
-      game.setOnScripts('ratingName', game.comboManager.ratingName);
-    });
-    Lua_helper.add_callback(lua, "setRatingFC", function(value:String)
-    {
-      game.comboManager.ratingFC = value;
-      game.setOnScripts('ratingFC', game.comboManager.ratingFC);
-    });
+    /*Lua_helper.add_callback(lua, "setRatingPercent", function(value:Float)
+      {
+        game.comboManager.ratingPercent = value;
+        game.setOnScripts('rating', game.comboManager.ratingPercent);
+      });
+      Lua_helper.add_callback(lua, "setRatingName", function(value:String)
+      {
+        game.comboManager.ratingName = value;
+        game.setOnScripts('ratingName', game.comboManager.ratingName);
+      });
+      Lua_helper.add_callback(lua, "setRatingFC", function(value:String)
+      {
+        game.comboManager.ratingFC = value;
+        game.setOnScripts('ratingFC', game.comboManager.ratingFC);
+    });*/
 
     Lua_helper.add_callback(lua, "characterDance", function(character:String)
     {
       switch (character.toLowerCase())
       {
         case 'dad':
-          game.dad.dance();
+          game.currentStage?.getDad()?.dance(true);
         case 'gf' | 'girlfriend':
-          if (game.gf != null) game.gf.dance();
+          if (game.currentStage?.gf != null) game.currentStage?.getGirlfriend()?.dance(true);
         default:
-          game.boyfriend.dance();
+          game.currentStage?.getBoyfriend()?.dance(true);
       }
     });
 
-    Lua_helper.add_callback(lua, "updateScoreText", function() game.updateScoreText());
+    // Lua_helper.add_callback(lua, "updateScoreText", function() game.updateScoreText());
 
     Lua_helper.add_callback(lua, "setHealthBarColors", function(left:String, right:String)
     {
@@ -348,7 +342,7 @@ class PlayStateFunctions
       var right_color:Null<FlxColor> = null;
       if (left != null && left != '') left_color = FlxColor.fromString(left);
       if (right != null && right != '') right_color = FlxColor.fromString(right);
-      game.healthBar.setColors(left_color, right_color);
+      // game.healthBar.set_color(left_color, right_color);
     });
     Lua_helper.add_callback(lua, "setTimeBarColors", function(left:String, right:String)
     {
@@ -356,50 +350,16 @@ class PlayStateFunctions
       var right_color:Null<FlxColor> = null;
       if (left != null && left != '') left_color = FlxColor.fromString(left);
       if (right != null && right != '') right_color = FlxColor.fromString(right);
-      game.timeBar.setColors(left_color, right_color);
+      // game.timeBar.setColors(left_color, right_color);
     });
 
     Lua_helper.add_callback(lua, "startDialogue", function(dialogueFile:String, ?music:String = null)
     {
-      var path:String;
-      var songPath:String = Paths.formatToSongPath(Song.loadedSongName);
-      #if TRANSLATIONS_ALLOWED
-      path = Paths.getPath('data/$songPath/${dialogueFile}.json', TEXT);
-      #if MODS_ALLOWED
-      if (!FileSystem.exists(path))
-      #else
-      if (!Assets.exists(path, TEXT))
-      #end
-      #end
-      path = Paths.getPath('data/$songPath/$dialogueFile.json', TEXT);
-
-      FunkinLua.luaTrace('startDialogue: Trying to load dialogue: ' + path);
-
-      #if MODS_ALLOWED
-      if (FileSystem.exists(path))
-      #else
-      if (Assets.exists(path, TEXT))
-      #end
-      {
-        var shit:DialogueFile = DialogueBoxPsych.parseDialogue(path);
-        if (shit.dialogue.length > 0)
-        {
-          game.startDialogue(shit, music);
-          FunkinLua.luaTrace('startDialogue: Successfully loaded dialogue', false, false, FlxColor.GREEN);
-          return true;
-        }
-        else
-          FunkinLua.luaTrace('startDialogue: Your dialogue file is badly formatted!', false, false, FlxColor.RED);
-      }
-    else
-    {
-      FunkinLua.luaTrace('startDialogue: Dialogue file not found', false, false, FlxColor.RED);
-      if (game.endingSong) game.endSong();
-      else
-        game.startCountdown();
-    }
-      return false;
+      PlayState.instance.startConversation(dialogueFile);
+      // if (music != null) FlxG.sound.play(Paths.music(music), 1, true);
+      return true;
     });
+
     Lua_helper.add_callback(
       lua,
       "startVideo",
@@ -422,11 +382,11 @@ class PlayStateFunctions
         }
         return false;
         #else
-        PlayState.instance.inCutscene = true;
+        PlayState.instance.isInCutscene = true;
         new FlxTimer().start(0.1, function(tmr:FlxTimer)
         {
-          PlayState.instance.inCutscene = false;
-          if (game.endingSong) game.endSong();
+          PlayState.instance.isInCutscene = false;
+          if (game.isSongEnd) game.endSong();
           else
             game.startCountdown();
         });
