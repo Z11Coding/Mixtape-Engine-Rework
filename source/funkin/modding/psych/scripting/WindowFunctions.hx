@@ -1,212 +1,267 @@
 package funkin.modding.psych.scripting;
 
-import backend.window.*;
-import openfl.Lib;
+import funkin.util.platform.NativeAPI;
+import funkin.util.platform.NativeAPI.MessageBoxIcon;
+import funkin.util.platform.WindowUtil;
+import llua.Lua.Lua_helper;
 
 class WindowFunctions
 {
   public static function implement(funk:FunkinLua)
   {
     var lua = funk.lua;
-    var game:PlayState = PlayState.instance;
 
     #if windows
+    var window = lime.app.Application.current.window;
+    var initialX:Int = window.x;
+    var initialY:Int = window.y;
+    var initialWidth:Int = window.width;
+    var initialHeight:Int = window.height;
+    var initialOpacity:Float = window.opacity;
+    var initialTitle:String = window.title;
+    var baseTitle:String = initialTitle;
+    var titlePrefix:String = '';
+    var titleSuffix:String = '';
+
+    function updateTitle():Void
+    {
+      WindowUtil.setWindowTitle(titlePrefix + baseTitle + titleSuffix);
+    }
+
+    function reportUnsupported(name:String):Void
+    {
+      FlxG.log.warn('$name is not supported by the current Windows platform helpers.');
+    }
+
     Lua_helper.add_callback(lua, "setWindowOppacity", function(num:Float)
     {
-      CppAPI.setWindowOppacity(num);
+      window.opacity = num;
     });
 
     Lua_helper.add_callback(lua, "setWallpaper", function(path:String)
     {
-      CppAPI.setWallpaper(path);
+      reportUnsupported('setWallpaper');
     });
 
-    Lua_helper.add_callback(lua, "hideTaskbar", function(path:String)
+    Lua_helper.add_callback(lua, "hideTaskbar", function()
     {
-      CppAPI.hideTaskbar();
+      reportUnsupported('hideTaskbar');
     });
 
-    Lua_helper.add_callback(lua, "restoreTaskbar", function(path:String)
+    Lua_helper.add_callback(lua, "restoreTaskbar", function()
     {
-      CppAPI.restoreTaskbar();
+      reportUnsupported('restoreTaskbar');
     });
 
-    Lua_helper.add_callback(lua, "hideWindows", function(path:String)
+    Lua_helper.add_callback(lua, "hideWindows", function()
     {
-      CppAPI.hideWindows();
+      reportUnsupported('hideWindows');
     });
 
-    Lua_helper.add_callback(lua, "restoreWindows", function(path:String)
+    Lua_helper.add_callback(lua, "restoreWindows", function()
     {
-      CppAPI.restoreWindows();
+      reportUnsupported('restoreWindows');
     });
 
     Lua_helper.add_callback(lua, "resetTransparency", function()
     {
-      CppAPI.reset();
+      reportUnsupported('resetTransparency');
     });
 
     Lua_helper.add_callback(lua, "windowX", function()
     {
-      return Window.x;
+      return window.x;
     });
 
     Lua_helper.add_callback(lua, "windowY", function()
     {
-      return Window.y;
+      return window.y;
     });
 
     Lua_helper.add_callback(lua, "windowWidth", function()
     {
-      return Window.width;
+      return window.width;
     });
 
     Lua_helper.add_callback(lua, "windowHeight", function()
     {
-      return Window.height;
+      return window.height;
     });
 
     Lua_helper.add_callback(lua, "windowTitle", function()
     {
-      return Window.title;
+      return window.title;
     });
 
     Lua_helper.add_callback(lua, "windowReset", function()
     {
-      WindowUtils.resetTitle();
-      Window.reset();
+      window.x = initialX;
+      window.y = initialY;
+      window.resize(initialWidth, initialHeight);
+      window.opacity = initialOpacity;
+      baseTitle = initialTitle;
+      titlePrefix = '';
+      titleSuffix = '';
+      updateTitle();
     });
 
     Lua_helper.add_callback(lua, "windowSetPos", function(x:Int, y:Int)
     {
-      Window.setPos(x, y);
+      window.x = x;
+      window.y = y;
     });
 
     Lua_helper.add_callback(lua, "windowSetSize", function(width:Int, height:Int)
     {
-      Window.setSize(width, height);
+      window.resize(width, height);
     });
 
     Lua_helper.add_callback(lua, "windowPopup", function(message:String, title:String)
     {
-      Window.alert(message, title);
+      NativeAPI.showMessageBox(title, message, MessageBoxIcon.MSG_INFORMATION);
     });
 
     Lua_helper.add_callback(lua, "setWindowTitle", function(title:String)
     {
-      WindowUtils.winTitle = title;
+      baseTitle = title;
+      updateTitle();
     });
 
     Lua_helper.add_callback(lua, "setWindowPrefix", function(title:String)
     {
-      WindowUtils.prefix = title;
+      titlePrefix = title;
+      updateTitle();
     });
 
     Lua_helper.add_callback(lua, "setWindowSuffix", function(title:String)
     {
-      WindowUtils.suffix = title;
+      titleSuffix = title;
+      updateTitle();
+    });
+
+    Lua_helper.add_callback(lua, "setWindowDarkMode", function(enabled:Bool)
+    {
+      NativeAPI.setDarkMode(window.title, enabled);
+    });
+
+    Lua_helper.add_callback(lua, "getTotalRam", function()
+    {
+      return NativeAPI.getPhysicallyInstalledSystemMemory(true);
     });
 
     Lua_helper.add_callback(lua, "setTransparency", function(color:Int, ?winName:String)
     {
-      CppAPI.setTransparency(winName, color);
+      reportUnsupported('setTransparency');
     });
 
-    // Process Priority Functions
     Lua_helper.add_callback(lua, "setProcessPriority", function(priority:Int)
     {
-      return CppAPI.setPriority(priority);
+      reportUnsupported('setProcessPriority');
+      return false;
     });
 
     Lua_helper.add_callback(lua, "getProcessPriority", function()
     {
-      return CppAPI.getPriority();
+      reportUnsupported('getProcessPriority');
+      return -1;
     });
 
     Lua_helper.add_callback(lua, "getProcessPriorityString", function()
     {
-      return CppAPI.getPriorityString();
+      reportUnsupported('getProcessPriorityString');
+      return "Unknown";
     });
 
     Lua_helper.add_callback(lua, "setProcessPriorityString", function(priorityString:String)
     {
-      return CppAPI.setPriorityString(priorityString);
+      reportUnsupported('setProcessPriorityString');
+      return false;
     });
 
     Lua_helper.add_callback(lua, "resetProcessPriorityToNormal", function()
     {
-      return CppAPI.resetPriorityToNormal();
+      reportUnsupported('resetProcessPriorityToNormal');
+      return false;
     });
 
     Lua_helper.add_callback(lua, "startProcessPriorityMonitoring", function(?targetPriority:Int = 2, ?forceLock:Bool = false, ?monitorIntervalMs:Float = 1000)
     {
-      CppAPI.startPriorityMonitoring(targetPriority, forceLock, monitorIntervalMs);
+      reportUnsupported('startProcessPriorityMonitoring');
     });
 
     Lua_helper.add_callback(lua, "stopProcessPriorityMonitoring", function()
     {
-      CppAPI.stopPriorityMonitoring();
+      reportUnsupported('stopProcessPriorityMonitoring');
     });
 
     Lua_helper.add_callback(lua, "isProcessPriorityMonitoring", function()
     {
-      return CppAPI.isMonitoring();
+      reportUnsupported('isProcessPriorityMonitoring');
+      return false;
     });
 
     Lua_helper.add_callback(lua, "isProcessPriorityForceLockEnabled", function()
     {
-      return CppAPI.isForceLockEnabled();
+      reportUnsupported('isProcessPriorityForceLockEnabled');
+      return false;
     });
 
     Lua_helper.add_callback(lua, "getProcessPriorityTarget", function()
     {
-      return CppAPI.getTargetPriority();
+      reportUnsupported('getProcessPriorityTarget');
+      return -1;
     });
 
     Lua_helper.add_callback(lua, "setProcessPriorityTarget", function(priority:Int)
     {
-      CppAPI.setTargetPriority(priority);
+      reportUnsupported('setProcessPriorityTarget');
     });
 
     Lua_helper.add_callback(lua, "setProcessPriorityForceLock", function(enabled:Bool, ?targetPriority:Int)
     {
-      CppAPI.setForceLock(enabled, targetPriority);
+      reportUnsupported('setProcessPriorityForceLock');
     });
 
-    // Efficiency Mode Functions
     Lua_helper.add_callback(lua, "enableEfficiencyMode", function()
     {
-      return backend.window.EfficiencyMode.setEfficiencyMode(true);
+      reportUnsupported('enableEfficiencyMode');
+      return false;
     });
 
     Lua_helper.add_callback(lua, "disableEfficiencyMode", function()
     {
-      return backend.window.EfficiencyMode.setEfficiencyMode(false);
+      reportUnsupported('disableEfficiencyMode');
+      return false;
     });
 
     Lua_helper.add_callback(lua, "toggleEfficiencyMode", function()
     {
-      return backend.window.EfficiencyMode.toggle();
+      reportUnsupported('toggleEfficiencyMode');
+      return false;
     });
 
     Lua_helper.add_callback(lua, "isEfficiencyModeActive", function()
     {
-      return backend.window.EfficiencyMode.isActive();
+      reportUnsupported('isEfficiencyModeActive');
+      return false;
     });
 
     Lua_helper.add_callback(lua, "isEfficiencyModeSupported", function()
     {
-      return backend.window.EfficiencyMode.isSupported();
+      reportUnsupported('isEfficiencyModeSupported');
+      return false;
     });
 
     Lua_helper.add_callback(lua, "getEfficiencyModeStatus", function()
     {
-      return backend.window.EfficiencyMode.getStatusString();
+      reportUnsupported('getEfficiencyModeStatus');
+      return 'Not supported by the current Windows platform helpers.';
     });
 
     Lua_helper.add_callback(lua, "getEfficiencyModeDescription", function()
     {
-      return backend.window.EfficiencyMode.getDescription();
+      reportUnsupported('getEfficiencyModeDescription');
+      return 'Not supported by the current Windows platform helpers.';
     });
     #end
   }

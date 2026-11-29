@@ -781,22 +781,22 @@ class Constants
   /**
    * The path where our save data will be stored.
    */
-  public static inline final SAVE_PATH:String = 'FunkinCrew';
+  public static inline final SAVE_PATH:String = 'MixtapeCrew';
 
   /**
    * The name of our save slot.
    */
-  public static inline final SAVE_NAME:String = 'Funkin';
+  public static inline final SAVE_NAME:String = 'MixtapeV5';
 
   /**
    * The legacy path where our save data was saved. Used for backwards compatibility.
    */
-  public static inline final SAVE_PATH_LEGACY:String = 'ninjamuffin99';
+  public static inline final SAVE_PATH_LEGACY:String = 'z11gaming';
 
   /**
    * The legacy save slot name, used for backwards compatibility.
    */
-  public static inline final SAVE_NAME_LEGACY:String = 'funkin';
+  public static inline final SAVE_NAME_LEGACY:String = 'mixtape';
 
   /**
    * We always use this save slot.

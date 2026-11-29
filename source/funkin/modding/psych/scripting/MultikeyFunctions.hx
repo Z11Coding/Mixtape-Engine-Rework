@@ -1,5 +1,7 @@
 package funkin.modding.psych.scripting;
 
+import funkin.modding.psych.scripting.FunkinLua;
+
 // for later use
 class MultikeyFunctions
 {

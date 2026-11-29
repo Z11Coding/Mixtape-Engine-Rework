@@ -1,5 +1,13 @@
 package funkin.modding.psych.scripting;
 
+import flixel.FlxG;
+import flixel.FlxSprite;
+import flixel.util.FlxColor;
+import funkin.assets.Assets;
+import funkin.assets.Paths;
+import funkin.modding.psych.scripting.FunkinLua;
+import funkin.modding.psych.scripting.LuaUtils;
+import llua.Lua.Lua_helper;
 #if (!flash && sys)
 import flixel.addons.display.FlxRuntimeShader;
 #end
@@ -12,8 +20,6 @@ class ShaderFunctions
     // shader shit
     funk.addLocalCallback("initLuaShader", function(name:String)
     {
-      if (!ClientPrefs.data.shaders) return false;
-
       #if (!flash && MODS_ALLOWED && sys)
       return funk.initLuaShader(name);
       #else
@@ -24,8 +30,6 @@ class ShaderFunctions
 
     funk.addLocalCallback("setSpriteShader", function(obj:String, shader:String)
     {
-      if (!ClientPrefs.data.shaders) return false;
-
       #if (!flash && MODS_ALLOWED && sys)
       if (!funk.runtimeShaders.exists(shader) && !funk.initLuaShader(shader))
       {
@@ -43,7 +47,7 @@ class ShaderFunctions
       if (leObj != null)
       {
         var arr:Array<String> = funk.runtimeShaders.get(shader);
-        leObj.shader = new shaders.ErrorHandledShader.ErrorHandledRuntimeShader(shader, arr[0], arr[1]);
+        leObj.shader = new FlxRuntimeShader(arr[0], arr[1]);
         return true;
       }
       #else
@@ -268,11 +272,10 @@ class ShaderFunctions
       }
 
       // trace('bitmapdatapath: $bitmapdataPath');
-      var value = Paths.image(bitmapdataPath);
-      if (value != null && value.bitmap != null)
+      var bitmapPath = Paths.image(bitmapdataPath, false);
+      if (bitmapPath != null && bitmapPath.exists())
       {
-        // trace('Found bitmapdata. Width: ${value.bitmap.width} Height: ${value.bitmap.height}');
-        shader.setSampler2D(prop, value.bitmap);
+        shader.setBitmapData(prop, Assets.getBitmapData(bitmapPath));
         return true;
       }
       return false;

@@ -1,5 +1,17 @@
 package funkin.modding.psych.scripting;
 
+import flixel.text.FlxText;
+import flixel.text.FlxText.FlxTextAlign;
+import flixel.text.FlxText.FlxTextBorderStyle;
+import flixel.util.FlxColor;
+import funkin.assets.Paths;
+import funkin.modding.psych.scripting.CustomSubstate;
+import funkin.modding.psych.scripting.FunkinLua;
+import funkin.modding.psych.scripting.LuaUtils;
+import funkin.play.PlayState;
+import funkin.ui.MusicBeatState;
+import llua.Lua.Lua_helper;
+
 class TextFunctions
 {
   public static function implement(funk:FunkinLua)
@@ -11,7 +23,7 @@ class TextFunctions
 
       LuaUtils.destroyObject(tag);
       var leText:FlxText = new FlxText(x, y, width, text, 16);
-      leText.setFormat(Paths.font("vcr.ttf"), 16, FlxColor.WHITE, CENTER, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
+      leText.setFormat(Paths.font("vcr.ttf"), 16, FlxColor.WHITE, FlxTextAlign.CENTER, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
       if (PlayState.instance != null) leText.cameras = [PlayState.instance.camHUD];
       leText.scrollFactor.set();
       leText.borderSize = 2;
@@ -102,10 +114,10 @@ class TextFunctions
       )) : LuaUtils.getObjectDirectly(split[0]);
       if (obj != null)
       {
-        CoolUtil.setTextBorderFromString(obj, (size > 0 ? style : 'none'));
+        obj.borderStyle = getBorderStyle(size > 0 ? style : 'none');
         if (size > 0) obj.borderSize = size;
 
-        obj.borderColor = CoolUtil.colorFromString(color);
+        obj.borderColor = FlxColor.fromString(color);
         return true;
       }
       FunkinLua.luaTrace("setTextBorder: Object " + tag + " doesn't exist!", false, false, FlxColor.RED);
@@ -120,7 +132,7 @@ class TextFunctions
       )) : LuaUtils.getObjectDirectly(split[0]);
       if (obj != null)
       {
-        obj.color = CoolUtil.colorFromString(color);
+        obj.color = FlxColor.fromString(color);
         return true;
       }
       FunkinLua.luaTrace("setTextColor: Object " + tag + " doesn't exist!", false, false, FlxColor.RED);
@@ -257,5 +269,16 @@ class TextFunctions
         variables.remove(tag);
       }
     });
+  }
+
+  static function getBorderStyle(style:String):FlxTextBorderStyle
+  {
+    return switch (style.toLowerCase())
+    {
+      case 'shadow': FlxTextBorderStyle.SHADOW;
+      case 'outline_fast': FlxTextBorderStyle.OUTLINE_FAST;
+      case 'outline': FlxTextBorderStyle.OUTLINE;
+      default: FlxTextBorderStyle.NONE;
+    };
   }
 }

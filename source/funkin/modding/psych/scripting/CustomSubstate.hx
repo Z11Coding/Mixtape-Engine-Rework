@@ -2,8 +2,14 @@
 package funkin.modding.psych.scripting;
 
 import flixel.FlxObject;
+import flixel.FlxG;
+import funkin.modding.psych.scripting.FunkinLua;
+import funkin.play.PlayState;
+import funkin.ui.MusicBeatState;
+import funkin.ui.MusicBeatSubState;
+import llua.Lua.Lua_helper;
 
-class CustomSubstate extends MusicBeatSubstate
+class CustomSubstate extends MusicBeatSubState
 {
   public static var name:String = 'unnamed';
   public static var instance:CustomSubstate;
@@ -25,7 +31,6 @@ class CustomSubstate extends MusicBeatSubstate
       FlxG.camera.followLerp = 0;
       PlayState.instance.persistentUpdate = false;
       PlayState.instance.persistentDraw = true;
-      PlayState.instance.paused = true;
       if (FlxG.sound.music != null)
       {
         FlxG.sound.music.pause();
@@ -65,37 +70,47 @@ class CustomSubstate extends MusicBeatSubstate
   override function create()
   {
     instance = this;
-    PlayState.instance.setOnHScript('customSubstate', instance);
+    setHScript('customSubstate', instance);
 
-    PlayState.instance.callOnScripts('onCustomSubstateCreate', [name]);
+    callScripts('onCustomSubstateCreate', [name]);
     super.create();
-    PlayState.instance.callOnScripts('onCustomSubstateCreatePost', [name]);
+    callScripts('onCustomSubstateCreatePost', [name]);
   }
 
   public function new(name:String)
   {
     CustomSubstate.name = name;
-    PlayState.instance.setOnHScript('customSubstateName', name);
+    setHScript('customSubstateName', name);
     super();
     cameras = [FlxG.cameras.list[FlxG.cameras.list.length - 1]];
   }
 
   override function update(elapsed:Float)
   {
-    PlayState.instance.callOnScripts('onCustomSubstateUpdate', [name, elapsed]);
+    callScripts('onCustomSubstateUpdate', [name, elapsed]);
     super.update(elapsed);
-    PlayState.instance.callOnScripts('onCustomSubstateUpdatePost', [name, elapsed]);
+    callScripts('onCustomSubstateUpdatePost', [name, elapsed]);
   }
 
   override function destroy()
   {
-    PlayState.instance.callOnScripts('onCustomSubstateDestroy', [name]);
+    callScripts('onCustomSubstateDestroy', [name]);
     instance = null;
     name = 'unnamed';
 
-    PlayState.instance.setOnHScript('customSubstate', null);
-    PlayState.instance.setOnHScript('customSubstateName', name);
+    setHScript('customSubstate', null);
+    setHScript('customSubstateName', name);
     super.destroy();
+  }
+
+  static function callScripts(functionName:String, args:Array<Dynamic>):Void
+  {
+    PlayState.instance?.psychScriptRuntime?.call(functionName, args);
+  }
+
+  static function setHScript(variable:String, value:Dynamic):Void
+  {
+    PlayState.instance?.psychScriptRuntime?.setHScript(variable, value);
   }
 }
 #end

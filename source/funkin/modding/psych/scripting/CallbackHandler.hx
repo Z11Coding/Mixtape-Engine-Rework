@@ -1,6 +1,13 @@
 #if LUA_ALLOWED
 package funkin.modding.psych.scripting;
 
+import funkin.modding.psych.scripting.FunkinLua;
+import llua.Convert;
+import llua.Lua;
+import llua.Lua.Lua_helper;
+import llua.LuaL;
+import llua.State;
+
 class CallbackHandler
 {
   public static inline function call(l:State, fname:String):Int
@@ -20,7 +27,7 @@ class CallbackHandler
         if (last == null || last.lua != l)
         {
           // trace('looping thru scripts');
-          for (script in PlayState.instance.luaArray) if (script != FunkinLua.lastCalledScript && script != null && script.lua == l)
+          for (script in FunkinLua.runningScripts) if (script != FunkinLua.lastCalledScript && script != null && script.lua == l)
           {
             // trace('found script');
             cbf = script.callbacks.get(fname);

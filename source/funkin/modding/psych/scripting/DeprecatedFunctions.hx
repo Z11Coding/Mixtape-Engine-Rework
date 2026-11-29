@@ -1,6 +1,23 @@
 #if LUA_ALLOWED
 package funkin.modding.psych.scripting;
 
+import flixel.FlxBasic;
+import flixel.FlxG;
+import flixel.FlxObject;
+import flixel.FlxSprite;
+import flixel.group.FlxGroup.FlxTypedGroup;
+import flixel.sound.FlxSound;
+import flixel.text.FlxText;
+import flixel.tweens.FlxTween;
+import flixel.util.FlxColor;
+import funkin.modding.psych.scripting.FunkinLua;
+import funkin.modding.psych.scripting.LuaUtils;
+import funkin.play.PlayState;
+import funkin.ui.MusicBeatState;
+import llua.Lua;
+import llua.Lua.Lua_helper;
+import llua.State;
+
 //
 // This is simply where i store deprecated functions for it to be more organized.
 // I would suggest not messing with these, as it could break mods.
@@ -38,21 +55,25 @@ class DeprecatedFunctions
     Lua_helper.add_callback(lua, "characterPlayAnim", function(character:String, anim:String, ?forced:Bool = false)
     {
       FunkinLua.luaTrace("characterPlayAnim is deprecated! Use playAnim instead", false, true);
-      switch (character.toLowerCase())
+      var playState = PlayState.instance;
+      if (playState == null || playState.currentStage == null) return;
+
+      var target = switch (character.toLowerCase())
       {
         case 'dad':
-          if (PlayState.instance.dad.hasAnimation(anim)) PlayState.instance.dad.playAnim(anim, forced);
+          playState.currentStage.getDad();
         case 'gf' | 'girlfriend':
-          if (PlayState.instance.gf != null && PlayState.instance.gf.hasAnimation(anim)) PlayState.instance.gf.playAnim(anim, forced);
+          playState.currentStage.getGirlfriend();
         default:
-          if (PlayState.instance.boyfriend.hasAnimation(anim)) PlayState.instance.boyfriend.playAnim(anim, forced);
-      }
+          playState.currentStage.getBoyfriend();
+      };
+      if (target != null && target.hasAnimation(anim)) target.playAnim(anim, forced);
     });
 
     Lua_helper.add_callback(lua, "luaSpriteMakeGraphic", function(tag:String, width:Int, height:Int, color:String)
     {
       FunkinLua.luaTrace("luaSpriteMakeGraphic is deprecated! Use makeGraphic instead", false, true);
-      if (MusicBeatState.getVariables().exists(tag)) MusicBeatState.getVariables().get(tag).makeGraphic(width, height, CoolUtil.colorFromString(color));
+      if (MusicBeatState.getVariables().exists(tag)) MusicBeatState.getVariables().get(tag).makeGraphic(width, height, FlxColor.fromString(color));
     });
 
     Lua_helper.add_callback(lua, "luaSpriteAddAnimationByPrefix", function(tag:String, name:String, prefix:String, framerate:Int = 24, loop:Bool = true)

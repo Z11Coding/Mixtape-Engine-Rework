@@ -1,8 +1,9 @@
 package funkin.modding.psych.scripting;
 
-import objects.SyncedVideoSprite;
-import objects.VideoSprite;
-import substates.GameOverSubstate;
+import funkin.play.GameOverSubState;
+import funkin.video.SyncedVideoSprite;
+import funkin.video.VideoSprite;
+import llua.Lua.Lua_helper;
 
 class VideoFunctions
 {
@@ -11,15 +12,19 @@ class VideoFunctions
     var lua = funk.lua;
     Lua_helper.add_callback(lua, "setGameOverVideo", function(name:String = null)
     {
-      if (name != null) GameOverSubstate.instance.setGameOverVideo(name);
-      else
+      if (name == null)
+      {
         trace('No argument for game over video!');
+        return;
+      }
+
+      FlxG.log.warn('setGameOverVideo is not supported by the current game-over state.');
     });
 
     Lua_helper.add_callback(
       lua,
       'makeVideoSprite',
-      function(tag:String, videoFile:String, ?x:Float, ?y:Float, ?camera:String = 'game', ?shouldLoop:Bool = false, ?playOnLoad:Bool = true, ?isCutscene:Bool = false, ?addBehind:String = 'none')
+      function(tag:String, videoFile:String, ?x:Float = 0, ?y:Float = 0, ?camera:String = 'game', ?shouldLoop:Bool = false, ?playOnLoad:Bool = true, ?isCutscene:Bool = false, ?addBehind:String = 'none')
       {
         if (MusicBeatState.getVariables().exists(tag + '_video') || MusicBeatState.getVariables().exists(tag))
         {
@@ -27,82 +32,51 @@ class VideoFunctions
           return;
         }
 
-        if (!FileSystem.exists(Paths.video(videoFile)))
+        var videoPath = Paths.video(videoFile);
+        if (!videoPath.exists())
         {
           PlayState.instance.addTextToDebug('makeVideoSprite: The video file "' + videoFile + '" cannot be found!', FlxColor.RED);
           return;
         }
 
-        var videoCutscene:VideoSprite = null;
         #if VIDEOS_ALLOWED
-        PlayState.instance.inCutscene = isCutscene;
-        PlayState.instance.canPause = !isCutscene;
+        var video:VideoSprite = new VideoSprite(videoPath.toString(), !isCutscene, false, shouldLoop);
+        PlayState.instance.isInCutscene = isCutscene;
+        if (!isCutscene) video.videoSprite.bitmap.rate = PlayState.instance.playbackRate;
 
-        var foundFile:Bool = false;
-        var fileName:String = Paths.video(videoFile);
-
-        #if sys
-        if (FileSystem.exists(fileName))
-        #else
-        if (OpenFlAssets.exists(fileName))
-        #end
-        foundFile = true;
-
-        if (foundFile)
+        if (isCutscene)
         {
-          videoCutscene = new VideoSprite(fileName, !isCutscene, false, shouldLoop);
-          if (!isCutscene) videoCutscene.videoSprite.bitmap.rate = PlayState.instance.playbackRate;
-
-          // Finish callback
-          if (isCutscene)
+          video.finishCallback = function()
           {
-            function onVideoEnd()
-            {
-              videoCutscene = null;
-              PlayState.instance.canPause = true;
-              PlayState.instance.inCutscene = false;
-              if (PlayState.instance.endingSong) PlayState.instance.endSong();
-              else
-                PlayState.instance.startCountdown();
-            }
-            videoCutscene.finishCallback = onVideoEnd;
-            videoCutscene.onSkip = onVideoEnd;
-          }
-          videoCutscene.camera = LuaUtils.cameraFromString(camera);
-          videoCutscene.x = x;
-          videoCutscene.y = y;
-          if (substates.GameOverSubstate.instance != null && PlayState.instance.isDead) substates.GameOverSubstate.instance.add(videoCutscene);
-          else
-          {
-            switch (addBehind.toLowerCase())
-            {
-              case "bf" | "boyfriend":
-                PlayState.instance.addBehindBF(videoCutscene);
-              case "gf" | "girlfriend":
-                PlayState.instance.addBehindGF(videoCutscene);
-              case "dad" | "opponent":
-                PlayState.instance.addBehindDad(videoCutscene);
-              case "hud":
-                PlayState.instance.addBehindHUD(videoCutscene);
-              default:
-                PlayState.instance.add(videoCutscene);
-            }
-          }
-
-          if (playOnLoad) videoCutscene.play();
+            PlayState.instance.isInCutscene = false;
+            if (PlayState.instance.isSongEnd)
+              PlayState.instance.endSong(true);
+            else if (PlayState.instance.isInCountdown)
+              PlayState.instance.startCountdown();
+          };
         }
-        #if (LUA_ALLOWED || HSCRIPT_ALLOWED)
+
+        var targetCamera = LuaUtils.cameraFromString(camera);
+        if (targetCamera != null) video.cameras = [targetCamera];
+        video.x = x;
+        video.y = y;
+
+        if (GameOverSubState.instance != null)
+          GameOverSubState.instance.add(video);
         else
-          PlayState.instance.addTextToDebug("Video not found: " + fileName, FlxColor.RED);
+        {
+          if (addBehind != null && addBehind.toLowerCase() != 'none')
+            FlxG.log.warn('makeVideoSprite: addBehind is not supported by the current stage API.');
+          PlayState.instance.add(video);
+        }
+
+        if (playOnLoad) video.play();
+
+        MusicBeatState.getVariables().set(tag + '_video', video);
+        MusicBeatState.getVariables().set(tag, video);
         #else
-        else
-          FlxG.log.error("Video not found: " + fileName);
+        FlxG.log.warn('Video playback is not enabled on this platform.');
         #end
-        #else
-        FlxG.log.warn('Platform not supported!');
-        #end
-        MusicBeatState.getVariables().set(tag + '_video', videoCutscene);
-        MusicBeatState.getVariables().set(tag, videoCutscene);
       }
     );
 
@@ -118,14 +92,24 @@ class VideoFunctions
         }
 
         #if VIDEOS_ALLOWED
-        var syncedVideo = PlayState.instance.makeSyncedVideoSprite(videoFile, x, y, syncOffset, canSkip, shouldLoop, addBehind);
-        if (syncedVideo != null)
+        var videoPath = Paths.video(videoFile);
+        if (!videoPath.exists())
         {
-          MusicBeatState.getVariables().set(tag + '_synced_video', syncedVideo);
-          MusicBeatState.getVariables().set(tag, syncedVideo);
+          PlayState.instance.addTextToDebug('makeSyncedVideoSprite: Video file "' + videoFile + '" cannot be found!', FlxColor.RED);
+          return;
         }
+
+        var video = new SyncedVideoSprite(videoPath.toString(), false, canSkip, shouldLoop, syncOffset, true);
+        video.x = x;
+        video.y = y;
+        if (addBehind != null && addBehind.toLowerCase() != 'none')
+          FlxG.log.warn('makeSyncedVideoSprite: addBehind is not supported by the current stage API.');
+        PlayState.instance.add(video);
+
+        MusicBeatState.getVariables().set(tag + '_synced_video', video);
+        MusicBeatState.getVariables().set(tag, video);
         #else
-        FlxG.log.warn('Platform not supported!');
+        FlxG.log.warn('Video playback is not enabled on this platform.');
         #end
       }
     );
@@ -142,14 +126,25 @@ class VideoFunctions
         }
 
         #if VIDEOS_ALLOWED
-        var syncedVideo = PlayState.instance.queueSyncedVideoSprite(videoFile, startTime, x, y, syncOffset, canSkip, shouldLoop, addBehind);
-        if (syncedVideo != null)
+        var videoPath = Paths.video(videoFile);
+        if (!videoPath.exists())
         {
-          MusicBeatState.getVariables().set(tag + '_synced_video', syncedVideo);
-          MusicBeatState.getVariables().set(tag, syncedVideo);
+          PlayState.instance.addTextToDebug('queueSyncedVideoSprite: Video file "' + videoFile + '" cannot be found!', FlxColor.RED);
+          return;
         }
+
+        var video = new SyncedVideoSprite(videoPath.toString(), false, canSkip, shouldLoop, syncOffset, false);
+        video.queueStart(startTime);
+        video.x = x;
+        video.y = y;
+        if (addBehind != null && addBehind.toLowerCase() != 'none')
+          FlxG.log.warn('queueSyncedVideoSprite: addBehind is not supported by the current stage API.');
+        PlayState.instance.add(video);
+
+        MusicBeatState.getVariables().set(tag + '_synced_video', video);
+        MusicBeatState.getVariables().set(tag, video);
         #else
-        FlxG.log.warn('Platform not supported!');
+        FlxG.log.warn('Video playback is not enabled on this platform.');
         #end
       }
     );
@@ -157,28 +152,19 @@ class VideoFunctions
     Lua_helper.add_callback(lua, 'pauseSyncedVideo', function(tag:String)
     {
       var video = MusicBeatState.getVariables().get(tag + '_synced_video');
-      if (video != null && Std.isOfType(video, SyncedVideoSprite))
-      {
-        cast(video, SyncedVideoSprite).pause();
-      }
+      if (Std.isOfType(video, SyncedVideoSprite)) cast(video, SyncedVideoSprite).pause();
     });
 
     Lua_helper.add_callback(lua, 'resumeSyncedVideo', function(tag:String)
     {
       var video = MusicBeatState.getVariables().get(tag + '_synced_video');
-      if (video != null && Std.isOfType(video, SyncedVideoSprite))
-      {
-        cast(video, SyncedVideoSprite).resume();
-      }
+      if (Std.isOfType(video, SyncedVideoSprite)) cast(video, SyncedVideoSprite).resume();
     });
 
     Lua_helper.add_callback(lua, 'stopSyncedVideo', function(tag:String)
     {
       var video = MusicBeatState.getVariables().get(tag + '_synced_video');
-      if (video != null && Std.isOfType(video, SyncedVideoSprite))
-      {
-        cast(video, SyncedVideoSprite).stop();
-      }
+      if (Std.isOfType(video, SyncedVideoSprite)) cast(video, SyncedVideoSprite).stop();
     });
   }
 }

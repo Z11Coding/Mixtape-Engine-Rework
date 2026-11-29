@@ -1,8 +1,16 @@
 package funkin.modding.psych.scripting;
 
 import Type.ValueType;
+import flixel.util.FlxColor;
 import haxe.Constraints;
-import substates.GameOverSubstate;
+import funkin.modding.psych.scripting.FunkinLua;
+import funkin.modding.psych.scripting.LuaUtils;
+import funkin.play.GameOverSubState;
+import funkin.play.PlayState;
+import funkin.ui.MusicBeatState;
+import llua.Lua;
+import llua.Lua.Lua_helper;
+import llua.State;
 
 //
 // Functions that use a high amount of Reflections, which are somewhat CPU intensive

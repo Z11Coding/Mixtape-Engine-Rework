@@ -527,6 +527,11 @@ class Controls extends FlxActionSet
     }
   }
 
+  public function hasAction(name:Action):Bool
+  {
+    return byName.exists(name);
+  }
+
   public function getKeysForAction(name:Action):Array<FlxKey>
   {
     #if FEATURE_DEBUG_FUNCTIONS

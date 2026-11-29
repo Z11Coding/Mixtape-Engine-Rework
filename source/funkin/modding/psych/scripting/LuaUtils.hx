@@ -1,12 +1,24 @@
 package funkin.modding.psych.scripting;
 
 import Type.ValueType;
+import flixel.FlxCamera;
+import flixel.FlxG;
+import flixel.FlxSprite;
+import flixel.group.FlxSpriteGroup;
+import flixel.text.FlxText;
+import flixel.tweens.FlxEase;
+import flixel.tweens.FlxTween;
+import flixel.util.FlxColor;
+import flixel.util.FlxTimer;
+import funkin.assets.Paths;
 import haxe.io.Path;
 import funkin.modding.PolymodHandler;
 import funkin.input.Cursor.CursorMode;
 import openfl.display.BlendMode;
 import flixel.tweens.FlxTween.FlxTweenType;
 import flixel.tweens.FlxEase.EaseFunction;
+import funkin.play.PlayState;
+import funkin.ui.MusicBeatState;
 
 typedef LuaTweenOptions =
 {

@@ -1,6 +1,11 @@
 #if LUA_ALLOWED
 package funkin.modding.psych.scripting;
 
+import funkin.input.Cursor;
+import funkin.modding.psych.scripting.FunkinLua;
+import funkin.modding.psych.scripting.LuaUtils;
+import llua.Lua.Lua_helper;
+
 class CursorFunctions
 {
   public static function implement(funk:FunkinLua)

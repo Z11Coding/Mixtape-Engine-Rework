@@ -1,8 +1,27 @@
 #if LUA_ALLOWED
 package funkin.modding.psych.scripting;
 
+import flixel.FlxG;
+import flixel.input.FlxInput.FlxInputState;
+import flixel.input.gamepad.FlxGamepadInputID;
+import flixel.math.FlxMath;
+import flixel.util.FlxColor;
 import flixel.util.FlxSave;
+import haxe.io.Path;
+import funkin.PlayerSettings;
+import funkin.modding.PolymodHandler;
+import funkin.modding.psych.scripting.FunkinLua;
+import funkin.modding.psych.scripting.LuaUtils;
+import funkin.ui.MusicBeatState;
+import llua.Lua;
+import llua.Lua.Lua_helper;
+import llua.State;
+import openfl.utils.AssetType;
 import openfl.utils.Assets;
+#if sys
+import sys.FileSystem;
+import sys.io.File;
+#end
 
 //
 // Things to trivialize some dumb stuff like splitting strings on older Lua
@@ -61,54 +80,60 @@ class ExtraFunctions
     Lua_helper.add_callback(lua, "keyJustPressed", function(name:String = '')
     {
       name = name.toLowerCase().trim();
+      var controls = PlayerSettings.player1?.controls;
+      if (controls == null) return false;
       switch (name)
       {
         case 'left':
-          return PlayState.instance.controls.NOTE_LEFT_P;
+          return controls.NOTE_LEFT_P;
         case 'down':
-          return PlayState.instance.controls.NOTE_DOWN_P;
+          return controls.NOTE_DOWN_P;
         case 'up':
-          return PlayState.instance.controls.NOTE_UP_P;
+          return controls.NOTE_UP_P;
         case 'right':
-          return PlayState.instance.controls.NOTE_RIGHT_P;
+          return controls.NOTE_RIGHT_P;
         default:
-          return PlayState.instance.controls.justPressed(name);
+          return controls.hasAction(name) && controls.check(name, FlxInputState.JUST_PRESSED);
       }
       return false;
     });
     Lua_helper.add_callback(lua, "keyPressed", function(name:String = '')
     {
       name = name.toLowerCase().trim();
+      var controls = PlayerSettings.player1?.controls;
+      if (controls == null) return false;
       switch (name)
       {
         case 'left':
-          return PlayState.instance.controls.NOTE_LEFT;
+          return controls.NOTE_LEFT;
         case 'down':
-          return PlayState.instance.controls.NOTE_DOWN;
+          return controls.NOTE_DOWN;
         case 'up':
-          return PlayState.instance.controls.NOTE_UP;
+          return controls.NOTE_UP;
         case 'right':
-          return PlayState.instance.controls.NOTE_RIGHT;
+          return controls.NOTE_RIGHT;
         default:
-          return PlayState.instance.controls.pressed(name);
+          return controls.hasAction(name) && controls.check(name, FlxInputState.PRESSED);
       }
       return false;
     });
     Lua_helper.add_callback(lua, "keyReleased", function(name:String = '')
     {
       name = name.toLowerCase().trim();
+      var controls = PlayerSettings.player1?.controls;
+      if (controls == null) return false;
       switch (name)
       {
         case 'left':
-          return PlayState.instance.controls.NOTE_LEFT_R;
+          return controls.NOTE_LEFT_R;
         case 'down':
-          return PlayState.instance.controls.NOTE_DOWN_R;
+          return controls.NOTE_DOWN_R;
         case 'up':
-          return PlayState.instance.controls.NOTE_UP_R;
+          return controls.NOTE_UP_R;
         case 'right':
-          return PlayState.instance.controls.NOTE_RIGHT_R;
+          return controls.NOTE_RIGHT_R;
         default:
-          return PlayState.instance.controls.justReleased(name);
+          return controls.hasAction(name) && controls.check(name, FlxInputState.JUST_RELEASED);
       }
       return false;
     });
@@ -121,7 +146,7 @@ class ExtraFunctions
       {
         var save:FlxSave = new FlxSave();
         // folder goes unused for flixel 5 users. @BeastlyGhost
-        save.bind(name, CoolUtil.getSavePath() + '/' + folder);
+        save.bind(name, Path.join([lime.system.System.applicationStorageDirectory, folder]));
         variables.set('save_$name', save);
         return;
       }
@@ -174,27 +199,33 @@ class ExtraFunctions
     // File management
     Lua_helper.add_callback(lua, "checkFileExists", function(filename:String, ?absolute:Bool = false)
     {
-      #if MODS_ALLOWED
+      #if sys
       if (absolute) return FileSystem.exists(filename);
 
-      return FileSystem.exists(Paths.getPath(filename, TEXT));
+      var filePath = funkin.Paths.file(filename, AssetType.TEXT);
+      return FileSystem.exists(filePath) || Assets.exists(filePath, AssetType.TEXT);
       #else
-      if (absolute) return Assets.exists(filename, TEXT);
+      if (absolute) return Assets.exists(filename, AssetType.TEXT);
 
-      return Assets.exists(Paths.getPath(filename, TEXT));
+      return Assets.exists(funkin.Paths.file(filename, AssetType.TEXT), AssetType.TEXT);
       #end
     });
     Lua_helper.add_callback(lua, "saveFile", function(path:String, content:String, ?absolute:Bool = false)
     {
       try
       {
+        #if sys
+        var savePath = path;
         #if MODS_ALLOWED
-        if (!absolute) File.saveContent(Paths.mods(path), content);
-        else
+        if (!absolute) savePath = Path.join([PolymodHandler.MOD_FOLDER, path]);
         #end
-        File.saveContent(path, content);
+        File.saveContent(savePath, content);
 
         return true;
+        #else
+        FunkinLua.luaTrace("saveFile is unavailable on this platform.", false, false, FlxColor.RED);
+        return false;
+        #end
       }
       catch (e:Dynamic)
       {
@@ -206,13 +237,21 @@ class ExtraFunctions
     {
       try
       {
+        #if sys
         var lePath:String = path;
-        if (!absolute) lePath = Paths.getPath(path, TEXT, !ignoreModFolders);
+        if (!absolute)
+        {
+          if (ignoreModFolders) lePath = Path.join([PolymodHandler.CORE_FOLDER ?? 'assets', path]);
+          else lePath = funkin.Paths.file(path, AssetType.TEXT);
+        }
         if (FileSystem.exists(lePath))
         {
           FileSystem.deleteFile(lePath);
           return true;
         }
+        #else
+        FunkinLua.luaTrace("deleteFile is unavailable on this platform.", false, false, FlxColor.RED);
+        #end
       }
       catch (e:Dynamic)
       {
@@ -222,7 +261,11 @@ class ExtraFunctions
     });
     Lua_helper.add_callback(lua, "getTextFromFile", function(path:String, ?ignoreModFolders:Bool = false)
     {
-      return Paths.getTextFromFile(path, ignoreModFolders);
+      var filePath = ignoreModFolders ? Path.join([PolymodHandler.CORE_FOLDER ?? 'assets', path]) : funkin.Paths.file(path, AssetType.TEXT);
+      #if sys
+      if (FileSystem.exists(filePath)) return File.getContent(filePath);
+      #end
+      return Assets.getText(filePath);
     });
     Lua_helper.add_callback(lua, "directoryFileList", function(folder:String)
     {

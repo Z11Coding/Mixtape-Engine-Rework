@@ -1,5 +1,19 @@
 package funkin.modding.psych.scripting.states;
 
+import flixel.FlxG;
+import flixel.util.FlxColor;
+import funkin.Conductor;
+import funkin.assets.Paths;
+import funkin.modding.psych.scripting.FunkinLua;
+import funkin.play.PlayState;
+import funkin.play.song.Song;
+import funkin.util.Constants;
+import sys.FileSystem;
+import flixel.util.FlxTimer;
+import llua.Lua;
+import llua.Lua.Lua_helper;
+import llua.State;
+
 class PlayStateFunctions
 {
   public static function implement(funk:FunkinLua)
@@ -332,16 +346,16 @@ class PlayStateFunctions
     {
       var left_color:Null<FlxColor> = null;
       var right_color:Null<FlxColor> = null;
-      if (left != null && left != '') left_color = CoolUtil.colorFromString(left);
-      if (right != null && right != '') right_color = CoolUtil.colorFromString(right);
+      if (left != null && left != '') left_color = FlxColor.fromString(left);
+      if (right != null && right != '') right_color = FlxColor.fromString(right);
       game.healthBar.setColors(left_color, right_color);
     });
     Lua_helper.add_callback(lua, "setTimeBarColors", function(left:String, right:String)
     {
       var left_color:Null<FlxColor> = null;
       var right_color:Null<FlxColor> = null;
-      if (left != null && left != '') left_color = CoolUtil.colorFromString(left);
-      if (right != null && right != '') right_color = CoolUtil.colorFromString(right);
+      if (left != null && left != '') left_color = FlxColor.fromString(left);
+      if (right != null && right != '') right_color = FlxColor.fromString(right);
       game.timeBar.setColors(left_color, right_color);
     });
 
@@ -350,7 +364,7 @@ class PlayStateFunctions
       var path:String;
       var songPath:String = Paths.formatToSongPath(Song.loadedSongName);
       #if TRANSLATIONS_ALLOWED
-      path = Paths.getPath('data/$songPath/${dialogueFile}_${ClientPrefs.data.language}.json', TEXT);
+      path = Paths.getPath('data/$songPath/${dialogueFile}.json', TEXT);
       #if MODS_ALLOWED
       if (!FileSystem.exists(path))
       #else

@@ -1,6 +1,6 @@
 package funkin.modding.psych.scripting;
 
-import stages.objects.PerspectiveSprite;
+import funkin.graphics.PerspectiveSprite;
 
 class ModchartPerspectiveSprite extends PerspectiveSprite
 {
@@ -10,7 +10,7 @@ class ModchartPerspectiveSprite extends PerspectiveSprite
   public function new()
   {
     super(false);
-    antialiasing = ClientPrefs.data.antialiasing;
+    antialiasing = true;
   }
 
   public function playAnim(name:String, forced:Bool = false, ?reverse:Bool = false, ?startFrame:Int = 0)

@@ -43,6 +43,8 @@ import funkin.ui.MusicBeatState;
 import funkin.modding.psych.scripting.DebugLuaText;
 import funkin.modding.psych.scripting.LuaUtils;
 import funkin.modding.psych.scripting.LuaUtils.LuaTweenOptions;
+import funkin.modding.psych.scripting.ModchartAnimateSprite;
+import funkin.modding.psych.scripting.ModchartPerspectiveSprite;
 import funkin.modding.psych.scripting.ModchartSprite;
 import funkin.util.Constants;
 #if sys
@@ -601,7 +603,7 @@ class FunkinLua
           var originalTag:String = tag;
           tag = LuaUtils.formatVariable('tween_$tag');
           var variables = MusicBeatState.getVariables();
-          variables.set(tag, FlxTween.color(penisExam, duration, curColor, CoolUtil.colorFromString(targetColor), {
+          variables.set(tag, FlxTween.color(penisExam, duration, curColor, FlxColor.fromString(targetColor), {
             ease: LuaUtils.getTweenEaseByString(ease),
             onComplete: function(twn:FlxTween)
             {
@@ -612,7 +614,7 @@ class FunkinLua
           return tag;
         }
         else
-          FlxTween.color(penisExam, duration, curColor, CoolUtil.colorFromString(targetColor), {
+          FlxTween.color(penisExam, duration, curColor, FlxColor.fromString(targetColor), {
             ease: LuaUtils.getTweenEaseByString(ease)
           });
       }
@@ -745,11 +747,11 @@ class FunkinLua
 
     Lua_helper.add_callback(lua, "cameraFlash", function(camera:String, color:String, duration:Float, forced:Bool)
     {
-      LuaUtils.cameraFromString(camera).flash(CoolUtil.colorFromString(color), duration, null, forced);
+      LuaUtils.cameraFromString(camera).flash(FlxColor.fromString(color), duration, null, forced);
     });
     Lua_helper.add_callback(lua, "cameraFade", function(camera:String, color:String, duration:Float, forced:Bool, ?fadeOut:Bool = false)
     {
-      LuaUtils.cameraFromString(camera).fade(CoolUtil.colorFromString(color), duration, fadeOut, null, forced);
+      LuaUtils.cameraFromString(camera).fade(FlxColor.fromString(color), duration, fadeOut, null, forced);
     });
 
     Lua_helper.add_callback(lua, "getMouseX", function(?camera:String = 'game')
@@ -878,7 +880,7 @@ class FunkinLua
     Lua_helper.add_callback(lua, "makeGraphic", function(obj:String, width:Int = 256, height:Int = 256, color:String = 'FFFFFF')
     {
       var spr:FlxSprite = LuaUtils.getObjectDirectly(obj);
-      if (spr != null) spr.makeGraphic(width, height, CoolUtil.colorFromString(color));
+      if (spr != null) spr.makeGraphic(width, height, FlxColor.fromString(color));
     });
 
     Lua_helper.add_callback(lua, "addAnimationByPrefix", function(obj:String, name:String, prefix:String, framerate:Float = 24, loop:Bool = true)
@@ -1437,7 +1439,7 @@ class FunkinLua
     {
       var debugText:String = Std.string(text);
       Sys.println('[Lua debug] $debugText');
-      luaTrace(debugText, true, false, CoolUtil.colorFromString(color));
+      luaTrace(debugText, true, false, FlxColor.fromString(color));
     });
 
     addLocalCallback("close", function()

@@ -2,7 +2,13 @@ package funkin.modding.psych.scripting;
 
 #if (LUA_ALLOWED && flxanimate)
 
-import openfl.utils.Assets;
+import animate.FlxAnimate;
+import flixel.util.FlxColor;
+import funkin.modding.psych.scripting.FunkinLua;
+import funkin.modding.psych.scripting.ModchartAnimateSprite;
+import funkin.play.PlayState;
+import funkin.ui.MusicBeatState;
+import llua.Lua.Lua_helper;
 
 class FlxAnimateFunctions
 {

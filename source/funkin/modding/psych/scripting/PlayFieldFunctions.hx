@@ -1,13 +1,23 @@
 package funkin.modding.psych.scripting;
 
-import backend.modchartSystem.ModConstants;
-import backend.modchartSystem.ModHandler;
-import backend.modchartSystem.NoteData;
-import backend.modchartSystem.modifiers.BaseModifier;
-import objects.funkin.data.SongNoteData;
-import objects.funkin.graphics.ZSprite;
-import objects.notes.StrumNote;
-import objects.notes.Strumline;
+import flixel.FlxG;
+import flixel.FlxSprite;
+import flixel.util.FlxColor;
+import funkin.modding.psych.scripting.FunkinLua;
+import funkin.Preferences;
+import funkin.play.modchartSystem.ModConstants;
+import funkin.play.modchartSystem.ModHandler;
+import funkin.play.modchartSystem.NoteData;
+import funkin.play.modchartSystem.modifiers.BaseModifier;
+import funkin.Conductor;
+import funkin.data.song.SongData.SongNoteData;
+import funkin.graphics.ZSprite;
+import funkin.play.PlayState;
+import funkin.play.notes.StrumlineNote;
+import funkin.play.notes.Strumline;
+import funkin.util.Constants;
+import llua.Lua.Lua_helper;
+import llua.State;
 import openfl.display.BlendMode;
 import openfl.display.TriangleCulling;
 
@@ -20,19 +30,18 @@ class PlayFieldFunctions
 
   public static function implement(funk:FunkinLua)
   {
-    // TODO: use this when the modchart system actually gets added
     var lua = funk.lua;
 
     allTargetExlusions = [];
 
-    funk.set('curBpm', MegaManager.conductor.currentBpm);
-    funk.set('startingBPM', MegaManager.conductor.startBpm);
-    funk.set('songPos', MegaManager.conductor.musicPosition);
-    funk.set('beatPos', MegaManager.conductor.currentBeatTime);
+    funk.set('curBpm', Conductor.instance.bpm);
+    funk.set('startingBPM', Conductor.instance.startingBPM);
+    funk.set('songPos', Conductor.instance.songPosition);
+    funk.set('beatPos', Conductor.instance.currentBeatTime);
 
-    funk.set('measureLength', MegaManager.conductor.measureLengthMs);
-    funk.set('beatLength', MegaManager.conductor.beatLengthMs);
-    funk.set('stepLength', MegaManager.conductor.stepLengthMs);
+    funk.set('measureLength', Conductor.instance.measureLengthMs);
+    funk.set('beatLength', Conductor.instance.beatLengthMs);
+    funk.set('stepLength', Conductor.instance.stepLengthMs);
 
     funk.set('stepsPerBeat', Constants.STEPS_PER_BEAT);
 
@@ -43,16 +52,16 @@ class PlayFieldFunctions
 
     funk.set('sw', FlxG.width);
     funk.set('sh', FlxG.height);
-    funk.set('downScroll', ClientPrefs.data.downScroll);
-    funk.set('upscroll', !ClientPrefs.data.downScroll);
-    funk.set('upScroll', !ClientPrefs.data.downScroll);
+    funk.set('downScroll', Preferences.downscroll);
+    funk.set('upscroll', !Preferences.downscroll);
+    funk.set('upScroll', !Preferences.downscroll);
 
     funk.set('invertStrumlineTarget', ModConstants.invertStrumlineTarget); // For swap chart mod
 
-    Lua_helper.add_callback(lua, "getTypeLengthAtMS", MegaManager.conductor.getTypeLengthAtMs);
-    Lua_helper.add_callback(lua, "getBeatTimeInMs", MegaManager.conductor.getCumulativeBeats);
-    Lua_helper.add_callback(lua, "getStepTimeInMs", MegaManager.conductor.getCumulativeSteps);
-    Lua_helper.add_callback(lua, "getTimeInSteps", MegaManager.conductor.getCumulativeMeasures);
+    Lua_helper.add_callback(lua, "getTypeLengthAtMS", Conductor.instance.getTypeLengthAtMs);
+    Lua_helper.add_callback(lua, "getBeatTimeInMs", Conductor.instance.getBeatTimeInMs);
+    Lua_helper.add_callback(lua, "getStepTimeInMs", Conductor.instance.getStepTimeInMs);
+    Lua_helper.add_callback(lua, "getTimeInSteps", Conductor.instance.getMeasureTimeInMs);
 
     Lua_helper.add_callback(lua, "targetExclude", function(who:String):Void
     {
@@ -62,9 +71,9 @@ class PlayFieldFunctions
 
     Lua_helper.add_callback(lua, "notesBehindHUD", function(newVal:Bool)
     {
-      if (MegaManager.playfield != null)
+      if (PlayState.instance != null)
       {
-        MegaManager.playfield.notesAboveHUD = !newVal;
+        PlayState.instance.notesAboveHUD = !newVal;
       }
     });
 
@@ -88,12 +97,12 @@ class PlayFieldFunctions
 
       if (playerTarget == "everyone" || playerTarget == "both" || playerTarget == "all")
       {
-        for (customStrummer in MegaManager.playfield.allStrumLines)
+        for (customStrummer in PlayState.instance.allStrumLines)
         {
           // DO NOT ASLEEP BF!
-          if (customStrummer != MegaManager.playfield.playerStrums)
+          if (customStrummer != PlayState.instance.playerStrumline)
           {
-            MegaManager.playfield.modchartEventHandler.funcModEvent(customStrummer.mods, time, function()
+            PlayState.instance.modchartEventHandler.funcModEvent(customStrummer.mods, time, function()
             {
               customStrummer.asleep = newSleepState;
             });
@@ -103,9 +112,9 @@ class PlayFieldFunctions
       else
       {
         var modsTarget = ModConstants.grabStrumModTarget(playerTarget);
-        if (modsTarget.strum != MegaManager.playfield.playerStrums)
+        if (modsTarget.strum != PlayState.instance.playerStrumline)
         {
-          MegaManager.playfield.modchartEventHandler.funcModEvent(modsTarget, time, function()
+          PlayState.instance.modchartEventHandler.funcModEvent(modsTarget, time, function()
           {
             modsTarget.strum.asleep = newSleepState;
           });
@@ -117,12 +126,12 @@ class PlayFieldFunctions
     {
       if (playerTarget == "everyone" || playerTarget == "both" || playerTarget == "all")
       {
-        for (customStrummer in MegaManager.playfield.allStrumLines)
+        for (customStrummer in PlayState.instance.allStrumLines)
         {
           // DO NOT ASLEEP BF!
-          if (!(customStrummer == MegaManager.playfield.playerStrums || customStrummer == MegaManager.playfield.opponentStrums))
+          if (!(customStrummer == PlayState.instance.playerStrumline || customStrummer == PlayState.instance.opponentStrumline))
           {
-            MegaManager.playfield.modchartEventHandler.funcModEvent(customStrummer.mods, time, function()
+            PlayState.instance.modchartEventHandler.funcModEvent(customStrummer.mods, time, function()
             {
               customStrummer.isPlayerControlled = isPlayerControlled;
             });
@@ -133,13 +142,13 @@ class PlayFieldFunctions
       {
         var modsTarget = ModConstants.grabStrumModTarget(playerTarget);
 
-        if (modsTarget.strum == MegaManager.playfield.opponentStrums || modsTarget.strum == MegaManager.playfield.playerStrums)
+        if (modsTarget.strum == PlayState.instance.opponentStrumline || modsTarget.strum == PlayState.instance.playerStrumline)
         {
-          ScriptManager.addTextToDebug("Changing player control only works for custom strumlines!", FlxColor.ORANGE);
+          PlayState.instance.addTextToDebug("Changing player control only works for custom strumlines!", FlxColor.ORANGE);
         }
         else
         {
-          MegaManager.playfield.modchartEventHandler.funcModEvent(modsTarget, time, function()
+          PlayState.instance.modchartEventHandler.funcModEvent(modsTarget, time, function()
           {
             modsTarget.strum.isPlayerControlled = isPlayerControlled;
           });
@@ -492,62 +501,62 @@ class PlayFieldFunctions
     {
       if (playerTarget == "everyone" || playerTarget == "both" || playerTarget == "all")
       {
-        for (strummer in MegaManager.playfield.allStrumLines)
+        for (strummer in PlayState.instance.allStrumLines)
         {
-          if (!allTargetExlusions.contains(strummer)) MegaManager.playfield.modchartEventHandler.resetModEvent(strummer.mods, startBeat);
+          if (!allTargetExlusions.contains(strummer)) PlayState.instance.modchartEventHandler.resetModEvent(strummer.mods, startBeat);
         }
       }
       else
       {
         var modsTarget = ModConstants.grabStrumModTarget(playerTarget);
-        MegaManager.playfield.modchartEventHandler.resetModEvent(modsTarget, startBeat);
+        PlayState.instance.modchartEventHandler.resetModEvent(modsTarget, startBeat);
       }
     });
 
     Lua_helper.add_callback(lua, "resort", function(startBeat:Float, playerTarget:String = "all")
     {
-      MegaManager.playfield.modchartEventHandler.modChartHasResort = true;
+      PlayState.instance.modchartEventHandler.modChartHasResort = true;
       if (playerTarget == "everyone" || playerTarget == "both" || playerTarget == "all")
       {
-        for (strummer in MegaManager.playfield.allStrumLines)
+        for (strummer in PlayState.instance.allStrumLines)
         {
-          if (!allTargetExlusions.contains(strummer)) MegaManager.playfield.modchartEventHandler.resortModEvent(strummer.mods, startBeat);
+          if (!allTargetExlusions.contains(strummer)) PlayState.instance.modchartEventHandler.resortModEvent(strummer.mods, startBeat);
         }
       }
       else
       {
         var modsTarget = ModConstants.grabStrumModTarget(playerTarget);
-        MegaManager.playfield.modchartEventHandler.resortModEvent(modsTarget, startBeat);
+        PlayState.instance.modchartEventHandler.resortModEvent(modsTarget, startBeat);
       }
     });
 
     Lua_helper.add_callback(lua, "percentageMode", function(newval:Bool = false)
     {
       trace("set percentage mode to: " + newval);
-      MegaManager.playfield.modchartEventHandler.percentageMods = newval;
+      PlayState.instance.modchartEventHandler.percentageMods = newval;
       FunkinLua.luaTrace("'percentageMode' is not available!", FlxColor.RED);
     });
 
     /*Lua_helper.add_callback(lua, "hideNotifs", function(newval:Bool = false)
       {
-        MegaManager.playfield.hideNotifs = newval;
-        trace(MegaManager.playfield.hideNotifs ? "Will no longer display notifs..." : "Showing notifs!");
+        PlayState.instance.hideNotifs = newval;
+        trace(PlayState.instance.hideNotifs ? "Will no longer display notifs..." : "Showing notifs!");
     });*/
 
     Lua_helper.add_callback(lua, "invertForDad", function(newval:Bool = false)
     {
       trace("set invert mode to: " + newval);
-      MegaManager.playfield.modchartEventHandler.invertForOpponent = newval;
+      PlayState.instance.modchartEventHandler.invertForOpponent = newval;
     });
 
     Lua_helper.add_callback(lua, "copyZoom", function(newval:Bool = false)
     {
-      MegaManager.playfield.noteCamCopyHudZoom = newval;
+      PlayState.instance.noteCamCopyHudZoom = newval;
     });
 
     Lua_helper.add_callback(lua, "centerPlayer", function(pointless:String = "")
     {
-      var playerStrums:Strumline = MegaManager.playfield.playerStrums;
+      var playerStrums:Strumline = PlayState.instance.playerStrumline;
       if (playerStrums != null)
       {
         playerStrums.x = (FlxG.width / 2 - playerStrums.width / 2);
@@ -556,7 +565,7 @@ class PlayFieldFunctions
     Lua_helper.add_callback(lua, "hideOpponent", function(pointless:String = "")
     {
       trace("attempting to hide opponent");
-      var strummer = MegaManager.playfield.playerStrums;
+      var strummer = PlayState.instance.playerStrumline;
       if (strummer != null)
       {
         strummer.asleep = true;
@@ -573,7 +582,7 @@ class PlayFieldFunctions
     {
       if (playerTarget == "everyone" || playerTarget == "both" || playerTarget == "all")
       {
-        for (strummer in MegaManager.playfield.allStrumLines)
+        for (strummer in PlayState.instance.allStrumLines)
         {
           if (!allTargetExlusions.contains(strummer))
           {
@@ -595,7 +604,7 @@ class PlayFieldFunctions
     {
       if (playerTarget == "everyone" || playerTarget == "both" || playerTarget == "all")
       {
-        for (strummer in MegaManager.playfield.allStrumLines)
+        for (strummer in PlayState.instance.allStrumLines)
         {
           if (!allTargetExlusions.contains(strummer))
           {
@@ -627,7 +636,7 @@ class PlayFieldFunctions
 
     Lua_helper.add_callback(lua, "centerOpponent", function(pointless:String = "")
     {
-      var strummer:FlxSprite = MegaManager.playfield.opponentStrums;
+      var strummer:FlxSprite = PlayState.instance.opponentStrumline;
       if (strummer != null)
       {
         strummer.x = (FlxG.width / 2 - strummer.width / 2);
@@ -637,7 +646,7 @@ class PlayFieldFunctions
     Lua_helper.add_callback(lua, "hidePlayer", function(pointless:String = "")
     {
       trace("attempting to hide player");
-      var strummer:Strumline = MegaManager.playfield.playerStrums;
+      var strummer:Strumline = PlayState.instance.playerStrumline;
       if (strummer != null)
       {
         strummer.asleep = true;
@@ -664,25 +673,25 @@ class PlayFieldFunctions
 
     Lua_helper.add_callback(lua, "createNewPlayer", function(playerControlled:Bool, ?noteStyle:String)
     {
-      MegaManager.playfield.constructNewStrumLine(playerControlled);
+      PlayState.instance.constructNewStrumLine(playerControlled);
     });
 
     Lua_helper.add_callback(lua, "aftSetup", function(startBeat:Null<Float> = null)
     {
-      if (MegaManager.playfield.luaAFT_Capture != null)
+      if (PlayState.instance.luaAFT_Capture != null)
       {
         FunkinLua.luaTrace("Only one Lua AFT sprite can exist.", FlxColor.ORANGE);
         return;
       }
       if (startBeat == null)
       {
-        MegaManager.playfield.setUpLuaAft();
+        PlayState.instance.setUpLuaAft();
       }
       else
       {
-        MegaManager.playfield.modchartEventHandler.funcModEvent(ModConstants.grabStrumModTarget("bf"), startBeat, function()
+        PlayState.instance.modchartEventHandler.funcModEvent(ModConstants.grabStrumModTarget("bf"), startBeat, function()
         {
-          MegaManager.playfield.setUpLuaAft();
+          PlayState.instance.setUpLuaAft();
         });
       }
     });
@@ -691,13 +700,13 @@ class PlayFieldFunctions
     {
       FunkinLua.luaTrace("aftTweenAlpha NOT SUPPORTED IN V0.8.0a", FlxColor.RED);
       /*
-        if (MegaManager.playfield.luaAFT_Capture == null)
+        if (PlayState.instance.luaAFT_Capture == null)
         {
           FunkinLua.luaTrace("Lua AFT sprite not created!", FlxColor.RED);
           return;
         }
-        MegaManager.playfield.modchartEventHandler.funcModEvent(ModConstants.grabStrumModTarget("bf"), startBeat, function() {
-          MegaManager.playfield.luaAFT_Capture.alpha = v;
+        PlayState.instance.modchartEventHandler.funcModEvent(ModConstants.grabStrumModTarget("bf"), startBeat, function() {
+          PlayState.instance.luaAFT_Capture.alpha = v;
           trace("oh hey, we alpha cap", v);
         });
        */
@@ -705,89 +714,89 @@ class PlayFieldFunctions
 
     Lua_helper.add_callback(lua, "aftSpriteAlpha", function(startBeat:Float, v:Float)
     {
-      if (MegaManager.playfield.luaAFT_Capture == null)
+      if (PlayState.instance.luaAFT_Capture == null)
       {
         FunkinLua.luaTrace("Lua AFT sprite not created!", FlxColor.RED);
         return;
       }
-      MegaManager.playfield.modchartEventHandler.funcModEvent(ModConstants.grabStrumModTarget("bf"), startBeat, function()
+      PlayState.instance.modchartEventHandler.funcModEvent(ModConstants.grabStrumModTarget("bf"), startBeat, function()
       {
-        MegaManager.playfield.luaAFT_sprite.alpha = v;
+        PlayState.instance.luaAFT_sprite.alpha = v;
         trace("oh hey, we alpha spr", v);
       });
     });
 
     Lua_helper.add_callback(lua, "aftAlpha", function(startBeat:Float, v:Float)
     {
-      if (MegaManager.playfield.luaAFT_Capture == null)
+      if (PlayState.instance.luaAFT_Capture == null)
       {
         FunkinLua.luaTrace("Lua AFT sprite not created!", FlxColor.RED);
         return;
       }
-      MegaManager.playfield.modchartEventHandler.funcModEvent(ModConstants.grabStrumModTarget("bf"), startBeat, function()
+      PlayState.instance.modchartEventHandler.funcModEvent(ModConstants.grabStrumModTarget("bf"), startBeat, function()
       {
-        // MegaManager.playfield.luaAFT_Capture.alpha = v;
-        MegaManager.playfield.luaAFT_sprite.alpha = v;
+        // PlayState.instance.luaAFT_Capture.alpha = v;
+        PlayState.instance.luaAFT_sprite.alpha = v;
         trace("oh hey, we alpha it", v);
       });
     });
 
     Lua_helper.add_callback(lua, "aftRecursive", function(startBeat:Float, v:Bool)
     {
-      if (MegaManager.playfield.luaAFT_Capture == null)
+      if (PlayState.instance.luaAFT_Capture == null)
       {
         FunkinLua.luaTrace("Lua AFT sprite not created!", FlxColor.RED);
         return;
       }
-      MegaManager.playfield.modchartEventHandler.funcModEvent(ModConstants.grabStrumModTarget("bf"), startBeat, function()
+      PlayState.instance.modchartEventHandler.funcModEvent(ModConstants.grabStrumModTarget("bf"), startBeat, function()
       {
-        MegaManager.playfield.luaAFT_Capture.recursive = v;
+        PlayState.instance.luaAFT_Capture.recursive = v;
       });
     });
     Lua_helper.add_callback(lua, "aftUpdateRate", function(startBeat:Float, v:Float, trueValue:Bool = false)
     {
-      if (MegaManager.playfield.luaAFT_Capture == null)
+      if (PlayState.instance.luaAFT_Capture == null)
       {
         FunkinLua.luaTrace("Lua AFT sprite not created!", FlxColor.RED);
         return;
       }
       if (trueValue)
       {
-        MegaManager.playfield.modchartEventHandler.funcModEvent(ModConstants.grabStrumModTarget("bf"), startBeat, function()
+        PlayState.instance.modchartEventHandler.funcModEvent(ModConstants.grabStrumModTarget("bf"), startBeat, function()
         {
-          MegaManager.playfield.luaAFT_Capture.updateRate = v;
+          PlayState.instance.luaAFT_Capture.updateRate = v;
         });
       }
       else
       {
-        MegaManager.playfield.modchartEventHandler.funcModEvent(ModConstants.grabStrumModTarget("bf"), startBeat, function()
+        PlayState.instance.modchartEventHandler.funcModEvent(ModConstants.grabStrumModTarget("bf"), startBeat, function()
         {
-          MegaManager.playfield.luaAFT_Capture.targetFps(v);
+          PlayState.instance.luaAFT_Capture.targetFps(v);
         });
       }
     });
     Lua_helper.add_callback(lua, "aftBlend", function(startBeat:Float, b:String)
     {
-      if (MegaManager.playfield.luaAFT_Capture == null)
+      if (PlayState.instance.luaAFT_Capture == null)
       {
         FunkinLua.luaTrace("Lua AFT sprite not created!", FlxColor.RED);
         return;
       }
-      MegaManager.playfield.modchartEventHandler.funcModEvent(ModConstants.grabStrumModTarget("bf"), startBeat, function()
+      PlayState.instance.modchartEventHandler.funcModEvent(ModConstants.grabStrumModTarget("bf"), startBeat, function()
       {
-        MegaManager.playfield.luaAFT_Capture.blendMode = b;
+        PlayState.instance.luaAFT_Capture.blendMode = b;
       });
     });
     Lua_helper.add_callback(lua, "aftSize", function(startBeat:Float, s:Float)
     {
-      if (MegaManager.playfield.luaAFT_Capture == null)
+      if (PlayState.instance.luaAFT_Capture == null)
       {
         FunkinLua.luaTrace("Lua AFT sprite not created!", FlxColor.RED);
         return;
       }
-      MegaManager.playfield.modchartEventHandler.funcModEvent(ModConstants.grabStrumModTarget("bf"), startBeat, function()
+      PlayState.instance.modchartEventHandler.funcModEvent(ModConstants.grabStrumModTarget("bf"), startBeat, function()
       {
-        MegaManager.playfield.luaAFT_sprite.setGraphicSize(Std.int(MegaManager.playfield.luaAFT_Capture.w * s));
+        PlayState.instance.luaAFT_sprite.setGraphicSize(Std.int(PlayState.instance.luaAFT_Capture.w * s));
         trace("oh hey, we resized it");
       });
     });
@@ -796,15 +805,15 @@ class PlayFieldFunctions
     {
       FunkinLua.luaTrace("aftTweenAlpha NOT SUPPORTED IN V0.8.0a", FlxColor.RED);
       /*
-        if (MegaManager.playfield.luaAFT_Capture == null)
+        if (PlayState.instance.luaAFT_Capture == null)
         {
           FunkinLua.luaTrace("Lua AFT sprite not created!", FlxColor.RED);
           return;
         }
-        MegaManager.playfield.modchartEventHandler.funcTweenModEvent(ModConstants.grabStrumModTarget("bf"), startBeat, lengthInBeats,
-          ModConstants.getEaseFromString(easeToUse), MegaManager.playfield.luaAFT_Capture.alpha, modValue, function(v) {
-            // MegaManager.playfield.luaAFT_Capture.alpha = v;
-            MegaManager.playfield.luaAFT_sprite.alpha = v;
+        PlayState.instance.modchartEventHandler.funcTweenModEvent(ModConstants.grabStrumModTarget("bf"), startBeat, lengthInBeats,
+          ModConstants.getEaseFromString(easeToUse), PlayState.instance.luaAFT_Capture.alpha, modValue, function(v) {
+            // PlayState.instance.luaAFT_Capture.alpha = v;
+            PlayState.instance.luaAFT_sprite.alpha = v;
             return v;
         }, "luaAFT_alpha");
        */
@@ -812,14 +821,14 @@ class PlayFieldFunctions
 
     Lua_helper.add_callback(lua, "aftTweenSize", function(startBeat:Float, lengthInBeats:Float, easeToUse:String, modValue:Float)
     {
-      if (MegaManager.playfield.luaAFT_Capture == null)
+      if (PlayState.instance.luaAFT_Capture == null)
       {
-        // ScriptManager.addTextToDebug("No lua aft sprite!");
+        // PlayState.instance.addTextToDebug("No lua aft sprite!");
         // trace("No lua aft!");
         FunkinLua.luaTrace("Lua AFT sprite not created!", FlxColor.RED);
         return;
       }
-      MegaManager.playfield.modchartEventHandler.funcTweenModEvent(
+      PlayState.instance.modchartEventHandler.funcTweenModEvent(
         ModConstants.grabStrumModTarget("bf"),
         startBeat,
         lengthInBeats,
@@ -828,7 +837,7 @@ class PlayFieldFunctions
         modValue,
         function(v)
         {
-          MegaManager.playfield.luaAFT_sprite.setGraphicSize(Std.int(MegaManager.playfield.luaAFT_Capture.w * v));
+          PlayState.instance.luaAFT_sprite.setGraphicSize(Std.int(PlayState.instance.luaAFT_Capture.w * v));
           return v;
         },
         "luaAFT_scale"
@@ -838,12 +847,12 @@ class PlayFieldFunctions
     // Compatibility Stuff
     Lua_helper.add_callback(lua, "newPlayField", function()
     {
-      MegaManager.playfield.constructNewStrumLine(false); // default to not
+      PlayState.instance.constructNewStrumLine(false); // default to not
     });
 
     Lua_helper.add_callback(lua, "initPlayfield", function(playerControlled:Bool)
     {
-      MegaManager.playfield.constructNewStrumLine(playerControlled);
+      PlayState.instance.constructNewStrumLine(playerControlled);
     });
 
     Lua_helper.add_callback(lua, "setPercent", function(modName:String, val:Float, player:Int = -1)
@@ -860,7 +869,7 @@ class PlayFieldFunctions
         default:
           pName = ("plr" + player);
       }
-      setFunc_parser(MegaManager.conductor.currentBeat, (val / 100), modName, pName);
+      setFunc_parser(Conductor.instance.currentBeat, (val / 100), modName, pName);
     });
 
     Lua_helper.add_callback(lua, "addBlankMod", function(modName:String, defaultVal:Float = 0, player:Int = -1)
@@ -882,12 +891,12 @@ class PlayFieldFunctions
         default:
           pName = ("plr" + player);
       }
-      setFunc_parser(MegaManager.conductor.currentBeat, val, modName, pName);
+      setFunc_parser(Conductor.instance.currentBeat, val, modName, pName);
     });
 
     // TODO: Finish the compat
     /*Lua_helper.add_callback(lua, "getPercent", function(modName:String, player:Int)
-        return MegaManager.playfield.modchartEventHandler.get(modName).percent;
+        return PlayState.instance.modchartEventHandler.get(modName).percent;
       );
 
       Lua_helper.add_callback(lua, "getValue", function(modName:String, player:Int)
@@ -1206,11 +1215,11 @@ class PlayFieldFunctions
     // trace("ease to use : " + ModConstants.getEaseFromString(easeToUse));
     if (playerTarget == "everyone" || playerTarget == "both" || playerTarget == "all")
     {
-      for (strummer in MegaManager.playfield.allStrumLines)
+      for (strummer in PlayState.instance.allStrumLines)
       {
         if (!allTargetExlusions.contains(
           strummer
-        )) MegaManager.playfield.modchartEventHandler.valueTweenModEvent(
+        )) PlayState.instance.modchartEventHandler.valueTweenModEvent(
           strummer.mods,
           startBeat,
           lengthInBeats,
@@ -1225,7 +1234,7 @@ class PlayFieldFunctions
     {
       var modsTarget = ModConstants.grabStrumModTarget(playerTarget);
 
-      MegaManager.playfield.modchartEventHandler.valueTweenModEvent(
+      PlayState.instance.modchartEventHandler.valueTweenModEvent(
         modsTarget,
         startBeat,
         lengthInBeats,
@@ -1440,11 +1449,11 @@ class PlayFieldFunctions
     // trace("ease to use : " + ModConstants.getEaseFromString(easeToUse));
     if (playerTarget == "everyone" || playerTarget == "both" || playerTarget == "all")
     {
-      for (strummer in MegaManager.playfield.allStrumLines)
+      for (strummer in PlayState.instance.allStrumLines)
       {
         if (!allTargetExlusions.contains(strummer))
         {
-          MegaManager.playfield.modchartEventHandler.tweenModEvent(
+          PlayState.instance.modchartEventHandler.tweenModEvent(
             strummer.mods,
             startBeat,
             lengthInBeats,
@@ -1459,7 +1468,7 @@ class PlayFieldFunctions
     {
       var modsTarget = ModConstants.grabStrumModTarget(playerTarget);
 
-      MegaManager.playfield.modchartEventHandler.tweenModEvent(
+      PlayState.instance.modchartEventHandler.tweenModEvent(
         modsTarget,
         startBeat,
         lengthInBeats,
@@ -1476,7 +1485,7 @@ class PlayFieldFunctions
 
     if (playerTarget == "everyone" || playerTarget == "both" || playerTarget == "all")
     {
-      for (strummer in MegaManager.playfield.allStrumLines)
+      for (strummer in PlayState.instance.allStrumLines)
       {
         if (!allTargetExlusions.contains(strummer)) strummer.mods.setDefaultModVal(modName, modValue);
       }
@@ -1496,16 +1505,16 @@ class PlayFieldFunctions
 
     if (playerTarget == "everyone" || playerTarget == "both" || playerTarget == "all")
     {
-      for (strummer in MegaManager.playfield.allStrumLines)
+      for (strummer in PlayState.instance.allStrumLines)
       {
-        if (!allTargetExlusions.contains(strummer)) MegaManager.playfield.modchartEventHandler.setModEvent(strummer.mods, startBeat, modValue, modName);
+        if (!allTargetExlusions.contains(strummer)) PlayState.instance.modchartEventHandler.setModEvent(strummer.mods, startBeat, modValue, modName);
       }
     }
     else
     {
       var modsTarget = ModConstants.grabStrumModTarget(playerTarget);
 
-      MegaManager.playfield.modchartEventHandler.setModEvent(modsTarget, startBeat, modValue, modName);
+      PlayState.instance.modchartEventHandler.setModEvent(modsTarget, startBeat, modValue, modName);
     }
   }
 
@@ -1515,11 +1524,11 @@ class PlayFieldFunctions
     modName = ModConstants.modAliasCheck(modName);
     if (playerTarget == "everyone" || playerTarget == "both" || playerTarget == "all")
     {
-      for (strummer in MegaManager.playfield.allStrumLines)
+      for (strummer in PlayState.instance.allStrumLines)
       {
         if (!allTargetExlusions.contains(
           strummer
-        )) MegaManager.playfield.modchartEventHandler.addModEvent(
+        )) PlayState.instance.modchartEventHandler.addModEvent(
           strummer.mods,
           startBeat,
           lengthInBeats,
@@ -1533,7 +1542,7 @@ class PlayFieldFunctions
     {
       var modsTarget = ModConstants.grabStrumModTarget(playerTarget);
 
-      MegaManager.playfield.modchartEventHandler.addModEvent(
+      PlayState.instance.modchartEventHandler.addModEvent(
         modsTarget,
         startBeat,
         lengthInBeats,

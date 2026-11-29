@@ -1,6 +1,13 @@
 #if LUA_ALLOWED
 package funkin.modding.psych.scripting;
 
+import flixel.FlxG;
+import flixel.text.FlxText;
+import flixel.text.FlxText.FlxTextAlign;
+import flixel.text.FlxText.FlxTextBorderStyle;
+import flixel.util.FlxColor;
+import funkin.assets.Paths;
+
 class DebugLuaText extends FlxText
 {
   public var disableTime:Float = 6;
@@ -9,7 +16,7 @@ class DebugLuaText extends FlxText
   {
     super(10, 10, FlxG.width - 20, '', 16);
 
-    setFormat(Paths.font("vcr.ttf"), 16, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
+    setFormat(Paths.font("vcr.ttf"), 16, FlxColor.WHITE, FlxTextAlign.LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
     scrollFactor.set();
     borderSize = 1;
   }

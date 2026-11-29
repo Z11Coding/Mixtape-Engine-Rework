@@ -1,5 +1,7 @@
 package funkin.modding.psych.scripting;
 
+import flixel.FlxSprite;
+
 class ModchartSprite extends FlxSprite
 {
   public var wasAdded:Bool = false;
@@ -8,7 +10,7 @@ class ModchartSprite extends FlxSprite
   public function new(?x:Float = 0, ?y:Float = 0)
   {
     super(x, y);
-    antialiasing = ClientPrefs.data.antialiasing;
+    antialiasing = true;
   }
 
   public function playAnim(name:String, forced:Bool = false, ?reverse:Bool = false, ?startFrame:Int = 0)

@@ -1,9 +1,14 @@
 package funkin.modding.psych.scripting;
 
+import flixel.FlxG;
+import funkin.play.PlayState;
 import sys.io.File;
-import sys.io.FileOutput;
 import sys.FileSystem;
 import haxe.io.Path;
+import funkin.modding.psych.scripting.FunkinLua;
+#if HSCRIPT_ALLOWED
+import funkin.modding.psych.scripting.HScript;
+#end
 
 typedef IntegratedLua =
 {
