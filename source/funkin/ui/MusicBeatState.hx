@@ -103,7 +103,7 @@ class MusicBeatState extends FlxTransitionableState implements IEventHandler
 
   // Application closing management
   public static var isClosing:Bool = false;
-  private static var closeTimer:FlxTimer;
+  private static var closeTimer:Null<FlxTimer>;
   private static var transitionTimeout:Float = 10.0; // 10 seconds timeout
 
   public function new()
@@ -205,7 +205,7 @@ class MusicBeatState extends FlxTransitionableState implements IEventHandler
     {
       FlxG.autoPause = false;
       funkin.ui.transition.Transition.switchState(() -> new funkin.ui.ExitState(), {
-        assetQuery: Transition.NO_ASSETS,
+        assetQuery: funkin.ui.transition.Transition.NO_ASSETS,
         transition: None
       });
       return;
@@ -247,11 +247,10 @@ class MusicBeatState extends FlxTransitionableState implements IEventHandler
       {
         // Force reset transition and try again with a different one
         trace("Transition timeout reached, forcing new transition");
-        backend.TransitionState.currenttransition = null;
-        closeTimer = null;
         FlxG.autoPause = false;
-        backend.TransitionState.transitionState(states.ExitState, {
-          transitionType: getRandomTransition()
+        funkin.ui.transition.Transition.switchState(() -> new funkin.ui.ExitState(), {
+          assetQuery: funkin.ui.transition.Transition.NO_ASSETS,
+          transition: None
         });
       });
       return;
@@ -269,7 +268,6 @@ class MusicBeatState extends FlxTransitionableState implements IEventHandler
     if (closeTimer != null)
     {
       closeTimer.cancel();
-      closeTimer = null;
     }
   }
 

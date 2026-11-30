@@ -350,6 +350,7 @@ class PsychScriptRuntime
     final result:Array<String> = [];
     final songId = state.currentSong?.id.toLowerCase() ?? '';
     final stageId = state.currentChart?.stage.toLowerCase() ?? '';
+    @:nullSafety(Off)
     final characterIds = [
       state.currentChart?.characters?.player,
       state.currentChart?.characters?.opponent,

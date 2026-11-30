@@ -306,7 +306,7 @@ class Paths implements ConsoleClass
 
       jsonExists = FileSystem.exists(jsonPath);
 
-      var json:Null<String> = Polymod.assetLibrary.getTextDirectly(jsonPath, modId);
+      var json:String = json(key, modId);
 
       if (bitmap == null || xml == null)
       {

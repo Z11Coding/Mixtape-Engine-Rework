@@ -28,10 +28,7 @@ class PsychModFileSystem extends SysZipFileSystem
 
   override public function exists(path:String):Bool
   {
-    return ModManager.getPsychMetadataForPath(path) != null
-      || getPsychVirtualAsset(path) != null
-      || getPsychAssetPath(path) != null
-      || super.exists(path);
+    return ModManager.getPsychMetadataForPath(path) != null || getPsychVirtualAsset(path) != null || getPsychAssetPath(path) != null || super.exists(path);
   }
 
   override public function isDirectory(path:String):Bool
@@ -127,7 +124,8 @@ class PsychModFileSystem extends SysZipFileSystem
     return super.getFileBytes(assetPath ?? path);
   }
 
-  function getPsychVirtualAsset(path:String):Null<{modId:String, assetPath:String}>
+  function getPsychVirtualAsset(path:String):Null<
+    {modId:String, assetPath:String}>
   {
     final normalizedPath = normalizePath(path);
     final normalizedRoot = normalizePath(modRoot);
@@ -143,7 +141,10 @@ class PsychModFileSystem extends SysZipFileSystem
 
     final assetPath = parts.slice(2).join('/');
     if (!PsychModContentAdapter.exists(modId, assetPath) && !PsychModContentAdapter.isDirectory(modId, assetPath)) return null;
-    return {modId: modId, assetPath: assetPath};
+    return {
+      modId: modId,
+      assetPath: assetPath
+    };
   }
 
   override public function onLoadMod(modId:String):Void

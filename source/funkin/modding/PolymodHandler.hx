@@ -783,7 +783,15 @@ class PolymodHandler
         errorCallback: PolymodErrorHandler.onPolymodError
       };
       if (!includeIncompatible) scanParams.apiVersionRule = API_VERSION_RULE;
-      modMetadata = Polymod.scan(scanParams);
+      try
+      {
+        modMetadata = Polymod.scan(scanParams);
+      }
+      catch (e:Dynamic)
+      {
+        var packJSON = PolymodFileSystem.makeFileSystem(modFileSystem);
+        var modMetadata = ModManager.getPsychMetadataForPath();
+      }
     }
     catch (e:Dynamic)
     {

@@ -193,7 +193,7 @@ class HScript extends Iris
     set('FlxSprite', FlxSprite);
     set('FlxText', FlxText);
     set('FlxCamera', FlxCamera);
-    set('FlxGamepadInputID', FlxGamepadInputID);
+    // set('FlxGamepadInputID', FlxGamepadInputID);
     set('FlxTimer', FlxTimer);
     set('FlxTween', FlxTween);
     set('FlxEase', FlxEase);
@@ -201,16 +201,16 @@ class HScript extends Iris
       get: FlxPoint.get,
       weak: FlxPoint.weak
     });
-    set('FlxColor', FlxColor);
+    // set('FlxColor', FlxColor);
     set('FlxSound', FlxSound);
     set('FlxTypedGroup', FlxTypedGroup);
     set('FlxSpriteGroup', FlxSpriteGroup);
-    set('BlendMode', BlendMode);
-    set('FlxAxes', flixel.util.FlxAxes);
-    set('FlxKey', flixel.input.keyboard.FlxKey);
+    // set('BlendMode', BlendMode);
+    // set('FlxAxes', flixel.util.FlxAxes);
+    // set('FlxKey', flixel.input.keyboard.FlxKey);
     // set('FlxTextAlign', FlxText.FlxTextAlign);
     // set('FlxTextBorderStyle', FlxText.FlxTextBorderStyle);
-    set('TriangleCulling', TriangleCulling);
+    // set('TriangleCulling', TriangleCulling);
     set('Paths', Paths);
     set('Conductor', Conductor);
     set('PlayState', PlayState);
@@ -218,7 +218,7 @@ class HScript extends Iris
     set('Preferences', Preferences);
     set('Constants', Constants);
     set('Song', Song);
-    set('SongNoteData', SongNoteData);
+    // set('SongNoteData', SongNoteData);
     set('Stage', Stage);
     set('StageData', StageData);
     set('Character', BaseCharacter);
