@@ -19,6 +19,7 @@ import funkin.input.Controls;
 import funkin.ui.FullScreenScaleMode;
 import funkin.ui.transition.preload.hotreload.HotReloadState.HotReloadStateParams;
 import funkin.graphics.FunkinCamera;
+import flixel.util.FlxTimer;
 #if FEATURE_TOUCH_CONTROLS
 import funkin.touch.ui.FunkinHitbox;
 import funkin.touch.ui.FunkinBackButton;
