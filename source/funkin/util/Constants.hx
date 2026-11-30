@@ -61,6 +61,11 @@ class Constants
   }
   #end
 
+  static function get_MVERSION():String
+  {
+    return 'v${Application.current.meta.get('mversion')}' + VERSION_SUFFIX;
+  }
+
   /**
    * Whether or not the game is a debug build.
    */

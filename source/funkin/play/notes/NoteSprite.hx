@@ -186,6 +186,12 @@ class NoteSprite extends ZSpriteProjected
    */
   public var handledMiss:Bool;
 
+  /**
+   * This is what is listed as your cause of death if you hit/miss this note, depending on its settings
+   * Note that text here replaces the text after the "Cause of Death:" bit.
+   */
+  public var cod:Null<String>;
+
   @:access(flixel.FlxCamera)
   override public function draw():Void
   {

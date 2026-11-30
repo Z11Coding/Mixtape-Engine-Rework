@@ -100,6 +100,11 @@ class MusicBeatState extends FlxTransitionableState implements IEventHandler
     default_trans_isTransitioning = false;
   }
 
+  // Application closing management
+  public static var isClosing:Bool = false;
+  private static var closeTimer:FlxTimer;
+  private static var transitionTimeout:Float = 10.0; // 10 seconds timeout
+
   public function new()
   {
     if (FullScreenScaleMode.instance != null) FullScreenScaleMode.instance.onMeasurePostAwait();
@@ -194,6 +199,17 @@ class MusicBeatState extends FlxTransitionableState implements IEventHandler
 
   override function create():Void
   {
+    // If a new state is created while closing, force a transition to exit
+    if (isClosing)
+    {
+      FlxG.autoPause = false;
+      funkin.ui.transition.Transition.switchState(() -> new funkin.ui.ExitState(), {
+        assetQuery: Transition.NO_ASSETS,
+        transition: None
+      });
+      return;
+    }
+
     if (transIn == null) transIn = FlxTransitionableState.defaultTransIn;
     if (transOut == null) transOut = FlxTransitionableState.defaultTransOut;
 
@@ -222,10 +238,38 @@ class MusicBeatState extends FlxTransitionableState implements IEventHandler
 
   override function update(elapsed:Float):Void
   {
+    // Disable all input when the application is closing
+    if (isClosing)
+    {
+      // Start the timer the second the game starts closing, so that there's no room for the game to cancel it
+      closeTimer = new FlxTimer().start(transitionTimeout, function(timer:FlxTimer)
+      {
+        // Force reset transition and try again with a different one
+        trace("Transition timeout reached, forcing new transition");
+        backend.TransitionState.currenttransition = null;
+        closeTimer = null;
+        FlxG.autoPause = false;
+        backend.TransitionState.transitionState(states.ExitState, {
+          transitionType: getRandomTransition()
+        });
+      });
+      return;
+    }
+
     super.update(elapsed);
 
     var event:UpdateScriptEvent = UpdateScriptEvent.get(elapsed);
     dispatchEvent(event);
+  }
+
+  public static function resetClosingState():Void
+  {
+    isClosing = false;
+    if (closeTimer != null)
+    {
+      closeTimer.cancel();
+      closeTimer = null;
+    }
   }
 
   override function onFocus():Void

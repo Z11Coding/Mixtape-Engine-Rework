@@ -46,6 +46,7 @@ import funkin.ui.MusicBeatState;
 import funkin.util.Constants;
 import openfl.display.BlendMode;
 import openfl.display.TriangleCulling;
+import llua.Lua.Lua_helper;
 #if LUA_ALLOWED
 import funkin.modding.psych.scripting.FunkinLua;
 #end
@@ -71,6 +72,7 @@ class HScript extends Iris
   public var origin:String;
   public var modFolder:Null<String>;
   public var returnValue:Dynamic;
+
   var varsToBring(default, set):Any = null;
 
   #if LUA_ALLOWED
@@ -195,7 +197,10 @@ class HScript extends Iris
     set('FlxTimer', FlxTimer);
     set('FlxTween', FlxTween);
     set('FlxEase', FlxEase);
-    set('FlxPoint', {get: FlxPoint.get, weak: FlxPoint.weak});
+    set('FlxPoint', {
+      get: FlxPoint.get,
+      weak: FlxPoint.weak
+    });
     set('FlxColor', FlxColor);
     set('FlxSound', FlxSound);
     set('FlxTypedGroup', FlxTypedGroup);
@@ -203,8 +208,8 @@ class HScript extends Iris
     set('BlendMode', BlendMode);
     set('FlxAxes', flixel.util.FlxAxes);
     set('FlxKey', flixel.input.keyboard.FlxKey);
-    set('FlxTextAlign', FlxText.FlxTextAlign);
-    set('FlxTextBorderStyle', FlxText.FlxTextBorderStyle);
+    // set('FlxTextAlign', FlxText.FlxTextAlign);
+    // set('FlxTextBorderStyle', FlxText.FlxTextBorderStyle);
     set('TriangleCulling', TriangleCulling);
     set('Paths', Paths);
     set('Conductor', Conductor);
@@ -227,8 +232,6 @@ class HScript extends Iris
     set('ModHandler', ModHandler);
     set('ModEventHandler', ModEventHandler);
     set('NoteData', NoteData);
-    set('BaseModifier', BaseModifier);
-    set('CustomModifier', BaseModifier.CustomModifier);
     set('downScroll', Preferences.downscroll);
     set('upScroll', !Preferences.downscroll);
     set('modFolder', modFolder);
@@ -236,7 +239,7 @@ class HScript extends Iris
     set('this', this);
     set('game', PlayState.instance);
     set('state', FlxG.state);
-    set('controls', Controls.instance);
+    // set('controls', Controls.instance);
     set('screenWidth', FlxG.width);
     set('screenHeight', FlxG.height);
     set('songPosition', Conductor.instance.songPosition);
@@ -264,7 +267,8 @@ class HScript extends Iris
     {
       final outputColor:FlxColor = color == null ? FlxColor.WHITE : cast color;
       if (PlayState.instance != null) PlayState.instance.addTextToDebug(Std.string(text), outputColor);
-      else trace(Std.string(text));
+      else
+        trace(Std.string(text));
     });
     set('getModSetting', function(saveTag:String, ?modName:String = null)
     {
@@ -328,9 +332,12 @@ class HScript extends Iris
     {
       return switch (value.toLowerCase())
       {
-        case 'positive': TriangleCulling.POSITIVE;
-        case 'negative': TriangleCulling.NEGATIVE;
-        default: TriangleCulling.NONE;
+        case 'positive':
+          TriangleCulling.POSITIVE;
+        case 'negative':
+          TriangleCulling.NEGATIVE;
+        default:
+          TriangleCulling.NONE;
       };
     });
     set('createCustomEase', function(name:String, ease:Float->Float)
@@ -362,7 +369,7 @@ class HScript extends Iris
     set('createSpr', function(tag:String, imagePath:String, addToGame:Bool = true)
     {
       final sprite = new FlxSprite();
-      sprite.loadGraphic(Paths.image(imagePath));
+      sprite.loadGraphic(Paths.image(imagePath).toFlxGraphicAsset());
       sprite.scrollFactor.set();
       if (addToGame) addSprite(tag, sprite);
       return sprite;
@@ -370,7 +377,7 @@ class HScript extends Iris
     set('createZSpr', function(tag:String, imagePath:String, addToGame:Bool = true)
     {
       final sprite = new funkin.graphics.ZSprite();
-      sprite.loadGraphic(Paths.image(imagePath));
+      sprite.loadGraphic(Paths.image(imagePath).toFlxGraphicAsset());
       sprite.scrollFactor.set();
       if (addToGame) addSprite(tag, sprite);
       return sprite;
@@ -387,18 +394,20 @@ class HScript extends Iris
     {
       final outputColor:FlxColor = color == null ? FlxColor.WHITE : cast color;
       if (PlayState.instance != null) PlayState.instance.modDebugNotif(Std.string(text), outputColor);
-      else trace(Std.string(text));
+      else
+        trace(Std.string(text));
     });
     set('stringSplit', function(input:String, separator:String) return input.split(separator));
     set('existsFromMap', function(map:Dynamic, key:Dynamic) return map != null && map.exists(key));
     set('getFromMap', function(map:Dynamic, key:Dynamic) return map == null ? null : map.get(key));
-    set('addHaxeLibrary', function(className:String, ?packageName:String = '')
-    {
-      final path = packageName.length > 0 ? '$packageName.$className' : className;
-      final resolved:Dynamic = Type.resolveClass(path) ?? Type.resolveEnum(path);
-      if (resolved != null) set(className, resolved);
-      else trace('addHaxeLibrary: could not resolve "$path".');
-    });
+    /*set('addHaxeLibrary', function(className:String, ?packageName:String = '')
+      {
+        final path = packageName.length > 0 ? '$packageName.$className' : className;
+        final resolved:Dynamic = Type.resolveClass(path) ?? Type.resolveEnum(path);
+        if (resolved != null) set(className, resolved);
+        else
+          trace('addHaxeLibrary: could not resolve "$path".');
+    });*/
 
     #if LUA_ALLOWED
     set('parentLua', parentLua);
@@ -415,7 +424,8 @@ class HScript extends Iris
     {
       final target = funk ?? parentLua;
       if (target != null) target.addLocalCallback(name, callback);
-      else trace('createCallback: no Lua script was provided.');
+      else
+        trace('createCallback: no Lua script was provided.');
     });
     #else
     set('parentLua', null);
@@ -498,15 +508,19 @@ class HScript extends Iris
     return switch (name.toLowerCase())
     {
       case 'left':
-        state == 0 ? Controls.instance.NOTE_LEFT_P : (state == 1 ? Controls.instance.NOTE_LEFT : Controls.instance.NOTE_LEFT_R);
+        state == 0 ? PlayerSettings.player1.controls.NOTE_LEFT_P : (state == 1 ? PlayerSettings.player1.controls.NOTE_LEFT : PlayerSettings.player1.controls.NOTE_LEFT_R);
       case 'down':
-        state == 0 ? Controls.instance.NOTE_DOWN_P : (state == 1 ? Controls.instance.NOTE_DOWN : Controls.instance.NOTE_DOWN_R);
+        state == 0 ? PlayerSettings.player1.controls.NOTE_DOWN_P : (state == 1 ? PlayerSettings.player1.controls.NOTE_DOWN : PlayerSettings.player1.controls.NOTE_DOWN_R);
       case 'up':
-        state == 0 ? Controls.instance.NOTE_UP_P : (state == 1 ? Controls.instance.NOTE_UP : Controls.instance.NOTE_UP_R);
+        state == 0 ? PlayerSettings.player1.controls.NOTE_UP_P : (state == 1 ? PlayerSettings.player1.controls.NOTE_UP : PlayerSettings.player1.controls.NOTE_UP_R);
       case 'right':
-        state == 0 ? Controls.instance.NOTE_RIGHT_P : (state == 1 ? Controls.instance.NOTE_RIGHT : Controls.instance.NOTE_RIGHT_R);
+        state == 0 ? PlayerSettings.player1.controls.NOTE_RIGHT_P : (state == 1 ? PlayerSettings.player1.controls.NOTE_RIGHT : PlayerSettings.player1.controls.NOTE_RIGHT_R);
       default:
-        state == 0 ? Controls.instance.justPressed(name) : (state == 1 ? Controls.instance.pressed(name) : Controls.instance.justReleased(name));
+        state == 0 ? PlayerSettings.player1.controls.check(
+          name,
+          JUST_PRESSED,
+          true
+        ) : (state == 1 ? PlayerSettings.player1.controls.check(name, PRESSED, false) : PlayerSettings.player1.controls.check(name, JUST_RELEASED, false));
     };
   }
 
@@ -514,11 +528,16 @@ class HScript extends Iris
   {
     return switch (className)
     {
-      case 'PlayState': PlayState;
-      case 'Preferences' | 'ClientPrefs': Preferences;
-      case 'Conductor': Conductor;
-      case 'FlxG': FlxG;
-      default: Type.resolveClass(className);
+      case 'PlayState':
+        PlayState;
+      case 'Preferences' | 'ClientPrefs':
+        Preferences;
+      case 'Conductor':
+        Conductor;
+      case 'FlxG':
+        FlxG;
+      default:
+        Type.resolveClass(className);
     };
   }
 
@@ -568,14 +587,6 @@ class HScript extends Iris
       final result = funk.hscript.call(functionName, args);
       return result != null && LuaUtils.isLuaSupported(result.returnValue) ? result.returnValue : null;
     });
-    funk.addLocalCallback('addHaxeLibrary', function(className:String, ?packageName:String = ''):Void
-    {
-      initHaxeModule(funk);
-      final path = packageName.length > 0 ? '$packageName.$className' : className;
-      final resolved:Dynamic = Type.resolveClass(path) ?? Type.resolveEnum(path);
-      if (resolved != null) funk.hscript.set(className, resolved);
-      else trace('addHaxeLibrary: could not resolve "$path".');
-    });
   }
   #end
 
@@ -587,7 +598,11 @@ class HScript extends Iris
     {
       final callback = interp.variables.get(functionName);
       final result = Reflect.callMethod(null, callback, args ?? []);
-      return {funName: functionName, signature: callback, returnValue: result};
+      return {
+        funName: functionName,
+        signature: callback,
+        returnValue: result
+      };
     }
     catch (e:IrisError)
     {
@@ -635,6 +650,7 @@ class HScript extends Iris
 class CustomInterp extends Interp
 {
   public var parentInstance(default, set):Dynamic;
+
   var instanceFields:Array<String> = [];
 
   function set_parentInstance(instance:Dynamic):Dynamic

@@ -9,6 +9,10 @@ import openfl.display.BitmapData;
 import openfl.utils.AssetType;
 import polymod.Polymod;
 import flixel.graphics.frames.FlxBitmapFont;
+#if sys
+import sys.FileSystem;
+import sys.io.File;
+#end
 
 using StringTools;
 
@@ -289,6 +293,29 @@ class Paths implements ConsoleClass
     {
       return FlxAtlasFrames.fromSpriteSheetPacker(imagePath, txtPath);
     }
+  }
+
+  inline static public function getAsepriteAtlas(key:String, ?library:String, modId:String = ''):FlxAtlasFrames
+  {
+    var imagePath:String = image(key, library);
+    var jsonPath:String = json(key, library);
+    var jsonExists:Bool = false;
+    if (modId != '')
+    {
+      var bitmap:Null<BitmapData> = getBitmapDataFromMod(imagePath, modId);
+
+      jsonExists = FileSystem.exists(jsonPath);
+
+      var json:Null<String> = Polymod.assetLibrary.getTextDirectly(jsonPath, modId);
+
+      if (bitmap == null || xml == null)
+      {
+        throw 'Could not load FlxAtlasFrames from path "$key" with mod "$modId"';
+      }
+
+      return FlxAtlasFrames.fromTexturePackerJson(bitmap, (jsonExists ? File.getContent(json) : getPath('images/$key.json', TEXT, modId)));
+    }
+    return FlxAtlasFrames.fromTexturePackerJson(imagePath, getPath('images/$key.json', TEXT, library));
   }
 
   // Added by WITF v1.0.2

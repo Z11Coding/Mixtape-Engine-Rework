@@ -1,6 +1,5 @@
 package funkin.modding.psych.scripting;
 
-#if flxanimate
 import funkin.graphics.FunkinSprite;
 
 class ModchartAnimateSprite extends FunkinSprite
@@ -26,4 +25,3 @@ class ModchartAnimateSprite extends FunkinSprite
     animOffsets.set(name, [x, y]);
   }
 }
-#end

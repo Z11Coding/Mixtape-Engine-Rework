@@ -10,6 +10,13 @@ import funkin.ui.debug.FunkinDebugDisplay;
 import openfl.Lib;
 import openfl.display.Sprite;
 import openfl.events.Event;
+import funkin.util.platform.WindowUtils;
+import openfl.events.NativeProcessExitEvent;
+#if HSCRIPT_ALLOWED
+import crowplexus.iris.Iris;
+import funkin.modding.psych.scripting.HScript.HScriptInfos;
+#end
+import llua.Lua;
 
 using funkin.util.AnsiUtil;
 
@@ -33,7 +40,7 @@ class Main extends Sprite
   public function new()
   {
     #if windows
-    backend.window.CppAPI.setWindowOpacity(0);
+    funkin.util.platform.CppAPI.setWindowOpacity(0);
     #end
 
     super();
@@ -66,28 +73,28 @@ class Main extends Sprite
   function runPreGameStuff():Void
   {
     #if (cpp && windows)
-    backend.window.Native.fixScaling();
+    funkin.util.platform.os.Native.fixScaling();
     #end
 
     #if windows
-    backend.window.CppAPI._setWindowLayered();
-    backend.window.CppAPI.darkMode();
-    backend.window.CppAPI.allowHighDPI();
-    backend.window.CppAPI.setOld();
+    funkin.util.platform.CppAPI._setWindowLayered();
+    funkin.util.platform.CppAPI.darkMode();
+    funkin.util.platform.CppAPI.allowHighDPI();
+    funkin.util.platform.CppAPI.setOld();
     #end
 
     #if (windows && cpp)
     // Disable the Windows "ghosting" effect that dims unresponsive windows.
-    backend.window.base.windows.WinAPI.disableWindowsGhosting();
+    funkin.external.windows.WinAPI.disableWindowsGhosting();
 
     // Disable Windows error reporting (avoids sending bug reports to Microsoft).
-    backend.window.base.windows.WinAPI.disableErrorReporting();
+    funkin.external.windows.WinAPI.disableErrorReporting();
     #end
 
     WindowUtils.init();
 
     #if windows
-    backend.window.CppAPI.setWindowOpacity(1);
+    funkin.util.platform.CppAPI.setWindowOpacity(1);
     #end
 
     #if HSCRIPT_ALLOWED
@@ -109,7 +116,7 @@ class Main extends Sprite
         msgInfo += '${newPos.lineNumber}:';
       }
       msgInfo += ' $x';
-      if (PlayState.instance != null) PlayState.instance.addTextToDebug('WARNING: $msgInfo', FlxColor.YELLOW);
+      // if (PlayState.instance != null) PlayState.instance.addTextToDebug('WARNING: $msgInfo', FlxColor.YELLOW);
     }
     Iris.error = function(x, ?pos:haxe.PosInfos)
     {
@@ -129,7 +136,7 @@ class Main extends Sprite
         msgInfo += '${newPos.lineNumber}:';
       }
       msgInfo += ' $x';
-      if (PlayState.instance != null) PlayState.instance.addTextToDebug('ERROR: $msgInfo', FlxColor.RED);
+      // if (PlayState.instance != null) PlayState.instance.addTextToDebug('ERROR: $msgInfo', FlxColor.RED);
     }
     Iris.fatal = function(x, ?pos:haxe.PosInfos)
     {
@@ -149,11 +156,11 @@ class Main extends Sprite
         msgInfo += '${newPos.lineNumber}:';
       }
       msgInfo += ' $x';
-      if (PlayState.instance != null) PlayState.instance.addTextToDebug('FATAL: $msgInfo', 0xFFBB0000);
+      // if (PlayState.instance != null) PlayState.instance.addTextToDebug('FATAL: $msgInfo', 0xFFBB0000);
     }
     #end
 
-    #if LUA_ALLOWED Lua.set_callbacks_function(cpp.Callable.fromStaticFunction(psychlua.CallbackHandler.call)); #end
+    #if LUA_ALLOWED Lua.set_callbacks_function(cpp.Callable.fromStaticFunction(funkin.modding.psych.scripting.CallbackHandler.call)); #end
 
     // #if ACHIEVEMENTS_ALLOWED Achievements.load(); #end
   }
@@ -244,8 +251,8 @@ class Main extends Sprite
       if (FullScreenScaleMode.instance != null)
       {
         @:privateAccess {
-          FullScreenScaleMode.instance.horizontalAlign = FullScreenScaleMode.active ? LEFT : CENTER;
-          FullScreenScaleMode.instance.verticalAlign = FullScreenScaleMode.active ? TOP : CENTER;
+          FullScreenScaleMode.instance.horizontalAlign = FullScreenScaleMode.enabled ? LEFT : CENTER;
+          FullScreenScaleMode.instance.verticalAlign = FullScreenScaleMode.enabled ? TOP : CENTER;
           FullScreenScaleMode.instance.onMeasure(w, h);
         }
       }
@@ -304,30 +311,30 @@ class Main extends Sprite
     gameClosing = true;
 
     // Flush all queued traces before exit
-    backend.modules.TraceManager.flushAllQueuedTraces();
+    // backend.modules.TraceManager.flushAllQueuedTraces();
 
     // Clean up trace system threading
     #if sys
-    backend.modules.TraceManager.stopTraceThread();
+    // backend.modules.TraceManager.stopTraceThread();
     #end
 
     // Track command exit through CrashReporter
-    #if !debug
-    try
-    {
-      yutautil.CrashReporter.logActivity("Main", "closeGame", "Game is closing...");
-    }
-    catch (trackError:Dynamic)
-    {
-      trace("Failed to track game exit: " + trackError);
-    }
-    #end
+    /*#if !debug
+      try
+      {
+        yutautil.CrashReporter.logActivity("Main", "closeGame", "Game is closing...");
+      }
+      catch (trackError:Dynamic)
+      {
+        trace("Failed to track game exit: " + trackError);
+      }
+      #end */
 
     // if (Main.commandPrompt != null)
     // 	commandPrompt.remove();
 
     // Remove terminal output/input so the process will close properly.
-    backend.util.NativeAPI.freeConsole();
+    funkin.util.platform.NativeAPI.freeConsole();
 
     WindowUtils.preventClosing = false;
     Lib.application.window.close();
@@ -351,13 +358,12 @@ class Main extends Sprite
 
         default:
           // Default behavior: close the window
-          ClientPrefs.data.warmupCompleted = false;
-          ClientPrefs.saveSettings();
           FlxG.autoPause = false;
-          backend.MusicBeatState.isClosing = true;
+          funkin.ui.MusicBeatState.isClosing = true;
 
-          TransitionState.transitionState(states.ExitState, {
-            transitionType: "transparent close"
+          funkin.ui.transition.Transition.switchState(() -> new funkin.ui.ExitState(), {
+            assetQuery: funkin.ui.transition.Transition.NO_ASSETS,
+            transition: None
           });
       }
     }

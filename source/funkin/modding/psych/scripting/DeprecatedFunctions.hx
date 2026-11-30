@@ -67,7 +67,7 @@ class DeprecatedFunctions
         default:
           playState.currentStage.getBoyfriend();
       };
-      if (target != null && target.hasAnimation(anim)) target.playAnim(anim, forced);
+      if (target != null && target.hasAnimation(anim)) target.playAnimation(anim, forced);
     });
 
     Lua_helper.add_callback(lua, "luaSpriteMakeGraphic", function(tag:String, width:Int, height:Int, color:String)

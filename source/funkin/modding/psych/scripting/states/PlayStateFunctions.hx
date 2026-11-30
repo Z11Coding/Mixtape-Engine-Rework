@@ -6,6 +6,7 @@ import funkin.Conductor;
 import funkin.assets.Paths;
 import funkin.modding.psych.scripting.FunkinLua;
 import funkin.play.PlayState;
+import funkin.play.PlayStatePlaylist;
 import funkin.play.song.Song;
 import funkin.util.Constants;
 import sys.FileSystem;
@@ -21,25 +22,25 @@ class PlayStateFunctions
     var lua:State = funk.lua;
     var game = PlayState.instance;
     // Song/Week shit
-    funk.set('curBpm', Conductor.bpm);
-    funk.set('bpm', PlayfieldManager.SONG.bpm);
-    funk.set('scrollSpeed', PlayfieldManager.SONG.speed);
-    funk.set('crochet', Conductor.crochet);
-    funk.set('stepCrochet', Conductor.stepCrochet);
+    funk.set('curBpm', Conductor.instance.bpm);
+    funk.set('bpm', PlayState.instance.currentChart.getStartingBPM());
+    funk.set('scrollSpeed', PlayState.instance.currentChart?.scrollSpeed);
+    funk.set('crochet', Conductor.instance.currentBeatTime);
+    funk.set('stepCrochet', Conductor.instance.currentStepTime);
     funk.set('songLength', FlxG.sound.music?.length ?? 0);
-    funk.set('songName', PlayfieldManager.SONG.song);
-    funk.set('songPath', Paths.formatToSongPath(PlayfieldManager.SONG.song));
-    funk.set('loadedSongName', Song.loadedSongName);
-    funk.set('loadedSongPath', Paths.formatToSongPath(Song.loadedSongName));
-    funk.set('chartPath', Song.chartPath);
+    funk.set('songName', PlayState.instance.currentChart?.songName);
+    // funk.set('songPath', Paths.formatToSongPath(PlayfieldManager.SONG.song));
+    // funk.set('loadedSongName', Song.loadedSongName);
+    // funk.set('loadedSongPath', Paths.formatToSongPath(Song.loadedSongName));
+    // funk.set('chartPath', Song.chartPath);
     funk.set('startedCountdown', false);
-    funk.set('curStage', PlayfieldManager.SONG.stage);
-    funk.set('isStoryMode', PlayState.isStoryMode);
+    funk.set('curStage', PlayState.instance.currentStageId);
+    funk.set('isStoryMode', PlayStatePlaylist.isStoryMode);
 
-    funk.set('difficulty', PlayState.storyDifficulty);
-    funk.set('difficultyName', Difficulty.getString(false));
-    funk.set('difficultyPath', Difficulty.getFilePath());
-    funk.set('difficultyNameTranslation', Difficulty.getString(true));
+    funk.set('difficulty', PlayState.instance.currentDifficulty.toLowerCase());
+    funk.set('difficultyName', PlayState.instance.currentDifficulty);
+    // funk.set('difficultyPath', Difficulty.getFilePath());
+    // funk.set('difficultyNameTranslation', Difficulty.getString(true));
 
     // funk.set('weekRaw', PlayState.storyWeek);
     // funk.set('week', WeekData.weeksList[PlayState.storyWeek]);
@@ -59,7 +60,7 @@ class PlayStateFunctions
         funk.set('hits', game.comboManager?.songHits);
         funk.set('combo', game.comboManager?.combo);
        */
-      funk.set('deaths', PlayState.deathCounter);
+      funk.set('deaths', PlayState.instance.deathCounter);
       /*
 
         funk.set('rating', game.comboManager?.ratingPercent);
@@ -162,16 +163,16 @@ class PlayStateFunctions
         // Set cause of death if provided
         if (causeOfDeath != null && causeOfDeath.trim() != "")
         {
-          backend.COD.setCOD(null, causeOfDeath);
+          funkin.data.COD.setCOD(null, causeOfDeath);
         }
         else
         {
-          backend.COD.setCOD(null, 'Took lethal damage. (${funk.scriptName})');
+          funkin.data.COD.setCOD(null, 'Took lethal damage. (${funk.scriptName})');
         }
 
         // Apply damage and trigger death
         game.health = newHealth;
-        game.doDeathCheck(true);
+        // game.doDeathCheck(true);
       }
       else if (!lethal)
       {
@@ -328,7 +329,7 @@ class PlayStateFunctions
         case 'dad':
           game.currentStage?.getDad()?.dance(true);
         case 'gf' | 'girlfriend':
-          if (game.currentStage?.gf != null) game.currentStage?.getGirlfriend()?.dance(true);
+          if (game.currentStage?.getGirlfriend() != null) game.currentStage?.getGirlfriend()?.dance(true);
         default:
           game.currentStage?.getBoyfriend()?.dance(true);
       }

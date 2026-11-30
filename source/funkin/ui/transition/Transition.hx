@@ -284,6 +284,17 @@ class Transition
 
         prepareFadeOut(fadeOut);
         prepareFadeIn(fadeIn, onTransOutDone);
+
+      case Mixtape: // Treat it like none for now
+        var onTransOutDone:Void->Void = () ->
+        {
+          FlxStateUtil.openSubStateAtTop(new LoadingState(FlxColor.TRANSPARENT, State(builder), params));
+        };
+
+        // Make sure to reset the fade to None,
+        // to prevent invalid fades from being reused from previous transitions.
+        prepareFadeOut(None);
+        prepareFadeIn(None, onTransOutDone);
     }
   }
 
@@ -398,6 +409,17 @@ class Transition
 
         prepareFadeOut(fadeOut);
         prepareFadeIn(fadeIn, onTransOutDone);
+
+      case Mixtape:
+        var onTransOutDone:Void->Void = () ->
+        {
+          FlxStateUtil.openSubStateAtTop(new LoadingState(FlxColor.TRANSPARENT, SubState(builder), params));
+        };
+
+        // Make sure to reset the fade to None,
+        // to prevent invalid fades from being reused from previous transitions.
+        prepareFadeOut(None);
+        prepareFadeIn(None, onTransOutDone);
     }
   }
 
@@ -808,6 +830,12 @@ enum TransitionType
    * @param fadeOut Define how to transition from the loading screen.
    */
   Custom(name:String, fadeIn:FadeType, fadeOut:FadeType);
+
+  /**
+   * Display the OG Mixtape Loading Screen.
+   * Nothing special about it, just good ol fashion loading screen
+   */
+  Mixtape;
 }
 
 /**

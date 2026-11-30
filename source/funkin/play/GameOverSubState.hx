@@ -89,7 +89,7 @@ class GameOverSubState extends MusicBeatSubState
   /**
    * The boyfriend character.
    */
-  var boyfriend:Null<BaseCharacter> = null;
+  public var boyfriend:Null<BaseCharacter> = null;
 
   /**
    * If this instance is a "fakeout death".

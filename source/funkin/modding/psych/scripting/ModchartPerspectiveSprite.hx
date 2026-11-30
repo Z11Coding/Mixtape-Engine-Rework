@@ -1,11 +1,13 @@
 package funkin.modding.psych.scripting;
 
 import funkin.graphics.PerspectiveSprite;
+import flixel.math.FlxPoint;
 
 class ModchartPerspectiveSprite extends PerspectiveSprite
 {
   public var wasAdded:Bool = false;
   public var animOffsets:Map<String, Array<Float>> = new Map<String, Array<Float>>();
+  public var vcamPoint:FlxPoint = new FlxPoint(0, 0);
 
   public function new()
   {
@@ -29,6 +31,6 @@ class ModchartPerspectiveSprite extends PerspectiveSprite
   override function update(elapsed:Float)
   {
     super.update(elapsed);
-    this.updateSkew(this.cameras[0]);
+    this.updateSkew(this.cameras[0], vcamPoint);
   }
 }

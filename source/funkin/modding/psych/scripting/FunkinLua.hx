@@ -338,7 +338,7 @@ class FunkinLua
       FlxTransitionableState.skipNextTransOut = true;
 
       FlxG.sound.music?.stop();
-      vocals?.stop();
+      PlayState.instance.vocals?.stop();
 
       if (name == null || name.length < 1)
       {
@@ -384,7 +384,7 @@ class FunkinLua
 
       if (spr != null && image != null && image.length > 0)
       {
-        spr.loadGraphic(Paths.image(image), animated, gridX, gridY);
+        spr.loadGraphic(Paths.image(image).toFlxGraphicAsset(), animated, gridX, gridY);
       }
     });
 
@@ -403,20 +403,20 @@ class FunkinLua
       }
     });
 
-    Lua_helper.add_callback(lua, "loadMultipleFrames", function(variable:String, images:Array<String>)
-    {
-      var split:Array<String> = variable.split('.');
-      var spr:FlxSprite = LuaUtils.getObjectDirectly(split[0]);
-      if (split.length > 1)
+    /*Lua_helper.add_callback(lua, "loadMultipleFrames", function(variable:String, images:Array<String>)
       {
-        spr = LuaUtils.getVarInArray(LuaUtils.getPropertyLoop(split), split[split.length - 1]);
-      }
+        var split:Array<String> = variable.split('.');
+        var spr:FlxSprite = LuaUtils.getObjectDirectly(split[0]);
+        if (split.length > 1)
+        {
+          spr = LuaUtils.getVarInArray(LuaUtils.getPropertyLoop(split), split[split.length - 1]);
+        }
 
-      if (spr != null && images != null && images.length > 0)
-      {
-        spr.frames = Paths.getMultiAtlas(images);
-      }
-    });
+        if (spr != null && images != null && images.length > 0)
+        {
+          spr.frames = Paths.getMultiAtlas(images);
+        }
+    });*/
 
     // shitass stuff for epic coders like me B)  *image of obama giving himself a medal*
     Lua_helper.add_callback(lua, "getObjectOrder", function(obj:String, ?group:String = null)
@@ -733,7 +733,7 @@ class FunkinLua
 
     Lua_helper.add_callback(lua, "getSongPosition", function()
     {
-      return Conductor.songPosition;
+      return Conductor.instance.songPosition;
     });
 
     Lua_helper.add_callback(lua, "getCameraScrollX", () -> FlxG.camera.scroll.x + FlxG.width / 2);
@@ -845,7 +845,7 @@ class FunkinLua
       var leSprite:ModchartSprite = new ModchartSprite(x, y);
       if (image != null && image.length > 0)
       {
-        leSprite.loadGraphic(Paths.image(image));
+        leSprite.loadGraphic(Paths.image(image).toFlxGraphicAsset());
       }
       MusicBeatState.getVariables().set(tag, leSprite);
       leSprite.active = true;
@@ -858,7 +858,7 @@ class FunkinLua
       var leSprite:ModchartPerspectiveSprite = new ModchartPerspectiveSprite();
       if (image != null && image.length > 0)
       {
-        leSprite.sprite.loadGraphic(Paths.image(image));
+        leSprite.sprite.loadGraphic(Paths.image(image).toFlxGraphicAsset());
       }
       MusicBeatState.getVariables().set(tag, leSprite);
       leSprite.active = true;
@@ -1205,7 +1205,7 @@ class FunkinLua
 
     Lua_helper.add_callback(lua, "playMusic", function(sound:String, ?volume:Float = 1, ?loop:Bool = false)
     {
-      FlxG.sound.playMusic(Paths.music(sound), volume, loop);
+      FlxG.sound.playMusic(Paths.music(sound).audio().toFlxSoundAsset(), volume, loop);
     });
     Lua_helper.add_callback(lua, "playSound", function(sound:String, ?volume:Float = 1, ?tag:String = null, ?loop:Bool = false)
     {
@@ -1221,14 +1221,14 @@ class FunkinLua
           oldSnd.destroy();
         }
 
-        variables.set(tag, FlxG.sound.play(Paths.sound(sound), volume, loop, null, true, function()
+        variables.set(tag, FlxG.sound.play(Paths.sound(sound).toFlxSoundAsset(), volume, loop, null, true, function()
         {
           if (!loop) variables.remove(tag);
           FunkinLua.callOnLuas('onSoundFinished', [originalTag]);
         }));
         return tag;
       }
-      FlxG.sound.play(Paths.sound(sound), volume);
+      FlxG.sound.play(Paths.sound(sound).toFlxSoundAsset(), volume);
       return null;
     });
     Lua_helper.add_callback(lua, "stopSound", function(tag:String)
@@ -1451,8 +1451,8 @@ class FunkinLua
 
     // Turns out, there IS a reason this block of code exists
     #if DISCORD_ALLOWED DiscordClient.addLuaCallbacks(lua); #end
-    #if ACHIEVEMENTS_ALLOWED Achievements.addLuaCallbacks(lua); #end
-    #if TRANSLATIONS_ALLOWED Language.addLuaCallbacks(lua); #end
+    // #if ACHIEVEMENTS_ALLOWED Achievements.addLuaCallbacks(lua); #end
+    // #if TRANSLATIONS_ALLOWED Language.addLuaCallbacks(lua); #end
     #if flxanimate FlxAnimateFunctions.implement(this); #end
     #if HSCRIPT_ALLOWED
     HScript.implement(this);

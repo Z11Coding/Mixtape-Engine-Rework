@@ -30,7 +30,7 @@ class PerspectiveSprite extends FlxTypedSpriteGroup<FlxSprite>
     super(0, 0);
 
     sprite = new FunkinSkewedSprite();
-    sprite.matrixExposed = true;
+    // sprite.matrixExposed = true;
     sprite.antialiasing = true;
     add(sprite);
 
@@ -56,7 +56,7 @@ class PerspectiveSprite extends FlxTypedSpriteGroup<FlxSprite>
   /**
    * Set the positions of both objects...
    */
-  function setPositions(bottomX:Float, bottomY:Float, topX:Float, topY:Float):Void
+  public function setPositions(bottomX:Float, bottomY:Float, topX:Float, topY:Float):Void
   {
     bottomObj.setPosition(bottomX, bottomY);
     topObj.setPosition(topX, topY);
@@ -65,7 +65,7 @@ class PerspectiveSprite extends FlxTypedSpriteGroup<FlxSprite>
   /**
    * Set the scrollFactors of both objects...
    */
-  function setScrollFactors(bottomX:Float, bottomY:Float, topX:Float, topY:Float):Void
+  public function setScrollFactors(bottomX:Float, bottomY:Float, topX:Float, topY:Float):Void
   {
     bottomObj.scrollFactor.set(bottomX, bottomY);
     topObj.scrollFactor.set(topX, topY);
@@ -110,12 +110,12 @@ class PerspectiveSprite extends FlxTypedSpriteGroup<FlxSprite>
     var distY:Float = correctedTop.y - (correctedBottom.y - sprite.height);
 
     // (is there a much more elegant/better way to do this?? idk) this is pure eyeballing
-    sprite.transformMatrix.a = 1;
-    sprite.transformMatrix.b = 0;
-    sprite.transformMatrix.c = -(distX / sprite.height);
-    sprite.transformMatrix.d = 1 - (distY / sprite.height);
-    sprite.transformMatrix.tx = distX / 2;
-    sprite.transformMatrix.ty = distY / 2;
+    // sprite.transformMatrix.a = 1;
+    // sprite.transformMatrix.b = 0;
+    // sprite.transformMatrix.c = -(distX / sprite.height);
+    // sprite.transformMatrix.d = 1 - (distY / sprite.height);
+    // sprite.transformMatrix.tx = distX / 2;
+    // sprite.transformMatrix.ty = distY / 2;
 
     // move sprite to be aligned to the bottom object
     sprite.x = correctedBottom.x - sprite.width / 2;
@@ -126,7 +126,7 @@ class PerspectiveSprite extends FlxTypedSpriteGroup<FlxSprite>
     correctedTop.put();
   }
 
-  override function isOnScreen(camera:FlxCamera):Bool
+  override function isOnScreen(?camera:FlxCamera):Bool
   {
     // Turns out skewing an image like crazy fucks up its rendering... oops!
     return true;

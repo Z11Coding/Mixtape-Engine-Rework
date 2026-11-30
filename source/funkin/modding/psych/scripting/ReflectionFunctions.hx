@@ -11,6 +11,7 @@ import funkin.ui.MusicBeatState;
 import llua.Lua;
 import llua.Lua.Lua_helper;
 import llua.State;
+import flixel.FlxSprite;
 
 //
 // Functions that use a high amount of Reflections, which are somewhat CPU intensive
@@ -335,9 +336,9 @@ class ReflectionFunctions
         if (inFront) LuaUtils.getTargetInstance().add(obj);
         else
         {
-          if (!PlayState.instance.isDead) PlayState.instance.insert(PlayState.instance.members.indexOf(LuaUtils.getLowestCharacterGroup()), obj);
+          if (!PlayState.instance.isPlayerDying) PlayState.instance.insert(PlayState.instance.members.indexOf(LuaUtils.getLowestCharacterGroup()), obj);
           else
-            GameOverSubstate.instance.insert(GameOverSubstate.instance.members.indexOf(GameOverSubstate.instance.boyfriend), obj);
+            GameOverSubState.instance.insert(GameOverSubState.instance.members.indexOf(GameOverSubState.instance.boyfriend), obj);
         }
       }
       else

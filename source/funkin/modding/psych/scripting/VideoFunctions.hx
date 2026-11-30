@@ -4,6 +4,7 @@ import funkin.play.GameOverSubState;
 import funkin.video.SyncedVideoSprite;
 import funkin.video.VideoSprite;
 import llua.Lua.Lua_helper;
+import funkin.ui.MusicBeatState;
 
 class VideoFunctions
 {
@@ -28,14 +29,14 @@ class VideoFunctions
       {
         if (MusicBeatState.getVariables().exists(tag + '_video') || MusicBeatState.getVariables().exists(tag))
         {
-          PlayState.instance.addTextToDebug('makeVideoSprite: This tag is not available! Use a different tag.', FlxColor.RED);
+          // PlayState.instance.addTextToDebug('makeVideoSprite: This tag is not available! Use a different tag.', FlxColor.RED);
           return;
         }
 
-        var videoPath = Paths.video(videoFile);
-        if (!videoPath.exists())
+        var videoPath = Paths.videos(videoFile);
+        if (videoPath != null)
         {
-          PlayState.instance.addTextToDebug('makeVideoSprite: The video file "' + videoFile + '" cannot be found!', FlxColor.RED);
+          // PlayState.instance.addTextToDebug('makeVideoSprite: The video file "' + videoFile + '" cannot be found!', FlxColor.RED);
           return;
         }
 
@@ -49,10 +50,8 @@ class VideoFunctions
           video.finishCallback = function()
           {
             PlayState.instance.isInCutscene = false;
-            if (PlayState.instance.isSongEnd)
-              PlayState.instance.endSong(true);
-            else if (PlayState.instance.isInCountdown)
-              PlayState.instance.startCountdown();
+            if (PlayState.instance.isSongEnd) PlayState.instance.endSong(true);
+            else if (PlayState.instance.isInCountdown) PlayState.instance.startCountdown();
           };
         }
 
@@ -61,12 +60,10 @@ class VideoFunctions
         video.x = x;
         video.y = y;
 
-        if (GameOverSubState.instance != null)
-          GameOverSubState.instance.add(video);
+        if (GameOverSubState.instance != null) GameOverSubState.instance.add(video);
         else
         {
-          if (addBehind != null && addBehind.toLowerCase() != 'none')
-            FlxG.log.warn('makeVideoSprite: addBehind is not supported by the current stage API.');
+          if (addBehind != null && addBehind.toLowerCase() != 'none') FlxG.log.warn('makeVideoSprite: addBehind is not supported by the current stage API.');
           PlayState.instance.add(video);
         }
 
@@ -87,7 +84,7 @@ class VideoFunctions
       {
         if (MusicBeatState.getVariables().exists(tag + '_synced_video') || MusicBeatState.getVariables().exists(tag))
         {
-          PlayState.instance.addTextToDebug('makeSyncedVideoSprite: This tag is not available! Use a different tag.', FlxColor.RED);
+          // PlayState.instance.addTextToDebug('makeSyncedVideoSprite: This tag is not available! Use a different tag.', FlxColor.RED);
           return;
         }
 
@@ -95,15 +92,17 @@ class VideoFunctions
         var videoPath = Paths.video(videoFile);
         if (!videoPath.exists())
         {
-          PlayState.instance.addTextToDebug('makeSyncedVideoSprite: Video file "' + videoFile + '" cannot be found!', FlxColor.RED);
+          // PlayState.instance.addTextToDebug('makeSyncedVideoSprite: Video file "' + videoFile + '" cannot be found!', FlxColor.RED);
           return;
         }
 
         var video = new SyncedVideoSprite(videoPath.toString(), false, canSkip, shouldLoop, syncOffset, true);
         video.x = x;
         video.y = y;
-        if (addBehind != null && addBehind.toLowerCase() != 'none')
-          FlxG.log.warn('makeSyncedVideoSprite: addBehind is not supported by the current stage API.');
+        if (
+          addBehind != null
+          && addBehind.toLowerCase() != 'none'
+        ) FlxG.log.warn('makeSyncedVideoSprite: addBehind is not supported by the current stage API.');
         PlayState.instance.add(video);
 
         MusicBeatState.getVariables().set(tag + '_synced_video', video);
@@ -121,7 +120,7 @@ class VideoFunctions
       {
         if (MusicBeatState.getVariables().exists(tag + '_synced_video') || MusicBeatState.getVariables().exists(tag))
         {
-          PlayState.instance.addTextToDebug('queueSyncedVideoSprite: This tag is not available! Use a different tag.', FlxColor.RED);
+          // PlayState.instance.addTextToDebug('queueSyncedVideoSprite: This tag is not available! Use a different tag.', FlxColor.RED);
           return;
         }
 
@@ -137,8 +136,10 @@ class VideoFunctions
         video.queueStart(startTime);
         video.x = x;
         video.y = y;
-        if (addBehind != null && addBehind.toLowerCase() != 'none')
-          FlxG.log.warn('queueSyncedVideoSprite: addBehind is not supported by the current stage API.');
+        if (
+          addBehind != null
+          && addBehind.toLowerCase() != 'none'
+        ) FlxG.log.warn('queueSyncedVideoSprite: addBehind is not supported by the current stage API.');
         PlayState.instance.add(video);
 
         MusicBeatState.getVariables().set(tag + '_synced_video', video);
@@ -149,22 +150,22 @@ class VideoFunctions
       }
     );
 
-    Lua_helper.add_callback(lua, 'pauseSyncedVideo', function(tag:String)
-    {
-      var video = MusicBeatState.getVariables().get(tag + '_synced_video');
-      if (Std.isOfType(video, SyncedVideoSprite)) cast(video, SyncedVideoSprite).pause();
-    });
+    /*Lua_helper.add_callback(lua, 'pauseSyncedVideo', function(tag:String)
+      {
+        var video = MusicBeatState.getVariables().get(tag + '_synced_video');
+        if (Std.isOfType(video, SyncedVideoSprite)) cast(video, SyncedVideoSprite).pause();
+      });
 
-    Lua_helper.add_callback(lua, 'resumeSyncedVideo', function(tag:String)
-    {
-      var video = MusicBeatState.getVariables().get(tag + '_synced_video');
-      if (Std.isOfType(video, SyncedVideoSprite)) cast(video, SyncedVideoSprite).resume();
-    });
+      Lua_helper.add_callback(lua, 'resumeSyncedVideo', function(tag:String)
+      {
+        var video = MusicBeatState.getVariables().get(tag + '_synced_video');
+        if (Std.isOfType(video, SyncedVideoSprite)) cast(video, SyncedVideoSprite).resume();
+      });
 
-    Lua_helper.add_callback(lua, 'stopSyncedVideo', function(tag:String)
-    {
-      var video = MusicBeatState.getVariables().get(tag + '_synced_video');
-      if (Std.isOfType(video, SyncedVideoSprite)) cast(video, SyncedVideoSprite).stop();
-    });
+      Lua_helper.add_callback(lua, 'stopSyncedVideo', function(tag:String)
+      {
+        var video = MusicBeatState.getVariables().get(tag + '_synced_video');
+        if (Std.isOfType(video, SyncedVideoSprite)) cast(video, SyncedVideoSprite).stop();
+    });*/
   }
 }

@@ -19,6 +19,7 @@ import flixel.tweens.FlxTween.FlxTweenType;
 import flixel.tweens.FlxEase.EaseFunction;
 import funkin.play.PlayState;
 import funkin.ui.MusicBeatState;
+import llua.Lua;
 
 typedef LuaTweenOptions =
 {
@@ -381,7 +382,7 @@ class LuaUtils
         spr.frames = Paths.getSparrowAtlas(image);
 
       default:
-        spr.frames = Paths.getAtlas(image);
+        spr.frames = Paths.getSparrowAtlas(image);
     }
   }
 
