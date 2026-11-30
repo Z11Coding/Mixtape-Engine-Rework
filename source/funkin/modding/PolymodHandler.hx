@@ -789,8 +789,11 @@ class PolymodHandler
       }
       catch (e:Dynamic)
       {
-        var packJSON = PolymodFileSystem.makeFileSystem(modFileSystem);
-        var modMetadata = ModManager.getPsychMetadataForPath();
+        var modFolder = polymod.fs.PolymodFileSystem.makeFileSystem(modFileSystem, {
+          modRoot: MOD_FOLDER
+        });
+        var packDotJson = modFolder.filter((file) -> (file.contains('pack.json')));
+        modMetadata.push(ModManager.getPsychMetadataForPath(packDotJson));
       }
     }
     catch (e:Dynamic)

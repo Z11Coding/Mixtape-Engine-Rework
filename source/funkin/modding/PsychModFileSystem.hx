@@ -94,8 +94,8 @@ class PsychModFileSystem extends SysZipFileSystem
 
   override public function getFileContent(path:String):Null<String>
   {
-    final metadata = ModManager.getPsychMetadataForPath(path);
-    if (metadata != null) return metadata;
+    // final metadata = ModManager.getPsychMetadataForPath(path);
+    // if (metadata != null) return metadata;
 
     final virtualAsset = getPsychVirtualAsset(path);
     if (virtualAsset != null)
@@ -110,8 +110,8 @@ class PsychModFileSystem extends SysZipFileSystem
 
   override public function getFileBytes(path:String):Null<haxe.io.Bytes>
   {
-    final metadata = ModManager.getPsychMetadataForPath(path);
-    if (metadata != null) return haxe.io.Bytes.ofString(metadata);
+    // final metadata = ModManager.getPsychMetadataForPath(path);
+    // if (metadata != null) return haxe.io.Bytes.ofString(metadata);
 
     final virtualAsset = getPsychVirtualAsset(path);
     if (virtualAsset != null)
