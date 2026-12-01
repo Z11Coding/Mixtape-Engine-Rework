@@ -124,14 +124,10 @@ class ModManager
     final title = readString(pack, ['title', 'name', 'modName']) ?? folder;
     final description = readString(pack, ['description', 'modDescription']) ?? 'Psych Engine mod';
     final author = readString(pack, ['author', 'creator']);
-    final contributors:Array<ModContributor> = author != null ? [{
-      name: author
-    }] : [];
 
     var metadata:ModMetadata = new ModMetadata();
     metadata.title = title;
     metadata.description = description;
-    metadata.contributors = contributors;
     metadata.homepage = readString(pack, ['homepage', 'url']) ?? '';
     metadata.apiVersion = PolymodHandler.API_VERSION;
     metadata.modVersion = normalizeVersion(modVersion);

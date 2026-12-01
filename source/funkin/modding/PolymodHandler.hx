@@ -783,17 +783,16 @@ class PolymodHandler
         errorCallback: PolymodErrorHandler.onPolymodError
       };
       if (!includeIncompatible) scanParams.apiVersionRule = API_VERSION_RULE;
-      try
+
+      modMetadata = Polymod.scan(scanParams);
+
+      var scanFileSystem = polymod.fs.PolymodFileSystem.makeFileSystem(modFileSystem, {
+        modRoot: MOD_FOLDER
+      });
+      for (modId in scanFileSystem.readDirectory(MOD_FOLDER))
       {
-        modMetadata = Polymod.scan(scanParams);
-      }
-      catch (e:Dynamic)
-      {
-        var modFolder = polymod.fs.PolymodFileSystem.makeFileSystem(modFileSystem, {
-          modRoot: MOD_FOLDER
-        });
-        var packDotJson = modFolder.filter((file) -> (file.contains('pack.json')));
-        modMetadata.push(ModManager.getPsychMetadataForPath(packDotJson));
+        var metadata = ModManager.getPsychMetadataForPath('${MOD_FOLDER}/$modId/_polymod_meta.json');
+        if (metadata != null) modMetadata.push(metadata);
       }
     }
     catch (e:Dynamic)
