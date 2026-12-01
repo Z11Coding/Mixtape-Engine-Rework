@@ -6,7 +6,7 @@ import flixel.math.FlxMath;
 import flixel.tweens.FlxEase;
 import flixel.util.FlxColor;
 import funkin.graphics.FunkinSprite;
-import funkin.modding.PolymodHandler;
+import funkin.modding.ModManager;
 import funkin.util.FileUtil;
 import funkin.util.WindowUtil;
 import haxe.io.Path;
@@ -280,7 +280,7 @@ class ModMenuInstaller
           return;
         }
 
-        PolymodHandler.addModByBytes(file.path, bytes);
+        ModManager.addModByBytes(file.path, bytes);
       }).onError(function(error:Dynamic)
       {
           trace('Failed to read dropped archive: $error');
@@ -329,7 +329,7 @@ class ModMenuInstaller
       popup.showResult(name, 'Install failed.\n${reason}');
     });
     #else
-    final destPath:String = '${PolymodHandler.MOD_FOLDER}/${name}.${extension}';
+    final destPath:String = '${ModManager.MOD_FOLDER}/${name}.${extension}';
 
     #if sys
     try
@@ -364,7 +364,7 @@ class ModMenuInstaller
 
     try
     {
-      FileUtil.copyDirectory(path, Path.join([PolymodHandler.MOD_FOLDER, Path.withoutDirectory(path)]));
+      FileUtil.copyDirectory(path, Path.join([ModManager.MOD_FOLDER, Path.withoutDirectory(path)]));
     }
     catch (e:Dynamic)
     {

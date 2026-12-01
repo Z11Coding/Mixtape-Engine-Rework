@@ -4,7 +4,7 @@ import flixel.FlxGame;
 import funkin.Preferences;
 import funkin.modding.ScriptGuard;
 import funkin.util.logging.CrashHandler;
-import funkin.modding.PolymodHandler;
+import funkin.modding.ModManager;
 
 class FunkinGame extends FlxGame
 {
@@ -84,7 +84,7 @@ class FunkinGame extends FlxGame
 
   function guarding():Bool
   {
-    return PolymodHandler.loadedModIds.length > 0;
+    return ModManager.loadedModIds.length > 0;
   }
 
   function captureStack():Array<haxe.CallStack.StackItem>
@@ -107,7 +107,7 @@ class FunkinGame extends FlxGame
       return true;
     }
 
-    if (PolymodHandler.loadedModIds.length == 0) return false;
+    if (ModManager.loadedModIds.length == 0) return false;
 
     unknownErrors++;
     if (unknownErrors >= UNKNOWN_LIMIT) return false;

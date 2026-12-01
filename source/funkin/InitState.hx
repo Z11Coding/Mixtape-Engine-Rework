@@ -88,6 +88,8 @@ class InitState extends FlxState
     // Load controls from save data.
     PlayerSettings.init();
 
+    funkin.audio.AudioSwitchFix.init();
+
     startGame();
   }
 

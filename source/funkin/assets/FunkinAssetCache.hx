@@ -839,6 +839,16 @@ class FunkinAssetCache implements OpenFLIAssetCache
     }
     else
     {
+      #if sys
+      final psychBytes = funkin.modding.PsychModContentAdapter.getEnabledBytes(assetPath.toString());
+      if (psychBytes != null)
+      {
+        final sound = Sound.fromAudioBuffer(LimeAudioBuffer.fromBytes(psychBytes));
+        setSound(assetPath.toString(), sound);
+        return Future.withValue(sound);
+      }
+      #end
+
       return OpenFLAssets.loadSound(assetPath.toString()).then((sound:Sound) ->
       {
         setSound(assetPath.toString(), sound);

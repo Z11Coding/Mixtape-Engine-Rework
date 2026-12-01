@@ -28,7 +28,6 @@ import polymod.PolymodAssets.PolymodAssetType;
 import polymod.PolymodAssets;
 import polymod.PolymodConfig;
 import polymod.format.ParseRules.TextFileFormat;
-import thx.semver.VersionRule;
 #if sys
 import polymod.fs.ZipFileSystem as PolymodFileSystem;
 #else
@@ -49,7 +48,7 @@ class PolymodHandler
 
   static function get_API_VERSION():String
   {
-    return Constants.VERSION;
+    return ModManager.API_VERSION;
   }
 
   /**
@@ -58,36 +57,42 @@ class PolymodHandler
    * Using more complex rules allows mods from older compatible versions to stay functioning,
    * while preventing mods made for future versions from being installed.
    */
-  public static final API_VERSION_RULE:VersionRule = '>=0.8.0 <0.10.0';
+  public static var API_VERSION_RULE(get, never):thx.semver.VersionRule;
+
+  static function get_API_VERSION_RULE():thx.semver.VersionRule
+  {
+    return ModManager.API_VERSION_RULE;
+  }
 
   /**
    * Where relative to the game executable that mods are located.
    */
-  public static final MOD_FOLDER:String =
-    #if (REDIRECT_ASSETS_FOLDER && mac)
-    '../../../../../../../example_mods'
-    #elseif REDIRECT_ASSETS_FOLDER
-    '../../../../example_mods'
-    #else
-    'mods'
-    #end;
+  public static var MOD_FOLDER(get, never):String;
+
+  static function get_MOD_FOLDER():String
+  {
+    return ModManager.MOD_FOLDER;
+  }
 
   /**
    * Where relative to the game executable that core assets are located.
    */
-  public static final CORE_FOLDER:Null<String> =
-    #if (REDIRECT_ASSETS_FOLDER && mac)
-    '../../../../../../../assets'
-    #elseif REDIRECT_ASSETS_FOLDER
-    '../../../../assets'
-    #else
-    null
-    #end;
+  public static var CORE_FOLDER(get, never):Null<String>;
+
+  static function get_CORE_FOLDER():Null<String>
+  {
+    return ModManager.CORE_FOLDER;
+  }
 
   /**
    * The path containing the currently enabled mods.
    */
-  public static final ENABLED_MODS_PATH:String = '$MOD_FOLDER/enabled.txt';
+  public static var ENABLED_MODS_PATH(get, never):String;
+
+  static function get_ENABLED_MODS_PATH():String
+  {
+    return ModManager.ENABLED_MODS_PATH;
+  }
 
   /**
    * Populated with the directories of mods once they're successfully loaded.
@@ -171,6 +176,31 @@ class PolymodHandler
    */
   public static function loadModsById(modIds:Array<String>):Void
   {
+    getAllModsIncludingIncompatible();
+
+    var nonVSliceModIds:Array<String> = [];
+    for (engine in ModManager.mods.keys())
+    {
+      if (engine == ModManager.ENGINE_VSLICE) continue;
+
+      final engineMods = ModManager.mods.get(engine);
+      if (engineMods == null) continue;
+      for (modId in engineMods.keys()) nonVSliceModIds.push(modId);
+    }
+
+    var skippedNonVSliceModIds:Array<String> = [];
+    var polymodModIds:Array<String> = modIds.filter((modId) ->
+    {
+      if (!nonVSliceModIds.contains(modId)) return true;
+
+      skippedNonVSliceModIds.push(modId);
+      return false;
+    });
+    if (skippedNonVSliceModIds.length > 0)
+    {
+      trace('Skipping non-V-Slice mods in Polymod load: ${skippedNonVSliceModIds.join(', ')}');
+    }
+
     #if sys
     PsychModContentAdapter.clearCache();
     #end
@@ -192,7 +222,7 @@ class PolymodHandler
     // Check if the mods to load are actually present before trying to load them.
     var allModIds:Array<String> = getAllModIds();
     var toRemove:Array<String> = [];
-    for (modId in modIds)
+    for (modId in polymodModIds)
     {
       if (!allModIds.contains(modId))
       {
@@ -201,11 +231,11 @@ class PolymodHandler
       }
     }
 
-    for (modId in toRemove) modIds.remove(modId);
+    for (modId in toRemove) polymodModIds.remove(modId);
 
     for (previousModId in loadedModIds)
     {
-      if (!modIds.contains(previousModId))
+      if (!polymodModIds.contains(previousModId))
       {
         var previousModAssets = listAllModAssetPaths(previousModId).filter((path) -> isAssetOwnedByMod(previousModId, path));
         funkin.assets.FunkinAssetCache.instance.forceUnloadModAssets(previousModId, previousModAssets);
@@ -216,7 +246,7 @@ class PolymodHandler
       // Root directory for all mods.
       modRoot: MOD_FOLDER,
       // The IDs for one or more mods to load.
-      modIds: modIds,
+      modIds: polymodModIds,
       // Framework being used to load assets.
       framework: OPENFL,
       // The current version of our API.
@@ -253,11 +283,11 @@ class PolymodHandler
     {
       if (loadedModList.length == 0)
       {
-        trace('Mod loading complete. We loaded no mods / ${modIds.length} mods.');
+        trace('Mod loading complete. We loaded no mods / ${polymodModIds.length} mods.');
       }
       else
       {
-        trace('Mod loading complete. We loaded ${loadedModList.length} / ${modIds.length} mods.');
+        trace('Mod loading complete. We loaded ${loadedModList.length} / ${polymodModIds.length} mods.');
       }
     }
 
@@ -785,21 +815,25 @@ class PolymodHandler
       if (!includeIncompatible) scanParams.apiVersionRule = API_VERSION_RULE;
 
       modMetadata = Polymod.scan(scanParams);
-
-      var scanFileSystem = polymod.fs.PolymodFileSystem.makeFileSystem(modFileSystem, {
-        modRoot: MOD_FOLDER
-      });
-      for (modId in scanFileSystem.readDirectory(MOD_FOLDER))
-      {
-        var metadata = ModManager.getPsychMetadataForPath('${MOD_FOLDER}/$modId/_polymod_meta.json');
-        if (metadata != null) modMetadata.push(metadata);
-      }
     }
     catch (e:Dynamic)
     {
       trace('Error scanning mods folder: ${Std.string(e)}');
       return [];
     }
+
+    var scanFileSystem = polymod.fs.PolymodFileSystem.makeFileSystem(modFileSystem, {
+      modRoot: MOD_FOLDER
+    });
+    for (modId in scanFileSystem.readDirectory(MOD_FOLDER))
+    {
+      var metadata = ModManager.getPsychMetadataForPath('${MOD_FOLDER}/$modId/_polymod_meta.json');
+      if (metadata != null && !modMetadata.exists((mod) -> mod.id == metadata.id))
+      {
+        modMetadata.push(metadata);
+      }
+    }
+    ModManager.cacheMods(modMetadata);
     trace('Found ${modMetadata.length} mods when scanning.');
     return modMetadata;
   }

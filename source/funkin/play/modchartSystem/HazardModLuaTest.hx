@@ -33,7 +33,7 @@ import openfl.display.BlendMode;
 import openfl.display.TriangleCulling;
 import funkin.data.song.SongData.SongNoteData;
 import funkin.play.notes.notestyle.NoteStyle;
-import funkin.modding.PolymodHandler;
+import funkin.modding.ModManager;
 
 using StringTools;
 
@@ -71,9 +71,9 @@ class HazardModLuaTest
       {
         luaCode = funkin.Assets.getText(assetId);
       }
-      else if (PolymodHandler.modExists(script)) // or your modGetContent path
+      else if (ModManager.modExists(script)) // or your modGetContent path
       {
-        luaCode = PolymodHandler.modGetContent(script);
+        luaCode = ModManager.modGetContent(script);
       }
       #if sys
       else if (sys.FileSystem.exists(script))

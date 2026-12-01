@@ -34,7 +34,6 @@ import funkin.Conductor;
 import funkin.assets.Paths;
 import funkin.data.song.SongRegistry;
 import funkin.modding.ModManager;
-import funkin.modding.PolymodHandler;
 import funkin.modding.compat.Paths as CompatPaths;
 import funkin.play.PlayState;
 import funkin.play.song.Song;
@@ -93,7 +92,7 @@ class FunkinLua
     var game:PlayState = PlayState.instance;
 
     #if MODS_ALLOWED
-    final normalizedRoot = Path.normalize(PolymodHandler.MOD_FOLDER).replace('\\', '/');
+    final normalizedRoot = Path.normalize(ModManager.MOD_FOLDER).replace('\\', '/');
     final normalizedScript = Path.normalize(this.scriptName).replace('\\', '/');
     final rootPrefix = normalizedRoot.endsWith('/') ? normalizedRoot : '$normalizedRoot/';
     if (normalizedScript.startsWith(rootPrefix))
@@ -1805,7 +1804,7 @@ class FunkinLua
   function findScript(scriptFile:String, ext:String = '.lua')
   {
     if (!scriptFile.endsWith(ext)) scriptFile += ext;
-    if (PolymodHandler.modExists(scriptFile)) return scriptFile;
+    if (ModManager.modExists(scriptFile)) return scriptFile;
 
     final modDirectories:Array<String> = [];
     if (modFolder != null) modDirectories.push(modFolder);
@@ -1816,8 +1815,8 @@ class FunkinLua
 
     for (modId in modDirectories)
     {
-      final modPath = Path.join([PolymodHandler.MOD_FOLDER, modId, scriptFile]);
-      if (PolymodHandler.modExists(modPath)) return modPath;
+      final modPath = Path.join([ModManager.MOD_FOLDER, modId, scriptFile]);
+      if (ModManager.modExists(modPath)) return modPath;
     }
 
     final path = CompatPaths.getPath(scriptFile, 'default', false);
@@ -1830,7 +1829,7 @@ class FunkinLua
 
   function getScriptSource(path:String):Null<String>
   {
-    if (PolymodHandler.modExists(path)) return PolymodHandler.modGetContent(path);
+    if (ModManager.modExists(path)) return ModManager.modGetContent(path);
 
     final assetPath = CompatPaths.getPath(path, 'default', false);
     if (Assets.exists(assetPath, TEXT)) return Assets.getText(assetPath);
@@ -1889,7 +1888,7 @@ class FunkinLua
       }
     }
 
-    final assetRoot = PolymodHandler.CORE_FOLDER ?? 'assets';
+    final assetRoot = ModManager.CORE_FOLDER ?? 'assets';
     final foldersToCheck:Array<String> = [Path.join([assetRoot, 'ui', 'shaders'])];
     final modDirectories = ModManager.getEnabledPsychModDirectories();
     if (modFolder != null)
@@ -1899,7 +1898,7 @@ class FunkinLua
     }
     for (mod in modDirectories)
     {
-      foldersToCheck.push(Path.join([PolymodHandler.MOD_FOLDER, mod, 'shaders']));
+      foldersToCheck.push(Path.join([ModManager.MOD_FOLDER, mod, 'shaders']));
     }
 
     for (folder in foldersToCheck)

@@ -76,6 +76,66 @@ class PsychModContentAdapter
     return getIndex(modId).texts.get(normalizeAssetPath(assetPath));
   }
 
+  public static function getEnabledContent(assetPath:String):Null<String>
+  {
+    final modIds = ModManager.getEnabledPsychModDirectories();
+    var index = modIds.length;
+    while (index-- > 0)
+    {
+      final content = getContent(modIds[index], assetPath);
+      if (content != null) return content;
+    }
+    return null;
+  }
+
+  public static function getEnabledBytes(assetPath:String):Null<haxe.io.Bytes>
+  {
+    final modIds = ModManager.getEnabledPsychModDirectories();
+    var index = modIds.length;
+    while (index-- > 0)
+    {
+      final bytes = getBytes(modIds[index], assetPath);
+      if (bytes != null) return bytes;
+    }
+    return null;
+  }
+
+  public static function existsEnabledAudio(assetPath:String):Bool
+  {
+    final path = normalizeAssetPath(assetPath);
+    if (!path.startsWith('gameplay/songs/')) return false;
+
+    final extension = Path.extension(path).toLowerCase();
+    if (extension != 'ogg' && extension != 'mp3' && extension != 'wav') return false;
+
+    for (modId in ModManager.getEnabledPsychModDirectories())
+    {
+      if (getIndex(modId).sources.exists(path)) return true;
+    }
+    return false;
+  }
+
+  public static function listEnabledSongIds(suffix:String):Array<String>
+  {
+    final result:Array<String> = [];
+    final pathPrefix = 'assets/gameplay/songs/';
+    final expectedSuffix = '$suffix.json';
+
+    for (modId in ModManager.getEnabledPsychModDirectories())
+    {
+      for (file in getIndex(modId).files)
+      {
+        if (!file.startsWith(pathPrefix) || !file.endsWith(expectedSuffix)) continue;
+
+        final parts = file.substring(pathPrefix.length).split('/');
+        if (parts.length != 2 || parts[1] != '${parts[0]}$expectedSuffix') continue;
+        if (!result.contains(parts[0])) result.push(parts[0]);
+      }
+    }
+
+    return result;
+  }
+
   public static function getBytes(modId:String, assetPath:String):Null<haxe.io.Bytes>
   {
     final path = normalizeAssetPath(assetPath);
@@ -101,7 +161,7 @@ class PsychModContentAdapter
 
     if (modId.length == 0 || modId == '.' || modId == '..' || modId.contains('/') || modId.contains('\\')) return index;
 
-    final modRoot = Path.join([PolymodHandler.MOD_FOLDER, modId]);
+    final modRoot = Path.join([ModManager.MOD_FOLDER, modId]);
     if (!FileSystem.isDirectory(modRoot)) return index;
 
     indexCharacters(index, modRoot);

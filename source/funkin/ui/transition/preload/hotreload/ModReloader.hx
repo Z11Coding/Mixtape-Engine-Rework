@@ -100,7 +100,7 @@ class ModReloader
 
     TaskHandler.performSimpleTask(() ->
     {
-      funkin.modding.PolymodHandler.loadEnabledMods();
+      funkin.modding.ModManager.loadEnabledMods();
 
       // This task needs to be done immediately after changing the modlist.
       FunkinAssetCache.instance.cacheAssetLists(true);
@@ -127,7 +127,7 @@ class ModReloader
   {
     beginStep('load scripts');
 
-    var scriptFuture = funkin.modding.PolymodHandler.loadScripts(true);
+    var scriptFuture = funkin.modding.ModManager.loadScripts(true);
 
     scriptFuture.onComplete((_result) -> afterLoadScripts(progress, finish)).onError((error) ->
     {

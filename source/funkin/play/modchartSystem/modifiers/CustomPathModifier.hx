@@ -8,7 +8,7 @@ import funkin.play.PlayState;
 import flixel.math.FlxMath;
 import lime.math.Vector4;
 import sys.FileSystem;
-import funkin.modding.PolymodHandler;
+import funkin.modding.ModManager;
 import openfl.geom.Vector3D;
 import sys.io.File;
 
@@ -129,12 +129,12 @@ class CustomPathMod extends Modifier
     var foldersToCheck:Array<String> = ModConstants.getFoldersToCheckForModchartStuff(songID);
     for (folder in foldersToCheck)
     {
-      final isModPath = StringTools.startsWith(folder, PolymodHandler.MOD_FOLDER + "/") || StringTools.startsWith(folder, PolymodHandler.MOD_FOLDER + "\\");
-      final exists = isModPath ? PolymodHandler.modExists(folder) : FileSystem.exists(folder);
+      final isModPath = StringTools.startsWith(folder, ModManager.MOD_FOLDER + "/") || StringTools.startsWith(folder, ModManager.MOD_FOLDER + "\\");
+      final exists = isModPath ? ModManager.modExists(folder) : FileSystem.exists(folder);
       trace("trying: " + folder);
       if (!exists) continue;
       trace("it exists, looking inside folder...");
-      final files = isModPath ? PolymodHandler.modReadDirectory(folder) : FileSystem.readDirectory(folder);
+      final files = isModPath ? ModManager.modReadDirectory(folder) : FileSystem.readDirectory(folder);
       for (file in files)
       {
         trace("file: " + file);
@@ -151,9 +151,9 @@ class CustomPathMod extends Modifier
           {
             fileData = funkin.Assets.getText(assetId);
           }
-          else if (PolymodHandler.modExists(customArrowPathModTest)) // or your modGetContent path
+          else if (ModManager.modExists(customArrowPathModTest)) // or your modGetContent path
           {
-            fileData = PolymodHandler.modGetContent(customArrowPathModTest);
+            fileData = ModManager.modGetContent(customArrowPathModTest);
           }
           #if sys
           else if (sys.FileSystem.exists(customArrowPathModTest))
@@ -524,7 +524,7 @@ class OldCustomPathMod extends Modifier
     customArrowPathModTest = null;
 
     // fuck it, we just check every mod lmfao
-    for (modid in PolymodHandler.loadedModIds)
+    for (modid in ModManager.loadedModIds)
     {
       var lmfao:String = 'mods/' + modid + '/data/modchart/' + songna + "/";
       foldersToCheck.insert(0, lmfao);

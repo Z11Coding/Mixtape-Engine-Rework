@@ -6,7 +6,7 @@ import sys.FileSystem;
 import sys.io.File;
 #end
 import funkin.modding.ModManager;
-import funkin.modding.PolymodHandler;
+import funkin.modding.ModManager;
 import funkin.modding.events.ScriptEvent;
 import funkin.modding.events.ScriptEventType;
 import funkin.play.PlayState;
@@ -359,7 +359,7 @@ class PsychScriptRuntime
 
     for (modId in ModManager.getEnabledPsychModDirectories())
     {
-      final modRoot = Path.join([PolymodHandler.MOD_FOLDER, modId]);
+      final modRoot = Path.join([ModManager.MOD_FOLDER, modId]);
       final pack = ModManager.getPack(modId);
       final runsGlobally:Dynamic = pack != null ? Reflect.field(pack, 'runsGlobally') : null;
 

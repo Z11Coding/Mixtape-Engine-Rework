@@ -82,7 +82,7 @@ import funkin.play.modchartSystem.PsychScriptRuntime;
 import funkin.play.modchartSystem.ModEventHandler;
 import funkin.play.modchartSystem.ModHandler;
 import funkin.play.modchartSystem.ModConstants;
-import funkin.modding.PolymodHandler;
+import funkin.modding.ModManager;
 #if FEATURE_CHART_EDITOR
 import funkin.ui.debug.charting.ChartEditorState;
 #end
@@ -2944,14 +2944,14 @@ class PlayState extends MusicBeatSubState
 
     for (folder in foldersToCheck)
     {
-      final isModPath = StringTools.startsWith(folder, PolymodHandler.MOD_FOLDER + "/") || StringTools.startsWith(folder, PolymodHandler.MOD_FOLDER + "\\");
+      final isModPath = StringTools.startsWith(folder, ModManager.MOD_FOLDER + "/") || StringTools.startsWith(folder, ModManager.MOD_FOLDER + "\\");
 
-      final exists = isModPath ? PolymodHandler.modExists(folder) : FileSystem.exists(folder);
+      final exists = isModPath ? ModManager.modExists(folder) : FileSystem.exists(folder);
       trace("trying: " + folder);
       if (!exists) continue;
 
       trace("it exists, looking inside folder...");
-      final files = isModPath ? PolymodHandler.modReadDirectory(folder) : FileSystem.readDirectory(folder);
+      final files = isModPath ? ModManager.modReadDirectory(folder) : FileSystem.readDirectory(folder);
       for (file in files)
       {
         trace("file: " + file);

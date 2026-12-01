@@ -51,7 +51,8 @@ class ControlsMenu extends Page<OptionsState.OptionsMenuPageName>
       #if FEATURE_CAMERA_EDITOR DEBUG_CAMERA, #end
       #if FEATURE_STAGE_EDITOR DEBUG_STAGE, #end
       DEBUG_DISPLAY
-    ]
+    ],
+    [CONSOLE]
   ];
 
   var itemGroups:Array<Array<InputItem>> = [for (i in 0...controlGroups.length) []];

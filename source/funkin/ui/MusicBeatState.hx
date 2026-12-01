@@ -10,7 +10,7 @@ import flixel.util.FlxColor;
 import funkin.audio.FunkinSound;
 import flixel.util.FlxSort;
 import flixel.util.typeLimit.NextState;
-import funkin.modding.PolymodHandler;
+import funkin.modding.ModManager;
 import funkin.modding.events.ScriptEvent;
 import funkin.modding.module.ModuleHandler;
 import funkin.util.SortUtil;

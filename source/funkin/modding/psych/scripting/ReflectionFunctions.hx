@@ -336,9 +336,18 @@ class ReflectionFunctions
         if (inFront) LuaUtils.getTargetInstance().add(obj);
         else
         {
-          if (!PlayState.instance.isPlayerDying) PlayState.instance.insert(PlayState.instance.members.indexOf(LuaUtils.getLowestCharacterGroup()), obj);
+          if (!PlayState.instance.isPlayerDying)
+          {
+            PlayState.instance.insert(PlayState.instance.members.indexOf(LuaUtils.getLowestCharacterGroup()), obj);
+          }
+          else if (GameOverSubState.instance != null)
+          {
+            GameOverSubState.instance.add(obj);
+          }
           else
-            GameOverSubState.instance.insert(GameOverSubState.instance.members.indexOf(GameOverSubState.instance.boyfriend), obj);
+          {
+            FunkinLua.luaTrace('addInstance: Cannot add "$objectName" while the game-over state is unavailable.', false, false, FlxColor.RED);
+          }
         }
       }
       else

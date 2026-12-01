@@ -26,7 +26,7 @@ import funkin.data.song.SongData.SongNoteData;
 import funkin.data.stage.StageData;
 import funkin.input.Controls;
 import funkin.modding.ModManager;
-import funkin.modding.PolymodHandler;
+import funkin.modding.ModManager;
 import funkin.play.Countdown;
 import funkin.play.PlayState;
 import funkin.play.character.BaseCharacter;
@@ -167,7 +167,7 @@ class HScript extends Iris
   function findModFolder(path:String):Void
   {
     #if (sys && MODS_ALLOWED)
-    final normalizedRoot = Path.normalize(PolymodHandler.MOD_FOLDER).replace('\\', '/');
+    final normalizedRoot = Path.normalize(ModManager.MOD_FOLDER).replace('\\', '/');
     final normalizedPath = Path.normalize(path).replace('\\', '/');
     final prefix = normalizedRoot.endsWith('/') ? normalizedRoot : '$normalizedRoot/';
     if (!normalizedPath.startsWith(prefix)) return;

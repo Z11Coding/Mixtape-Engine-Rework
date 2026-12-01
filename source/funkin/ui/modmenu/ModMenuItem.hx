@@ -4,6 +4,7 @@ import flixel.text.FlxText;
 import flixel.util.FlxColor;
 import funkin.graphics.FunkinAnimationDecoder;
 import funkin.graphics.FunkinSprite;
+import funkin.graphics.gif.AnimatedGif;
 import funkin.group.FunkinGroup.FunkinSpriteGroup;
 import funkin.modding.ModManager;
 import polymod.Polymod.ModMetadata;
@@ -15,6 +16,7 @@ import flixel.math.FlxMath;
 import flixel.tweens.FlxEase;
 import funkin.ui.ScrollingTextBox;
 import lime.app.Application;
+import openfl.display.BitmapData;
 
 /**
  * Represents an installed mod visually in the mod menu.
@@ -159,6 +161,9 @@ class ModMenuItem extends FunkinSpriteGroup
    * The decoder for the mod's animated icon.
    */
   var modIconDecoder:Null<FunkinAnimationDecoder>;
+  var modIconGif:Null<AnimatedGif>;
+  var modIconGifBitmap:Null<BitmapData>;
+  var lastModIconGifFrame:Int = -2;
 
   /**
    * The icon for the mod's thumbnail.
@@ -225,8 +230,9 @@ class ModMenuItem extends FunkinSpriteGroup
   /**
    * Builds the icon, from the first of these that exists:
    * - The asset path the item was given.
+   * - The mod's animated GIF icon.
    * - The icon the mod's loading already cached by its ID.
-   * - The icon the mod ships, which can be a static image, a GIF or a WebP.
+   * - The icon the mod ships, which can be a static image or a WebP.
    * - The fallback icon.
    *
    * An item with neither an asset path nor mod metadata has no icon.
@@ -271,21 +277,18 @@ class ModMenuItem extends FunkinSpriteGroup
   @:privateAccess
   function loadModIcon(mod:ModMetadata, onIconLoaded:Void->Void):Void
   {
-    if (mod.id != null && funkin.assets.FunkinBitmapFrontend.instance.exists(mod.id))
+    if (mod.icon != null && lime.graphics.Image.__isGIF(mod.icon))
+    {
+      loadGifIcon(mod, onIconLoaded);
+    }
+    else if (mod.id != null && funkin.assets.FunkinBitmapFrontend.instance.exists(mod.id))
     {
       modIcon.loadGraphic(funkin.assets.FunkinBitmapFrontend.instance.get(mod.id));
       onIconLoaded();
     }
     else if (mod.icon != null)
     {
-      if (lime.graphics.Image.__isGIF(mod.icon))
-      {
-        modIconDecoder = new FunkinAnimationDecoder(mod.icon, GIF);
-
-        modIcon.loadGraphic(modIconDecoder.bitmapData);
-        onIconLoaded();
-      }
-      else if (lime.graphics.Image.__isWebP(mod.icon))
+      if (lime.graphics.Image.__isWebP(mod.icon))
       {
         modIconDecoder = new FunkinAnimationDecoder(mod.icon, WEBP);
 
@@ -321,6 +324,30 @@ class ModMenuItem extends FunkinSpriteGroup
     }
   }
 
+  function loadGifIcon(mod:ModMetadata, onIconLoaded:Void->Void):Void
+  {
+    try
+    {
+      modIconGif = new AnimatedGif(mod.icon);
+      modIconGifBitmap = new BitmapData(ICON_HEIGHT, ICON_HEIGHT, true, FlxColor.TRANSPARENT);
+      modIconGif.renderTo(modIconGifBitmap);
+      lastModIconGifFrame = modIconGif.frameIndex;
+      modIcon.loadGraphic(modIconGifBitmap);
+      modIconGif.play();
+    }
+    catch (error:Dynamic)
+    {
+      trace(' MOD MENU '.bold().bg_orange() + ' Failed to decode GIF icon for mod ${mod.id}: ${Std.string(error)}');
+      modIconGif?.destroy();
+      modIconGif = null;
+      modIconGifBitmap?.dispose();
+      modIconGifBitmap = null;
+      modIcon.loadGraphic(Paths.image('ui/mods/fallback-icon'));
+    }
+
+    onIconLoaded();
+  }
+
   /**
    * Builds the texts the item will have
    */
@@ -351,6 +378,13 @@ class ModMenuItem extends FunkinSpriteGroup
       modIconDecoder.update(elapsed);
     }
 
+    if (modIconGif != null && modIconGifBitmap != null && modIconGif.frameIndex != lastModIconGifFrame)
+    {
+      modIconGif.renderTo(modIconGifBitmap);
+      lastModIconGifFrame = modIconGif.frameIndex;
+      modIcon.dirty = true;
+    }
+
     super.update(elapsed);
 
     updateFlight(elapsed);
@@ -360,12 +394,24 @@ class ModMenuItem extends FunkinSpriteGroup
 
   override public function destroy():Void
   {
+    if (modIconGif != null)
+    {
+      modIconGif.destroy();
+      modIconGif = null;
+    }
+
     super.destroy();
 
     if (modIconDecoder != null)
     {
       modIconDecoder.destroy();
       modIconDecoder = null;
+    }
+
+    if (modIconGifBitmap != null)
+    {
+      modIconGifBitmap.dispose();
+      modIconGifBitmap = null;
     }
   }
 
@@ -381,6 +427,12 @@ class ModMenuItem extends FunkinSpriteGroup
 
     this.active = onScreen;
     this.visible = onScreen;
+
+    if (modIconGif != null)
+    {
+      if (onScreen) modIconGif.play();
+      else modIconGif.stop();
+    }
   }
 
   // BACKGROUND //
@@ -606,7 +658,7 @@ class ModMenuItem extends FunkinSpriteGroup
    */
   public function getDependencies():ModDependencies
   {
-    return mod != null ? mod.dependencies : cast [];
+    return mod != null && mod.dependencies != null ? mod.dependencies : cast [];
   }
 
   /**
@@ -615,7 +667,7 @@ class ModMenuItem extends FunkinSpriteGroup
    */
   public function getOptionalDependencies():ModDependencies
   {
-    return mod != null ? mod.optionalDependencies : cast [];
+    return mod != null && mod.optionalDependencies != null ? mod.optionalDependencies : cast [];
   }
 
   /**

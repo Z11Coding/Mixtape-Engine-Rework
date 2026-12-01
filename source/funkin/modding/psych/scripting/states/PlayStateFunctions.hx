@@ -3,13 +3,12 @@ package funkin.modding.psych.scripting.states;
 import flixel.FlxG;
 import flixel.util.FlxColor;
 import funkin.Conductor;
+import funkin.assets.Assets;
 import funkin.assets.Paths;
 import funkin.modding.psych.scripting.FunkinLua;
 import funkin.play.PlayState;
 import funkin.play.PlayStatePlaylist;
-import funkin.play.song.Song;
-import funkin.util.Constants;
-import sys.FileSystem;
+import funkin.video.VideoSprite;
 import flixel.util.FlxTimer;
 import llua.Lua;
 import llua.Lua.Lua_helper;
@@ -21,14 +20,15 @@ class PlayStateFunctions
   {
     var lua:State = funk.lua;
     var game = PlayState.instance;
+    var chart = game.currentChart;
     // Song/Week shit
     funk.set('curBpm', Conductor.instance.bpm);
-    funk.set('bpm', PlayState.instance.currentChart.getStartingBPM());
-    funk.set('scrollSpeed', PlayState.instance.currentChart?.scrollSpeed);
+    funk.set('bpm', chart?.getStartingBPM() ?? Conductor.instance.bpm);
+    funk.set('scrollSpeed', chart?.scrollSpeed ?? 1);
     funk.set('crochet', Conductor.instance.currentBeatTime);
     funk.set('stepCrochet', Conductor.instance.currentStepTime);
     funk.set('songLength', FlxG.sound.music?.length ?? 0);
-    funk.set('songName', PlayState.instance.currentChart?.songName);
+    funk.set('songName', chart?.songName ?? game.currentSong.id);
     // funk.set('songPath', Paths.formatToSongPath(PlayfieldManager.SONG.song));
     // funk.set('loadedSongName', Song.loadedSongName);
     // funk.set('loadedSongPath', Paths.formatToSongPath(Song.loadedSongName));
@@ -103,12 +103,12 @@ class PlayStateFunctions
 
       funk.set(
         'boyfriendName',
-        game.currentStage?.getBoyfriend() != null ? game.currentStage?.getBoyfriend()?.characterId : game.currentChart?.characters.player
+        game.currentStage?.getBoyfriend() != null ? game.currentStage?.getBoyfriend()?.characterId : chart?.characters?.player
       );
-      funk.set('dadName', game.currentStage?.getDad() != null ? game.currentStage?.getDad()?.characterId : game.currentChart?.characters.opponent);
+      funk.set('dadName', game.currentStage?.getDad() != null ? game.currentStage?.getDad()?.characterId : chart?.characters?.opponent);
       funk.set(
         'gfName',
-        game.currentStage?.getGirlfriend() != null ? game.currentStage?.getGirlfriend()?.characterId : game.currentChart?.characters.girlfriend
+        game.currentStage?.getGirlfriend() != null ? game.currentStage?.getGirlfriend()?.characterId : chart?.characters?.girlfriend
       );
 
       // Noteskin/Splash
@@ -367,21 +367,27 @@ class PlayStateFunctions
       function(videoFile:String, ?canSkip:Bool = true, ?forMidSong:Bool = false, ?shouldLoop:Bool = false, ?playOnLoad:Bool = true)
       {
         #if VIDEOS_ALLOWED
-        if (FileSystem.exists(Paths.video(videoFile)))
+        var videoPath = Paths.video(videoFile);
+        if (!videoPath.exists())
         {
-          if (game.videoCutscene != null)
+          FunkinLua.luaTrace('startVideo: Video file not found: $videoFile', false, false, FlxColor.RED);
+          return false;
+        }
+
+        var video = new VideoSprite(Assets.getPath(videoPath), forMidSong, canSkip, shouldLoop);
+        game.isInCutscene = !forMidSong;
+        if (!forMidSong)
+        {
+          video.finishCallback = function()
           {
-            game.remove(game.videoCutscene);
-            game.videoCutscene.destroy();
-          }
-          game.videoCutscene = game.startVideo(videoFile, forMidSong, canSkip, shouldLoop, playOnLoad);
-          return true;
+            game.isInCutscene = false;
+            if (game.isSongEnd) game.endSong(true);
+            else if (game.isInCountdown) game.startCountdown();
+          };
         }
-        else
-        {
-          FunkinLua.luaTrace('startVideo: Video file not found: ' + videoFile, false, false, FlxColor.RED);
-        }
-        return false;
+        game.add(video);
+        if (playOnLoad) video.play();
+        return true;
         #else
         PlayState.instance.isInCutscene = true;
         new FlxTimer().start(0.1, function(tmr:FlxTimer)

@@ -543,6 +543,16 @@ class Assets implements ConsoleClass
       throw 'Sound file does not exist: ${assetPath.toString()}';
     }
 
+    #if sys
+    final psychBytes = funkin.modding.PsychModContentAdapter.getEnabledBytes(assetPath.toString());
+    if (psychBytes != null)
+    {
+      final sound = Sound.fromAudioBuffer(lime.media.AudioBuffer.fromBytes(psychBytes));
+      FunkinAssetCache.instance.setSound(assetPath.toString(), sound);
+      return sound;
+    }
+    #end
+
     // Fetch the asset synchronously.
     // NOTE: This may cause stutters.
     var sound:Sound = OpenFLAssets.getSound(assetPath.toString());
@@ -1119,7 +1129,7 @@ class Assets implements ConsoleClass
 
     // On HTML5, older mods won't have queryAssets() configured properly, so we must precache all assets.
     // This is inefficient but it's the only way to support older mods without crashing.
-    results.appendUnique(funkin.modding.PolymodHandler.queryPersistentAssets(type));
+    results.appendUnique(funkin.modding.ModManager.queryPersistentAssets(type));
 
     switch (type)
     {
@@ -1217,7 +1227,12 @@ class Assets implements ConsoleClass
    */
   public static function exists(path:String, ?type:openfl.utils.AssetType):Bool
   {
-    return openfl.utils.Assets.exists(path, type);
+    if (openfl.utils.Assets.exists(path, type)) return true;
+    #if sys
+    return funkin.modding.PsychModContentAdapter.existsEnabledAudio(path);
+    #else
+    return false;
+    #end
   }
 
   /**
@@ -1233,7 +1248,12 @@ class Assets implements ConsoleClass
 
     if (assetPath == null) throw 'Input is not a valid AssetPath, did you call a function from funkin.Paths?';
 
-    return openfl.utils.Assets.exists(assetPath.toString());
+    if (openfl.utils.Assets.exists(assetPath.toString())) return true;
+    #if sys
+    return funkin.modding.PsychModContentAdapter.existsEnabledAudio(assetPath.toString());
+    #else
+    return false;
+    #end
   }
 
   /**

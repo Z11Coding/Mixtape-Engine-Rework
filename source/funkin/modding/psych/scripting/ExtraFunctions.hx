@@ -9,7 +9,7 @@ import flixel.util.FlxColor;
 import flixel.util.FlxSave;
 import haxe.io.Path;
 import funkin.PlayerSettings;
-import funkin.modding.PolymodHandler;
+import funkin.modding.ModManager;
 import funkin.modding.psych.scripting.FunkinLua;
 import funkin.modding.psych.scripting.LuaUtils;
 import funkin.ui.MusicBeatState;
@@ -217,7 +217,7 @@ class ExtraFunctions
         #if sys
         var savePath = path;
         #if MODS_ALLOWED
-        if (!absolute) savePath = Path.join([PolymodHandler.MOD_FOLDER, path]);
+        if (!absolute) savePath = Path.join([ModManager.MOD_FOLDER, path]);
         #end
         File.saveContent(savePath, content);
 
@@ -241,7 +241,7 @@ class ExtraFunctions
         var lePath:String = path;
         if (!absolute)
         {
-          if (ignoreModFolders) lePath = Path.join([PolymodHandler.CORE_FOLDER ?? 'assets', path]);
+          if (ignoreModFolders) lePath = Path.join([ModManager.CORE_FOLDER ?? 'assets', path]);
           else lePath = funkin.Paths.file(path, AssetType.TEXT);
         }
         if (FileSystem.exists(lePath))
@@ -261,7 +261,7 @@ class ExtraFunctions
     });
     Lua_helper.add_callback(lua, "getTextFromFile", function(path:String, ?ignoreModFolders:Bool = false)
     {
-      var filePath = ignoreModFolders ? Path.join([PolymodHandler.CORE_FOLDER ?? 'assets', path]) : funkin.Paths.file(path, AssetType.TEXT);
+      var filePath = ignoreModFolders ? Path.join([ModManager.CORE_FOLDER ?? 'assets', path]) : funkin.Paths.file(path, AssetType.TEXT);
       #if sys
       if (FileSystem.exists(filePath)) return File.getContent(filePath);
       #end

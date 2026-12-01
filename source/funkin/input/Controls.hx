@@ -54,6 +54,7 @@ class Controls extends FlxActionSet
   var _debug_stage:FunkinAction = new FunkinAction(Action.DEBUG_STAGE);
   #end
   var _reload_modchart:FunkinAction = new FunkinAction(Action.RELOAD_MODCHART);
+  var _console:FunkinAction = new FunkinAction(Action.CONSOLE);
   var _debug_display:FunkinAction = new FunkinAction(Action.DEBUG_DISPLAY);
   var _volume_up:FunkinAction = new FunkinAction(Action.VOLUME_UP);
   var _volume_down:FunkinAction = new FunkinAction(Action.VOLUME_DOWN);
@@ -450,6 +451,13 @@ class Controls extends FlxActionSet
     return _volume_mute.check();
   }
 
+  public var CONSOLE(get, never):Bool;
+
+  inline function get_CONSOLE():Bool
+  {
+    return _console.check();
+  }
+
   public function new(name, ?scheme:KeyboardScheme)
   {
     super(name);
@@ -484,6 +492,7 @@ class Controls extends FlxActionSet
     add(_volume_up);
     add(_volume_down);
     add(_volume_mute);
+    add(_console);
 
     for (action in digitalActions)
     {
@@ -693,6 +702,8 @@ class Controls extends FlxActionSet
         _volume_down;
       case VOLUME_MUTE:
         _volume_mute;
+      case CONSOLE:
+        _console;
     }
   }
 
@@ -800,6 +811,8 @@ class Controls extends FlxActionSet
         func(_volume_down, JUST_PRESSED);
       case VOLUME_MUTE:
         func(_volume_mute, JUST_PRESSED);
+      case CONSOLE:
+        func(_console, JUST_PRESSED);
     }
   }
 
@@ -1024,6 +1037,7 @@ class Controls extends FlxActionSet
     bindKeys(Control.VOLUME_UP, getDefaultKeybinds(scheme, Control.VOLUME_UP));
     bindKeys(Control.VOLUME_DOWN, getDefaultKeybinds(scheme, Control.VOLUME_DOWN));
     bindKeys(Control.VOLUME_MUTE, getDefaultKeybinds(scheme, Control.VOLUME_MUTE));
+    bindKeys(Control.CONSOLE, getDefaultKeybinds(scheme, Control.CONSOLE));
   }
 
   function getDefaultKeybinds(scheme:KeyboardScheme, control:Control):Array<FlxKey>
@@ -1103,6 +1117,8 @@ class Controls extends FlxActionSet
             return [MINUS, NUMPADMINUS];
           case Control.VOLUME_MUTE:
             return [ZERO, NUMPADZERO];
+          case Control.CONSOLE:
+            return [GRAVEACCENT];
         }
       case Duo(true):
         switch (control)
@@ -1177,6 +1193,8 @@ class Controls extends FlxActionSet
             return [MINUS];
           case Control.VOLUME_MUTE:
             return [ZERO];
+          case Control.CONSOLE:
+            return [GRAVEACCENT];
         }
       case Duo(false):
         switch (control)
@@ -1251,6 +1269,8 @@ class Controls extends FlxActionSet
             return [NUMPADMINUS];
           case Control.VOLUME_MUTE:
             return [NUMPADZERO];
+          case Control.CONSOLE:
+            return [GRAVEACCENT];
         }
       default:
         // Fallthrough.
@@ -1335,6 +1355,7 @@ class Controls extends FlxActionSet
       #if FEATURE_STAGE_EDITOR Control.DEBUG_STAGE => getDefaultGamepadBinds(Control.DEBUG_STAGE), #end
       Control.DEBUG_DISPLAY => getDefaultGamepadBinds(Control.DEBUG_DISPLAY),
       Control.RELOAD_MODCHART => getDefaultGamepadBinds(Control.RELOAD_MODCHART),
+      Control.CONSOLE => getDefaultGamepadBinds(Control.CONSOLE),
     ]);
   }
 
@@ -1412,6 +1433,8 @@ class Controls extends FlxActionSet
         [];
       case Control.RELOAD_MODCHART:
         [];
+      case Control.CONSOLE:
+        [FlxGamepadInputID.BACK];
       default:
         [];
     }
@@ -1857,6 +1880,7 @@ enum Control
   #if FEATURE_STAGE_EDITOR DEBUG_STAGE; #end
   DEBUG_DISPLAY;
   RELOAD_MODCHART;
+  CONSOLE;
 }
 
 enum abstract Action(String) to String from String
@@ -1908,6 +1932,7 @@ enum abstract Action(String) to String from String
   #end
   public var DEBUG_DISPLAY = 'debug_display';
   public var RELOAD_MODCHART = 'reload_modchart';
+  public var CONSOLE = 'console';
 }
 
 enum Device

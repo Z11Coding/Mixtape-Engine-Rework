@@ -6,7 +6,7 @@ import funkin.assets.Paths;
 import funkin.data.loading.LoadingCharacterData;
 import funkin.graphics.FunkinSprite;
 import funkin.group.FunkinGroup.FunkinSpriteGroup;
-import funkin.modding.PolymodHandler;
+import funkin.modding.ModManager;
 import funkin.util.MathUtil;
 import haxe.io.Path;
 import json2object.JsonParser;
@@ -279,7 +279,7 @@ class FunkinProgressBar extends FunkinSpriteGroup
     }
 
     // Load modded characters.
-    for (modId in PolymodHandler.loadedModIds)
+    for (modId in ModManager.loadedModIds)
     {
       if (modId == null || modId == '' || modId == 'basegame') continue;
 

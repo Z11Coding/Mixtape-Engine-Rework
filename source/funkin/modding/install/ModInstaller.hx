@@ -262,7 +262,7 @@ class ModInstaller
     }
 
     // The download streams into the mods folder, so it has to exist before the transfer starts.
-    PolymodHandler.createModRoot();
+    ModManager.createModRoot();
 
     final job:DownloadJob = new DownloadJob(mod.downloadUrl, mod.md5, mod.filesize, getTempPath());
 
@@ -754,7 +754,7 @@ class ModInstaller
   static function write(name:String, archivePath:String, job:InstallJob):Array<String>
   {
     #if sys
-    PolymodHandler.createModRoot();
+    ModManager.createModRoot();
 
     final roots:Null<Array<String>> = findModRoots(archivePath);
 
@@ -1370,12 +1370,12 @@ class ModInstaller
   {
     try
     {
-      return sys.FileSystem.fullPath(PolymodHandler.MOD_FOLDER);
+      return sys.FileSystem.fullPath(ModManager.MOD_FOLDER);
     }
     catch (e:Dynamic)
     {
       trace('Could not resolve the mods folder to an absolute path: ${e}');
-      return PolymodHandler.MOD_FOLDER;
+      return ModManager.MOD_FOLDER;
     }
   }
 

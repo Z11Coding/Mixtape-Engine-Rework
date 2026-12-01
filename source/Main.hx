@@ -257,6 +257,8 @@ class Main extends Sprite
         }
       }
     });
+
+    funkin.util.plugins.ConsolePlugin.initialize();
   }
 
   function handleDebugDisplayKeys():Void

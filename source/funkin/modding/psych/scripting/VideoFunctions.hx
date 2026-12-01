@@ -1,6 +1,10 @@
 package funkin.modding.psych.scripting;
 
+import flixel.util.FlxColor;
+import funkin.assets.Assets;
+import funkin.assets.Paths;
 import funkin.play.GameOverSubState;
+import funkin.play.PlayState;
 import funkin.video.SyncedVideoSprite;
 import funkin.video.VideoSprite;
 import llua.Lua.Lua_helper;
@@ -34,14 +38,14 @@ class VideoFunctions
         }
 
         var videoPath = Paths.videos(videoFile);
-        if (videoPath != null)
+        if (!videoPath.exists())
         {
-          // PlayState.instance.addTextToDebug('makeVideoSprite: The video file "' + videoFile + '" cannot be found!', FlxColor.RED);
+          FunkinLua.luaTrace('makeVideoSprite: Video file "$videoFile" not found.', false, false, FlxColor.RED);
           return;
         }
 
         #if VIDEOS_ALLOWED
-        var video:VideoSprite = new VideoSprite(videoPath.toString(), !isCutscene, false, shouldLoop);
+        var video:VideoSprite = new VideoSprite(Assets.getPath(videoPath), !isCutscene, false, shouldLoop);
         PlayState.instance.isInCutscene = isCutscene;
         if (!isCutscene) video.videoSprite.bitmap.rate = PlayState.instance.playbackRate;
 
@@ -92,11 +96,11 @@ class VideoFunctions
         var videoPath = Paths.video(videoFile);
         if (!videoPath.exists())
         {
-          // PlayState.instance.addTextToDebug('makeSyncedVideoSprite: Video file "' + videoFile + '" cannot be found!', FlxColor.RED);
+          FunkinLua.luaTrace('makeSyncedVideoSprite: Video file "$videoFile" not found.', false, false, FlxColor.RED);
           return;
         }
 
-        var video = new SyncedVideoSprite(videoPath.toString(), false, canSkip, shouldLoop, syncOffset, true);
+        var video = new SyncedVideoSprite(Assets.getPath(videoPath), false, canSkip, shouldLoop, syncOffset, true);
         video.x = x;
         video.y = y;
         if (
@@ -128,11 +132,11 @@ class VideoFunctions
         var videoPath = Paths.video(videoFile);
         if (!videoPath.exists())
         {
-          PlayState.instance.addTextToDebug('queueSyncedVideoSprite: Video file "' + videoFile + '" cannot be found!', FlxColor.RED);
+          FunkinLua.luaTrace('queueSyncedVideoSprite: Video file "$videoFile" not found.', false, false, FlxColor.RED);
           return;
         }
 
-        var video = new SyncedVideoSprite(videoPath.toString(), false, canSkip, shouldLoop, syncOffset, false);
+        var video = new SyncedVideoSprite(Assets.getPath(videoPath), false, canSkip, shouldLoop, syncOffset, false);
         video.queueStart(startTime);
         video.x = x;
         video.y = y;

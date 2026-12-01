@@ -3,6 +3,9 @@ package funkin.modding.compat;
 import polymod.Polymod;
 import funkin.data.JsonFile;
 import funkin.util.SerializerUtil;
+#if sys
+import funkin.modding.PsychModContentAdapter;
+#end
 
 /**
  * Represents an old location for a registry's entries.
@@ -95,6 +98,13 @@ class RegistryData
       );
     }
 
+    #if sys
+    if (dataFilePath == 'gameplay/songs/' && nestedEntries)
+    {
+      result.appendUnique(PsychModContentAdapter.listEnabledSongIds(suffix));
+    }
+    #end
+
     return result;
   }
 
@@ -165,6 +175,21 @@ class RegistryData
 
     if (!funkin.assets.Assets.exists(entryFilePath.toString()))
     {
+      #if sys
+      if (dataFilePath == 'gameplay/songs/' && nestedEntries)
+      {
+        final psychPath = '$dataFilePath$id/$id$suffix.json';
+        final psychContent = PsychModContentAdapter.getEnabledContent(psychPath);
+        if (psychContent != null)
+        {
+          return {
+            fileName: 'assets/$psychPath',
+            contents: SerializerUtil.sanitizeJSON(psychContent.trim())
+          };
+        }
+      }
+      #end
+
       // Fallthrough if none of the paths exists.
       entryFilePath = funkin.assets.Paths.json(nestedEntries ? '$dataFilePath$id/$id$suffix' : '$dataFilePath$id$suffix', VALIDATE);
       throw 'Could not find file $entryFilePath';

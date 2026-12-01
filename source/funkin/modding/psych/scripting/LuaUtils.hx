@@ -12,7 +12,7 @@ import flixel.util.FlxColor;
 import flixel.util.FlxTimer;
 import funkin.assets.Paths;
 import haxe.io.Path;
-import funkin.modding.PolymodHandler;
+import funkin.modding.ModManager;
 import funkin.input.Cursor.CursorMode;
 import openfl.display.BlendMode;
 import flixel.tweens.FlxTween.FlxTweenType;
@@ -158,8 +158,8 @@ class LuaUtils
     if (FlxG.save.data.modSettings == null) FlxG.save.data.modSettings = new Map<String, Dynamic>();
 
     var settings:Map<String, Dynamic> = FlxG.save.data.modSettings.get(modName);
-    var path:String = Path.join([PolymodHandler.MOD_FOLDER, modName, 'data', 'settings.json']);
-    final settingsContent = PolymodHandler.modGetContent(path);
+    var path:String = Path.join([ModManager.MOD_FOLDER, modName, 'data', 'settings.json']);
+    final settingsContent = ModManager.modGetContent(path);
     if (settingsContent != null)
     {
       if (settings == null || !settings.exists(saveTag))

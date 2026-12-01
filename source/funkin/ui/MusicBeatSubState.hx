@@ -9,7 +9,7 @@ import funkin.audio.FunkinSound;
 import funkin.modding.events.ScriptEvent;
 import funkin.modding.IScriptedClass.IEventHandler;
 import funkin.modding.module.ModuleHandler;
-import funkin.modding.PolymodHandler;
+import funkin.modding.ModManager;
 import funkin.util.SortUtil;
 import flixel.addons.transition.FlxTransitionableState;
 import flixel.addons.transition.FlxTransitionableSubState;

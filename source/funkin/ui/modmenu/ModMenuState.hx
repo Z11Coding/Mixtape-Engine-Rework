@@ -14,7 +14,7 @@ import funkin.graphics.FunkinCamera;
 import funkin.graphics.FunkinSprite;
 import funkin.graphics.framebuffer.DropShadowLayer;
 import funkin.input.Cursor;
-import funkin.modding.PolymodHandler;
+import funkin.modding.ModManager;
 import funkin.ui.FullScreenScaleMode;
 import funkin.ui.MusicBeatState;
 import funkin.ui.UIStateMachine;
@@ -1493,11 +1493,11 @@ class ModMenuState extends MusicBeatState
     #elseif ios
     System.openURL('shareddocuments://');
     #elseif js
-    PolymodHandler.loadModFromFileDialog(() -> highlightNewMod());
+    ModManager.loadModFromFileDialog(() -> highlightNewMod());
     #elseif sys
-    FileUtil.openFolder(Path.join([FileUtil.gameDirectory, PolymodHandler.MOD_FOLDER]));
+    FileUtil.openFolder(Path.join([FileUtil.gameDirectory, ModManager.MOD_FOLDER]));
     #else
-    FileUtil.openFolder(PolymodHandler.MOD_FOLDER);
+    FileUtil.openFolder(ModManager.MOD_FOLDER);
     #end
     openFolderAnimator.playAnimation('select');
   }

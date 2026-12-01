@@ -206,13 +206,13 @@ class CrashHandler
 
     fullContents += 'Loaded mods: \n';
 
-    if (funkin.modding.PolymodHandler.loadedModIds.length == 0)
+    if (funkin.modding.ModManager.loadedModIds.length == 0)
     {
       fullContents += 'No mods loaded.\n';
     }
     else
     {
-      for (mod in funkin.modding.PolymodHandler.loadedModIds)
+      for (mod in funkin.modding.ModManager.loadedModIds)
       {
         fullContents += '- ${mod}\n';
       }

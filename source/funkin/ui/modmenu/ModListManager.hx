@@ -5,7 +5,7 @@ import flixel.tweens.FlxEase;
 import funkin.InitState;
 import funkin.audio.FunkinSound;
 import funkin.group.FunkinGroup.FunkinSpriteGroup;
-import funkin.modding.PolymodHandler;
+import funkin.modding.ModManager;
 import funkin.save.Save;
 import funkin.ui.modmenu.ModMenuState.ModMenuSelection;
 import funkin.ui.transition.preload.hotreload.ModReloader;
@@ -155,10 +155,10 @@ class ModListManager
 
     var enabledModIds:Array<String> = getEnabledModIds();
 
-    PolymodHandler.disableAllMods();
+    ModManager.disableAllMods();
     for (modId in enabledModIds)
     {
-      PolymodHandler.enableMod(modId);
+      ModManager.enableMod(modId);
     }
 
     InitState.resetTitleState();
@@ -187,6 +187,7 @@ class ModListManager
   {
     var toEnable:Array<String> = [];
 
+    if (mod.dependencies == null) return toEnable;
     var dependencies:ModDependencies = mod.dependencies;
     for (dependencyId => version in dependencies)
     {
@@ -217,6 +218,7 @@ class ModListManager
       var enabledMod = enabledModItem.mod;
       if (enabledMod == null) continue;
 
+      if (enabledMod.dependencies == null) continue;
       var dependencies:ModDependencies = enabledMod.dependencies;
       for (dependencyId => version in dependencies)
       {
@@ -364,7 +366,7 @@ class ModListManager
    */
   public function hasFolderChanged():Bool
   {
-    var newItems:Array<String> = PolymodHandler.readModDirectory();
+    var newItems:Array<String> = ModManager.readModDirectory();
     return newItems.length != itemsInFolder.length;
   }
 
@@ -374,8 +376,8 @@ class ModListManager
   public function syncWithDisk():
     {newDisabled:Array<ModMenuItem>, newEnabled:Array<ModMenuItem>}
   {
-    PolymodHandler.getDisabledModsIncludingIncompatible(true);
-    itemsInFolder = PolymodHandler.readModDirectory();
+    ModManager.getDisabledModsIncludingIncompatible(true);
+    itemsInFolder = ModManager.readModDirectory();
 
     carriedDisabledMods = disabledList.modItems.map((item) -> item.mod);
     carriedEnabledMods = enabledList.modItems.map((item) -> item.mod).filter((m) -> m != null && m.id != ModMenuState.BASE_GAME_MOD_ID);
@@ -398,9 +400,9 @@ class ModListManager
    */
   function syncDisabledList():Array<ModMenuItem>
   {
-    var disabledMods:Array<ModMetadata> = PolymodHandler.getDisabledModsIncludingIncompatible();
+    var disabledMods:Array<ModMetadata> = ModManager.getDisabledModsIncludingIncompatible();
 
-    var liveIds:Array<String> = disabledMods.map((m) -> m.id).concat(PolymodHandler.getEnabledMods().map((m) -> m.id));
+    var liveIds:Array<String> = disabledMods.map((m) -> m.id).concat(ModManager.getEnabledMods().map((m) -> m.id));
 
     if (carriedDisabledMods.length > 0 || carriedEnabledMods.length > 0)
     {
@@ -414,7 +416,7 @@ class ModListManager
         if (!allKnownIds.contains(mod.id)) reconciled.push(mod);
       }
 
-      for (mod in PolymodHandler.getEnabledMods())
+      for (mod in ModManager.getEnabledMods())
       {
         if (mod.id == ModMenuState.BASE_GAME_MOD_ID) continue;
         if (!allKnownIds.contains(mod.id)) reconciled.push(mod);
@@ -437,7 +439,7 @@ class ModListManager
       if (disabledList.modItems.exists((it) -> it.getModId() == mod.id)) continue;
 
       var item = new ModMenuItem(mod);
-      if (!PolymodHandler.isModCompatible(mod)) item.setIncompatible();
+      if (!ModManager.isModCompatible(mod)) item.setIncompatible();
       item.localAlpha = 0;
       disabledList.addMod(item, disabledList.modItems.length);
       newItems.push(item);
@@ -452,9 +454,9 @@ class ModListManager
    */
   function syncEnabledList():Array<ModMenuItem>
   {
-    var enabledMods:Array<ModMetadata> = PolymodHandler.getEnabledMods().filter((m) -> PolymodHandler.isModCompatible(m));
+    var enabledMods:Array<ModMetadata> = ModManager.getEnabledMods().filter((m) -> ModManager.isModCompatible(m));
 
-    var liveIds:Array<String> = enabledMods.map((m) -> m.id).concat(PolymodHandler.getDisabledModsIncludingIncompatible().map((m) -> m.id));
+    var liveIds:Array<String> = enabledMods.map((m) -> m.id).concat(ModManager.getDisabledModsIncludingIncompatible().map((m) -> m.id));
 
     if (carriedDisabledMods.length > 0 || carriedEnabledMods.length > 0)
     {
@@ -518,7 +520,7 @@ class ModListManager
     if (item == null) return false;
     if (!disabledList.modItems.contains(item)) return false;
     if (item.getModId() == ModMenuState.BASE_GAME_MOD_ID) return false;
-    if (!PolymodHandler.isModCompatible(item.mod))
+    if (!ModManager.isModCompatible(item.mod))
     {
       FunkinSound.playOnce(Paths.sound('ui/quick-panel/sounds/menu-deny'), 0.7);
       item.flashBackground();

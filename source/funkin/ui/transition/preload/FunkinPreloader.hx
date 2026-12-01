@@ -353,13 +353,13 @@ class FunkinPreloader extends FlxBasePreloader
 
           // Load mods to override assets BEFORE we cache them.
           // This is done synchronously.
-          funkin.modding.PolymodHandler.loadEnabledMods();
+          funkin.modding.ModManager.loadEnabledMods();
 
           // Cache the results of Assets.list(), forcibly clearing any previous cache.
           FunkinAssetCache.instance.cacheAssetLists(true);
 
           // Then, initialize scripts.
-          var future = funkin.modding.PolymodHandler.loadScripts(true);
+          var future = funkin.modding.ModManager.loadScripts(true);
           future.onProgress((loaded:Int, total:Int) ->
           {
             trace(' PRELOADER '.bold().bg_note_left() + ' PROGRESS initializing scripts (${loaded} / ${total})...');
@@ -414,7 +414,7 @@ class FunkinPreloader extends FlxBasePreloader
 
           // TODO : THIS IS BANDAID. BAND. AID. REMOVE IT LATER! LIKE ACTUALLY - Moon
           // It just quickly fixes load time so we can push out mod menu quicker, I want to rewrite that menu properly hence this bandaid
-          var modsThing:Array<polymod.Polymod.ModMetadata> = funkin.modding.PolymodHandler.getAllMods();
+          var modsThing:Array<polymod.Polymod.ModMetadata> = funkin.modding.ModManager.getAllMods();
 
           for (mod in modsThing)
           {

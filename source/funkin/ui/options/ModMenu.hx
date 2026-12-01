@@ -1,6 +1,6 @@
 package funkin.ui.options;
 
-import funkin.modding.PolymodHandler;
+import funkin.modding.ModManager;
 import flixel.group.FlxGroup.FlxTypedGroup;
 import flixel.text.FlxText;
 import flixel.util.FlxColor;
@@ -82,7 +82,7 @@ class ModMenu extends Page<OptionsState.OptionsMenuPageName>
     }
 
     #if sys
-    detectedMods = PolymodHandler.getAllMods();
+    detectedMods = ModManager.getAllMods();
 
     trace('ModMenu: Detected ${detectedMods.length} mods');
 

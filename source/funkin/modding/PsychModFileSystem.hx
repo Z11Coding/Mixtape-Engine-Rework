@@ -94,8 +94,8 @@ class PsychModFileSystem extends SysZipFileSystem
 
   override public function getFileContent(path:String):Null<String>
   {
-    // final metadata = ModManager.getPsychMetadataForPath(path);
-    // if (metadata != null) return metadata;
+    final metadata = ModManager.getPsychMetadataContentForPath(path);
+    if (metadata != null) return metadata;
 
     final virtualAsset = getPsychVirtualAsset(path);
     if (virtualAsset != null)
@@ -105,13 +105,14 @@ class PsychModFileSystem extends SysZipFileSystem
     }
 
     final assetPath = getPsychAssetPath(path);
-    return super.getFileContent(assetPath ?? path);
+    final content = super.getFileContent(assetPath ?? path);
+    return content == null ? null : ModManager.normalizePolymodMetadataContent(path, content);
   }
 
   override public function getFileBytes(path:String):Null<haxe.io.Bytes>
   {
-    // final metadata = ModManager.getPsychMetadataForPath(path);
-    // if (metadata != null) return haxe.io.Bytes.ofString(metadata);
+    final metadata = ModManager.getPsychMetadataContentForPath(path);
+    if (metadata != null) return haxe.io.Bytes.ofString(metadata);
 
     final virtualAsset = getPsychVirtualAsset(path);
     if (virtualAsset != null)
@@ -121,7 +122,13 @@ class PsychModFileSystem extends SysZipFileSystem
     }
 
     final assetPath = getPsychAssetPath(path);
-    return super.getFileBytes(assetPath ?? path);
+    final bytes = super.getFileBytes(assetPath ?? path);
+    if (bytes == null) return null;
+    if (!normalizePath(path).endsWith('/_polymod_meta.json')) return bytes;
+
+    final content = bytes.toString();
+    final normalizedContent = ModManager.normalizePolymodMetadataContent(path, content);
+    return normalizedContent == content ? bytes : haxe.io.Bytes.ofString(normalizedContent);
   }
 
   function getPsychVirtualAsset(path:String):Null<

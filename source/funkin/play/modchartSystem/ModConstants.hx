@@ -22,7 +22,7 @@ import flixel.math.FlxMath;
 import lime.math.Vector2;
 import openfl.geom.Vector3D;
 import flixel.math.FlxAngle;
-import funkin.modding.PolymodHandler;
+import funkin.modding.ModManager;
 import funkin.util.SortUtil;
 import flixel.util.FlxSort;
 // tween
@@ -122,10 +122,10 @@ class ModConstants
     foldersToCheck.push(checkHere);
 
     // fuck it, we just check every mod lmfao
-    for (modDir in PolymodHandler.loadedModDirs)
+    for (modDir in ModManager.loadedModDirs)
     {
-      checkHere = PolymodHandler.MOD_FOLDER + '/' + modDir + '/data/modchart/' + songID;
-      var alsoCheckHere:String = PolymodHandler.MOD_FOLDER + '/' + modDir + '/gameplay/songs/modchart/' + songID; // just to be sure
+      checkHere = ModManager.MOD_FOLDER + '/' + modDir + '/data/modchart/' + songID;
+      var alsoCheckHere:String = ModManager.MOD_FOLDER + '/' + modDir + '/gameplay/songs/modchart/' + songID; // just to be sure
       foldersToCheck.push(checkHere);
     }
 
@@ -182,7 +182,7 @@ class ModConstants
     }
 
     // mods/ModName/data/modchart/... → data/modchart/...
-    final modsPrefix = PolymodHandler.MOD_FOLDER + "/";
+    final modsPrefix = ModManager.MOD_FOLDER + "/";
     if (path.startsWith(modsPrefix))
     {
       var rest = path.substr(modsPrefix.length);
