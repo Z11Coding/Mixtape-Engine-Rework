@@ -5,7 +5,10 @@ import haxe.Json;
 import haxe.io.Path;
 import funkin.data.character.CharacterRegistry;
 import funkin.data.song.SongRegistry;
+import funkin.data.song.importer.MoonChartImporter;
+import funkin.data.song.importer.MoonChartImporter.MoonChartSong;
 import funkin.data.stage.StageRegistry;
+import funkin.data.story.level.LevelRegistry;
 import funkin.util.Constants;
 import sys.FileSystem;
 import sys.io.File;
@@ -66,9 +69,7 @@ class PsychModContentAdapter
   {
     final prefix = normalizeAssetPath(assetPath);
     final folderPrefix = prefix == '' ? 'assets/' : 'assets/$prefix/';
-    return getIndex(modId).files
-      .filter((file) -> file.startsWith(folderPrefix))
-      .map((file) -> file.substring(folderPrefix.length));
+    return getIndex(modId).files.filter((file) -> file.startsWith(folderPrefix)).map((file) -> file.substring(folderPrefix.length));
   }
 
   public static function getContent(modId:String, assetPath:String):Null<String>
@@ -102,37 +103,61 @@ class PsychModContentAdapter
 
   public static function existsEnabledAudio(assetPath:String):Bool
   {
-    final path = normalizeAssetPath(assetPath);
-    if (!path.startsWith('gameplay/songs/')) return false;
-
-    final extension = Path.extension(path).toLowerCase();
-    if (extension != 'ogg' && extension != 'mp3' && extension != 'wav') return false;
-
-    for (modId in ModManager.getEnabledPsychModDirectories())
-    {
-      if (getIndex(modId).sources.exists(path)) return true;
-    }
-    return false;
+    return getEnabledAudioPath(assetPath) != null;
   }
 
-  public static function listEnabledSongIds(suffix:String):Array<String>
+  public static function getEnabledAudioPath(assetPath:String):Null<String>
+  {
+    final path = normalizeAssetPath(assetPath);
+    if (!path.startsWith('gameplay/songs/')) return null;
+
+    final extension = Path.extension(path).toLowerCase();
+    if (extension != 'ogg' && extension != 'mp3' && extension != 'wav') return null;
+
+    final modIds = ModManager.getEnabledPsychModDirectories();
+    var index = modIds.length;
+    while (index-- > 0)
+    {
+      final source = findAudioSource(getIndex(modIds[index]), path);
+      if (source != null) return source;
+    }
+    return null;
+  }
+
+  public static function listEnabledSongIds():Array<String>
   {
     final result:Array<String> = [];
-    final pathPrefix = 'assets/gameplay/songs/';
-    final expectedSuffix = '$suffix.json';
-
-    for (modId in ModManager.getEnabledPsychModDirectories())
+    final modIds = ModManager.getEnabledPsychModDirectories();
+    for (mod in modIds)
     {
-      for (file in getIndex(modId).files)
-      {
-        if (!file.startsWith(pathPrefix) || !file.endsWith(expectedSuffix)) continue;
-
-        final parts = file.substring(pathPrefix.length).split('/');
-        if (parts.length != 2 || parts[1] != '${parts[0]}$expectedSuffix') continue;
-        if (!result.contains(parts[0])) result.push(parts[0]);
-      }
+      result.appendUnique(getIndex(mod).songIds);
     }
 
+    return result;
+  }
+
+  public static function listEnabledMods():Array<PsychModContentIndex>
+  {
+    final result:Array<PsychModContentIndex> = [];
+    final modIds = ModManager.getEnabledPsychModDirectories();
+    for (mod in modIds)
+    {
+      result.push(getIndex(mod));
+    }
+    result.sort(Reflect.compare);
+    return result;
+  }
+
+  public static function listEnabledStoryLevelIds():Array<String>
+  {
+    final result:Array<String> = [];
+    final modIds = ModManager.getEnabledPsychModDirectories();
+    for (modId in modIds)
+    {
+      result.appendUnique(getIndex(modId).storyLevelIds);
+    }
+
+    result.sort(Reflect.compare);
     return result;
   }
 
@@ -143,8 +168,31 @@ class PsychModContentAdapter
 
     if (index.texts.exists(path)) return haxe.io.Bytes.ofString(index.texts.get(path));
 
-    final source = index.sources.get(path);
+    final source = index.sources.get(path) ?? findAudioSource(index, path);
     return source != null ? File.getBytes(source) : null;
+  }
+
+  static function findAudioSource(index:PsychModContentIndex, assetPath:String):Null<String>
+  {
+    final path = normalizeAssetPath(assetPath);
+    final exactSource = index.sources.get(path);
+    if (exactSource != null) return exactSource;
+
+    final normalizedPath = path.toLowerCase();
+    final targetStem = Path.withoutExtension(normalizedPath);
+
+    for (indexedPath in index.sources.keys())
+    {
+      final normalizedIndexedPath = indexedPath.toLowerCase();
+      if (normalizedIndexedPath == normalizedPath) return index.sources.get(indexedPath);
+    }
+
+    for (indexedPath in index.sources.keys())
+    {
+      if (Path.withoutExtension(indexedPath.toLowerCase()) == targetStem) return index.sources.get(indexedPath);
+    }
+
+    return null;
   }
 
   static function getIndex(modId:String):PsychModContentIndex
@@ -155,7 +203,11 @@ class PsychModContentAdapter
     final index:PsychModContentIndex = {
       files: [],
       texts: new Map<String, String>(),
-      sources: new Map<String, String>()
+      sources: new Map<String, String>(),
+      songIds: [],
+      songIdsByName: new Map<String, String>(),
+      storyLevelIds: [],
+      songIdsByWeek: new Map<String, Array<String>>()
     };
     indexes.set(modId, index);
 
@@ -167,6 +219,7 @@ class PsychModContentAdapter
     indexCharacters(index, modRoot);
     indexStages(index, modRoot);
     indexSongs(index, modRoot);
+    indexWeeks(index, modRoot, modId);
 
     index.files.sort(Reflect.compare);
     return index;
@@ -405,32 +458,69 @@ class PsychModContentAdapter
 
   static function indexSong(index:PsychModContentIndex, modRoot:String, id:String, charts:Array<PsychChartFile>):Void
   {
-    final firstSong = charts[0].song;
+    final convertedCharts:Array<MoonChartSong> = [];
+    final convertedSources:Array<PsychChartFile> = [];
+    for (chart in charts)
+    {
+      try
+      {
+        convertedCharts.push(MoonChartImporter.importPsychJson(Json.stringify(chart.document), chart.difficulty, id));
+        convertedSources.push(chart);
+      }
+      catch (e)
+      {
+        trace(' ERROR '.error() + 'Failed to convert Psych chart "$id" (${chart.difficulty}): $e');
+      }
+    }
+
+    if (convertedCharts.length == 0) return;
+
+    final firstSong = convertedSources[0].song;
     final difficulties:Array<String> = [];
     final chartNotes:Dynamic = {};
     final scrollSpeed:Dynamic = {};
-    final timeChanges = convertTimeChanges(firstSong);
+    final firstConverted = convertedCharts[0];
+    final timeChanges = [for (change in firstConverted.metadata.timeChanges) {
+      t: change.timeStamp,
+      bpm: change.bpm,
+      n: change.timeSignatureNum,
+      d: change.timeSignatureDen,
+      bt: change.beatTuplets
+    }];
     var stageId = readString(firstSong, ['stage']) ?? 'mainStage';
     if (!FileSystem.exists(Path.join([modRoot, 'stages', '$stageId.json']))) stageId = 'mainStage';
 
-    for (chart in charts)
+    for (i in 0...convertedSources.length)
     {
-      final difficulty = chart.difficulty;
+      final difficulty = convertedSources[i].difficulty;
+      final converted = convertedCharts[i];
+      var convertedNotes = converted.chart.notes.get(difficulty);
+      if (convertedNotes == null)
+      {
+        final availableDifficulties = [for (key in converted.chart.notes.keys()) key];
+        if (availableDifficulties.length > 0) convertedNotes = converted.chart.notes.get(availableDifficulties[0]);
+      }
+
       if (!difficulties.contains(difficulty)) difficulties.push(difficulty);
-      Reflect.setField(chartNotes, difficulty, convertNotes(chart.song));
-      Reflect.setField(scrollSpeed, difficulty, numberValue(Reflect.field(chart.song, 'speed'), 1));
+      Reflect.setField(chartNotes, difficulty, [for (note in convertedNotes ?? []) {
+        t: note.time,
+        d: note.data,
+        l: note.length,
+        k: note.kind
+      }]);
+      Reflect.setField(scrollSpeed, difficulty, converted.chart.scrollSpeed.get(difficulty) ?? 1);
     }
 
-    final player = readString(firstSong, ['player1']) ?? 'bf';
-    final opponent = readString(firstSong, ['player2']) ?? 'dad';
-    final girlfriend = readString(firstSong, ['gfVersion']) ?? 'gf';
+    final player = firstConverted.metadata.playData.characters.player;
+    final opponent = firstConverted.metadata.playData.characters.opponent;
+    final girlfriend = firstConverted.metadata.playData.characters.girlfriend;
     final title = readString(firstSong, ['song']) ?? id;
 
     final metadata:Dynamic = {
-      version: SongRegistry.SONG_METADATA_VERSION,
+      version: Std.string(SongRegistry.SONG_METADATA_VERSION),
       songName: title,
-      artist: readString(firstSong, ['artist']) ?? 'Unknown',
-      charter: readString(firstSong, ['charter']) ?? 'Unknown',
+      artist: firstConverted.metadata.artist,
+      charter: firstConverted.metadata.charter ?? 'Unknown',
       generatedBy: SongRegistry.DEFAULT_GENERATEDBY,
       timeFormat: 'ms',
       timeChanges: timeChanges,
@@ -442,16 +532,21 @@ class PsychModContentAdapter
           opponent: opponent
         },
         stage: stageId,
-        noteStyle: Constants.DEFAULT_NOTE_STYLE,
-        ratings: {}
+        noteStyle: firstConverted.metadata.playData.noteStyle,
+        ratings: {
+        }
       }
     };
 
     final chart:Dynamic = {
-      version: SongRegistry.SONG_CHART_DATA_VERSION,
+      version: Std.string(SongRegistry.SONG_CHART_DATA_VERSION),
       generatedBy: SongRegistry.DEFAULT_GENERATEDBY,
       scrollSpeed: scrollSpeed,
-      events: convertEvents(firstSong),
+      events: [for (event in firstConverted.chart.events) {
+        t: event.time,
+        e: event.eventKind,
+        v: event.value
+      }],
       notes: chartNotes
     };
 
@@ -459,86 +554,79 @@ class PsychModContentAdapter
     addText(index, '$nativeRoot-metadata.json', Json.stringify(metadata));
     addText(index, '$nativeRoot-chart.json', Json.stringify(chart));
     indexSongAudio(index, modRoot, id, boolValue(Reflect.field(firstSong, 'needsVoices'), true));
+    index.songIds.push(id);
+    index.songIdsByName.set(normalizePsychSongName(id), id);
+    index.songIdsByName.set(normalizePsychSongName(title), id);
   }
 
-  static function convertNotes(song:Dynamic):Array<Dynamic>
+  static function indexWeeks(index:PsychModContentIndex, modRoot:String, modId:String):Void
   {
-    final result:Array<Dynamic> = [];
-
-    for (section in arrayValue(Reflect.field(song, 'notes')))
+    final seenWeekIds:Array<String> = [];
+    for (relativeRoot in ['weeks', 'data/weeks'])
     {
-      final mustHit = boolValue(Reflect.field(section, 'mustHitSection'), false);
+      final weeksRoot = Path.join([modRoot, relativeRoot]);
+      if (!FileSystem.isDirectory(weeksRoot)) continue;
 
-      for (note in arrayValue(Reflect.field(section, 'sectionNotes')))
+      for (file in sortedEntries(weeksRoot))
       {
-        final values = arrayValue(note);
-        if (values.length < 2) continue;
+        if (Path.extension(file).toLowerCase() != 'json') continue;
+        final weekId = Path.withoutExtension(file);
+        if (seenWeekIds.contains(weekId)) continue;
+        seenWeekIds.push(weekId);
 
-        final time = numberValue(values[0], 0);
-        final psychLane = intValue(values[1], 0);
-        final playerSide = psychLane > 3 ? !mustHit : mustHit;
-        final lane = psychLane % 4;
-        final length = values.length > 2 ? Math.max(0, numberValue(values[2], 0)) : 0;
-        final kind = values.length > 3 ? Std.string(values[3]) : '';
+        final week = parseJson(Path.join([weeksRoot, file]));
+        if (week == null || boolValue(Reflect.field(week, 'hideStoryMode'), false)) continue;
 
-        result.push({
-          t: time,
-          d: lane + (playerSide ? 0 : 4),
-          l: length,
-          k: kind == '' ? null : kind
-        });
+        final songIds:Array<String> = [];
+        for (weekSong in arrayValue(Reflect.field(week, 'songs')))
+        {
+          final songName = weekSongName(weekSong);
+          if (songName == null) continue;
+
+          final songId = index.songIdsByName.get(normalizePsychSongName(songName));
+          if (songId != null && !songIds.contains(songId)) songIds.push(songId);
+        }
+
+        if (songIds.length == 0) continue;
+
+        final storyId = storyLevelId(modId, weekId);
+        final storyName = readString(week, ['storyName']) ?? weekId;
+        index.songIdsByWeek.set(storyId, songIds);
+        addText(index, 'ui/story-mode/levels/$storyId.json', Json.stringify({
+          version: Std.string(LevelRegistry.LEVEL_DATA_VERSION),
+          name: storyName,
+          titleAsset: 'ui/story-mode/levels/$storyId',
+          props: [],
+          songs: songIds,
+          background: '#F9CF51'
+        }));
+        index.storyLevelIds.push(storyId);
       }
     }
-
-    return result;
   }
 
-  static function convertTimeChanges(song:Dynamic):Array<Dynamic>
+  static function weekSongName(weekSong:Dynamic):Null<String>
   {
-    var bpm = numberValue(Reflect.field(song, 'bpm'), 100);
-    var currentBpm = bpm;
-    var sectionStart = 0.0;
-    final result:Array<Dynamic> = [{t: 0, bpm: bpm}];
+    if (Std.isOfType(weekSong, String)) return Std.string(weekSong);
 
-    for (section in arrayValue(Reflect.field(song, 'notes')))
+    if (Std.isOfType(weekSong, Array))
     {
-      final sectionBpm = numberValue(Reflect.field(section, 'bpm'), currentBpm);
-      if (boolValue(Reflect.field(section, 'changeBPM'), false) && sectionBpm != currentBpm)
-      {
-        currentBpm = sectionBpm;
-        result.push({t: sectionStart, bpm: currentBpm});
-      }
-      sectionStart += numberValue(Reflect.field(section, 'sectionBeats'), 4) * 60000 / Math.max(1, currentBpm);
+      final songData = arrayValue(weekSong);
+      if (songData.length == 0 || songData[0] == null) return null;
+      return Std.string(songData[0]);
     }
 
-    return result;
+    return readString(weekSong, ['song', 'songName', 'name']);
   }
 
-  static function convertEvents(song:Dynamic):Array<Dynamic>
+  static function storyLevelId(modId:String, weekId:String):String
   {
-    final result:Array<Dynamic> = [];
-    for (event in arrayValue(Reflect.field(song, 'events')))
-    {
-      final outer = arrayValue(event);
-      if (outer.length < 2) continue;
+    return '$weekId';
+  }
 
-      final time = numberValue(outer[0], 0);
-      for (psychEvent in arrayValue(outer[1]))
-      {
-        final values = arrayValue(psychEvent);
-        if (values.length == 0) continue;
-        result.push({
-          t: time,
-          e: 'PsychEvent',
-          v: {
-            name: Std.string(values[0]),
-            value1: values.length > 1 ? values[1] : '',
-            value2: values.length > 2 ? values[2] : ''
-          }
-        });
-      }
-    }
-    return result;
+  static function normalizePsychSongName(value:String):String
+  {
+    return ~/[^a-z0-9]/g.replace(value.toLowerCase(), '');
   }
 
   static function indexSongAudio(index:PsychModContentIndex, modRoot:String, id:String, needsVoices:Bool):Void
@@ -563,7 +651,8 @@ class PsychModContentAdapter
   static function findImage(modRoot:String, image:String):Null<String>
   {
     var stem = image.trim().replace('\\', '/');
-    while (stem.startsWith('/')) stem = stem.substring(1);
+    while (stem.startsWith('/'))
+      stem = stem.substring(1);
     if (stem.startsWith('assets/')) stem = stem.substring('assets/'.length);
     if (stem.startsWith('images/')) stem = stem.substring('images/'.length);
     stem = Path.withoutExtension(stem);
@@ -614,8 +703,26 @@ class PsychModContentAdapter
     final base = Path.withoutExtension(filename).toLowerCase();
     final id = songId.toLowerCase();
     if (base == id || base == 'song') return 'normal';
-    if (base.startsWith('$id-')) return base.substring(id.length + 1);
+
+    for (prefix in [id, 'song'])
+    {
+      if (base.startsWith('$prefix-')) return normalizeDifficulty(base.substring(prefix.length + 1));
+      if (base.startsWith('${prefix}_')) return normalizeDifficulty(base.substring(prefix.length + 1));
+    }
+
+    switch (base)
+    {
+      case 'easy' | 'normal' | 'hard' | 'erect' | 'nightmare':
+        return normalizeDifficulty(base);
+    }
+
     return 'normal';
+  }
+
+  static function normalizeDifficulty(difficulty:String):String
+  {
+    final normalized = difficulty.replace('_', '-');
+    return normalized == '' ? 'normal' : normalized;
   }
 
   static function parseJson(path:String):Null<Dynamic>
@@ -658,7 +765,10 @@ class PsychModContentAdapter
   {
     final values = arrayValue(value);
     if (values.length < 2) return fallback.copy();
-    return [numberValue(values[0], fallback[0]), numberValue(values[1], fallback[1])];
+    return [
+      numberValue(values[0], fallback[0]),
+      numberValue(values[1], fallback[1])
+    ];
   }
 
   static function numberValue(value:Dynamic, fallback:Float):Float
@@ -683,7 +793,8 @@ class PsychModContentAdapter
   static function normalizeAssetPath(path:String):String
   {
     var result = Path.normalize(path).replace('\\', '/');
-    while (result.startsWith('/')) result = result.substring(1);
+    while (result.startsWith('/'))
+      result = result.substring(1);
     if (result.startsWith('assets/')) result = result.substring('assets/'.length);
     return result;
   }
@@ -701,5 +812,9 @@ private typedef PsychModContentIndex =
   var files:Array<String>;
   var texts:Map<String, String>;
   var sources:Map<String, String>;
+  var songIds:Array<String>;
+  var songIdsByName:Map<String, String>;
+  var storyLevelIds:Array<String>;
+  var songIdsByWeek:Map<String, Array<String>>;
 }
 #end

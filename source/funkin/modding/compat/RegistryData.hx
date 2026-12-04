@@ -101,7 +101,11 @@ class RegistryData
     #if sys
     if (dataFilePath == 'gameplay/songs/' && nestedEntries)
     {
-      result.appendUnique(PsychModContentAdapter.listEnabledSongIds(suffix));
+      result.appendUnique(PsychModContentAdapter.listEnabledSongIds());
+    }
+    else if (dataFilePath == 'ui/story-mode/levels/' && !nestedEntries && suffix == '')
+    {
+      result.appendUnique(PsychModContentAdapter.listEnabledStoryLevelIds());
     }
     #end
 
@@ -176,9 +180,11 @@ class RegistryData
     if (!funkin.assets.Assets.exists(entryFilePath.toString()))
     {
       #if sys
-      if (dataFilePath == 'gameplay/songs/' && nestedEntries)
+      final isPsychSong = dataFilePath == 'gameplay/songs/' && nestedEntries;
+      final isPsychStoryLevel = dataFilePath == 'ui/story-mode/levels/' && !nestedEntries;
+      if (isPsychSong || isPsychStoryLevel)
       {
-        final psychPath = '$dataFilePath$id/$id$suffix.json';
+        final psychPath = nestedEntries ? '$dataFilePath$id/$id$suffix.json' : '$dataFilePath$id$suffix.json';
         final psychContent = PsychModContentAdapter.getEnabledContent(psychPath);
         if (psychContent != null)
         {

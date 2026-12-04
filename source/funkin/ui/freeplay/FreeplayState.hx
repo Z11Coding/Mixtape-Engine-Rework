@@ -582,6 +582,40 @@ class FreeplayState extends MusicBeatSubState
       }
     }
 
+    #if sys
+    for (modsData in funkin.modding.PsychModContentAdapter.listEnabledMods())
+    {
+      for (weekId in modsData.songIdsByWeek.keys())
+      {
+        var level:Null<Level> = LevelRegistry.instance.fetchEntry(weekId);
+        var songNames = modsData.songIdsByWeek.get(weekId);
+        if (level == null)
+        {
+          trace(' WARNING '.warning() + ' Could not find Psych week with id (${weekId})');
+          continue;
+        }
+        if (songNames == null) continue;
+
+        for (songName in songNames)
+        {
+          if (songs.exists((songData:Null<FreeplaySongData>) -> songData != null && songData.songId == songName)) continue;
+
+          var song:Null<Song> = SongRegistry.instance.fetchEntry(songName, {
+            variation: currentVariation
+          });
+
+          if (song == null)
+          {
+            trace(' WARNING '.warning() + ' Could not find Psych song with id (${songName})');
+            continue;
+          }
+
+          songs.push(new FreeplaySongData(songName, level, this));
+        }
+      }
+    }
+    #end
+
     // LOAD MUSIC
 
     // LOAD CHARACTERS
@@ -3810,7 +3844,7 @@ class FreeplaySongData
     return _levelId;
   }
 
-  var _levelId:String;
+  var _levelId:Null<String>;
 
   public final songId:String;
 
@@ -3859,10 +3893,10 @@ class FreeplaySongData
   public var scoringRank(get, never):Null<ScoringRank>;
   public var instance:FreeplayState;
 
-  public function new(songId:String, levelData:Level, instance:FreeplayState)
+  public function new(songId:String, levelData:Null<Level>, instance:FreeplayState)
   {
     this.songId = songId;
-    _levelId = levelData.id;
+    _levelId = levelData?.id;
     this.instance = instance;
   }
 

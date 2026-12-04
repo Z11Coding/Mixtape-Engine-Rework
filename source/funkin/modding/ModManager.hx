@@ -18,10 +18,11 @@ class ModManager
 {
   public static inline final ENGINE_VSLICE:String = 'VSlice';
   public static inline final ENGINE_PSYCH:String = 'Psych';
+  public static inline final ENGINE_CODENAME:String = 'Codename';
+  public static inline final ENGINE_MIXTAPE:String = 'Mixtape';
   public static inline final ENGINE_UNKNOWN:String = 'Unknown';
   public static var mods:Map<String, Map<String, Dynamic>> = [];
   public static var instance:Null<ModManager> = null;
-
   public static var API_VERSION(get, never):String;
   public static final API_VERSION_RULE:thx.semver.VersionRule = '>=0.8.0 <0.10.0';
   public static final MOD_FOLDER:String =
@@ -44,7 +45,6 @@ class ModManager
   public static var loadedModDirs(get, never):Array<String>;
   public static var loadedModIds(get, never):Array<String>;
   public static var enabledModIds(get, set):Array<String>;
-
   static final PSYCH_METADATA_FILE:String = '_polymod_meta.json';
   static final PSYCH_PACK_FILE:String = 'pack.json';
   static final SEMVER_PATTERN:EReg = ~/^\d+\.\d+\.\d+([+-][0-9A-Za-z.-]+)?$/;
@@ -119,7 +119,8 @@ class ModManager
     PolymodHandler.loadModsById(modIds);
   }
 
-  public static function loadScripts(async:Bool = true):lime.app.Future<{success:Int, total:Int}>
+  public static function loadScripts(async:Bool = true):lime.app.Future<
+    {success:Int, total:Int}>
   {
     return PolymodHandler.loadScripts(async);
   }
@@ -253,6 +254,8 @@ class ModManager
         'V-Slice';
       case ENGINE_PSYCH:
         'Psych Engine';
+      case ENGINE_CODENAME:
+        'Codename Engine';
       default:
         'Unknown';
     }
@@ -406,7 +409,9 @@ class ModManager
     metadata.optionalDependencies = [];
     metadata.contributors = [];
     final authorName:String = author ?? '';
-    if (authorName.length > 0) metadata.contributors.push({name: authorName});
+    if (authorName.length > 0) metadata.contributors.push({
+      name: authorName
+    });
     return metadata;
   }
 
@@ -432,8 +437,12 @@ class ModManager
     {
       case 'vslice' | 'v-slice' | 'v slice':
         ENGINE_VSLICE;
-      case 'psych' | 'psych engine' | 'mixtape' | 'pe':
+      case 'psych' | 'psych engine' | 'pe':
         ENGINE_PSYCH;
+      case 'codename' | 'codename engine' | 'ce':
+        ENGINE_CODENAME;
+      case 'mixtape' | 'mixtape engine' | 'mix' | 'me':
+        ENGINE_MIXTAPE;
       default:
         ENGINE_UNKNOWN;
     }

@@ -161,6 +161,7 @@ class ModMenuItem extends FunkinSpriteGroup
    * The decoder for the mod's animated icon.
    */
   var modIconDecoder:Null<FunkinAnimationDecoder>;
+
   var modIconGif:Null<AnimatedGif>;
   var modIconGifBitmap:Null<BitmapData>;
   var lastModIconGifFrame:Int = -2;
@@ -431,7 +432,8 @@ class ModMenuItem extends FunkinSpriteGroup
     if (modIconGif != null)
     {
       if (onScreen) modIconGif.play();
-      else modIconGif.stop();
+      else
+        modIconGif.stop();
     }
   }
 
@@ -644,12 +646,19 @@ class ModMenuItem extends FunkinSpriteGroup
     if (mod == null) return fallbackDescription;
 
     final engine:Null<String> = mod.metadata != null ? mod.metadata.get('engine') : null;
-    if (engine == ModManager.ENGINE_PSYCH)
+    return switch (engine)
     {
-      return '${ModManager.getEngineNickname(ModManager.ENGINE_PSYCH)} - ${mod.description}';
+      case ModManager.ENGINE_PSYCH:
+        '${ModManager.getEngineNickname(ModManager.ENGINE_PSYCH)} - ${mod.description}';
+      case ModManager.ENGINE_VSLICE:
+        '${ModManager.getEngineNickname(ModManager.ENGINE_VSLICE)} - ${mod.description}';
+      case ModManager.ENGINE_CODENAME:
+        '${ModManager.getEngineNickname(ModManager.ENGINE_CODENAME)} - ${mod.description}';
+      case ModManager.ENGINE_MIXTAPE:
+        '${ModManager.getEngineNickname(ModManager.ENGINE_MIXTAPE)} - ${mod.description}';
+      default:
+        'Unknown Engine - ${mod.description}';
     }
-
-    return mod.description;
   }
 
   /**

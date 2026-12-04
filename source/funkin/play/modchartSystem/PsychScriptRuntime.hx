@@ -25,12 +25,12 @@ class PsychScriptRuntime
 {
   #if sys
   #if LUA_ALLOWED
-  final luaScripts:Array<FunkinLua> = [];
+  public final luaScripts:Array<FunkinLua> = [];
   #else
-  final luaScripts:Array<HazardModLuaTest> = [];
+  public final luaScripts:Array<HazardModLuaTest> = [];
   #end
   #if HSCRIPT_ALLOWED
-  final hscriptScripts:Array<PsychHScriptInstance> = [];
+  public final hscriptScripts:Array<PsychHScriptInstance> = [];
   #end
   #end
   public function new(state:PlayState)

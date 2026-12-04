@@ -664,4 +664,450 @@ class Preferences
     return value;
   }
   #end
+
+  //-- GAMEPLAY MODIFIERS --//
+
+  /**
+   * The manual scroll speed/multiplier of every song
+   * @default `1.0`
+   */
+  public static var scrollspeed(get, set):Float;
+
+  static function get_scrollspeed():Float
+  {
+    final defaultValue:Float = 1.0;
+    return Save?.instance?.gameplayMods?.scrollspeed ?? defaultValue;
+  }
+
+  static function set_scrollspeed(value:Float):Float
+  {
+    var save:Save = Save.instance;
+    save.gameplayMods.scrollspeed = value;
+    Save.system.flush();
+    return value;
+  }
+
+  /**
+   * The method of applying the manual scroll to apply to the scroll speed
+   * Constant: sets the scroll speed, and disables all speed changes if there are any
+   * Multiplicative: multiplies the scroll factor by the set scroll speed. (This includes scroll speed change events!)
+   * @default `multiplicative`
+   */
+  public static var scrolltype(get, set):String;
+
+  static function get_scrolltype():String
+  {
+    final defaultValue:String = 'multiplicative';
+    return Save?.instance?.gameplayMods?.scrolltype ?? defaultValue;
+  }
+
+  static function set_scrolltype(value:String):String
+  {
+    var save:Save = Save.instance;
+    save.gameplayMods.scrolltype = value;
+    Save.system.flush();
+    return value;
+  }
+
+  /**
+   * Sets the speed of the song
+   * @default `1.0`
+   */
+  public static var songspeed(get, set):Float;
+
+  static function get_songspeed():Float
+  {
+    final defaultValue:Float = 1.0;
+    return Save?.instance?.gameplayMods?.songspeed ?? defaultValue;
+  }
+
+  static function set_songspeed(value:Float):Float
+  {
+    var save:Save = Save.instance;
+    save.gameplayMods.songspeed = value;
+    Save.system.flush();
+    return value;
+  }
+
+  /**
+   * "Randomly" changes the song speed
+   * (Overrides set song speed!)
+   * @default `false`
+   */
+  public static var randomspeedchange(get, set):Bool;
+
+  static function get_randomspeedchange():Bool
+  {
+    final defaultValue:Bool = false;
+    return Save?.instance?.gameplayMods?.randomspeedchange ?? defaultValue;
+  }
+
+  static function set_randomspeedchange(value:Bool):Bool
+  {
+    var save:Save = Save.instance;
+    save.gameplayMods.randomspeedchange = value;
+    Save.system.flush();
+    return value;
+  }
+
+  /**
+   * Multiplies the amount of Health Gain you get per note hit
+   *
+   * @default `1.0`
+   */
+  public static var healthgain(get, set):Float;
+
+  static function get_healthgain():Float
+  {
+    final defaultValue:Float = 1.0;
+    return Save?.instance?.gameplayMods?.healthgain ?? defaultValue;
+  }
+
+  static function set_healthgain(value:Float):Float
+  {
+    var save:Save = Save.instance;
+    save.gameplayMods.healthgain = value;
+    Save.system.flush();
+    return value;
+  }
+
+  /**
+   * Multiplies the amount of Health Loss you get per note missed
+   * @default `1.0`
+   */
+  public static var healthloss(get, set):Float;
+
+  static function get_healthloss():Float
+  {
+    final defaultValue:Float = 1.0;
+    return Save?.instance?.gameplayMods?.healthloss ?? defaultValue;
+  }
+
+  static function set_healthloss(value:Float):Float
+  {
+    var save:Save = Save.instance;
+    save.gameplayMods.healthloss = value;
+    Save.system.flush();
+    return value;
+  }
+
+  /**
+   * Modifies the way the chart is loaded
+   * @default `normal`
+   */
+  public static var chartModifier(get, set):String;
+
+  static function get_chartModifier():String
+  {
+    final defaultValue:String = 1.0;
+    return Save?.instance?.gameplayMods?.chartModifier ?? defaultValue;
+  }
+
+  static function set_chartModifier(value:String):String
+  {
+    var save:Save = Save.instance;
+    save.gameplayMods.chartModifier = value;
+    Save.system.flush();
+    return value;
+  }
+
+  /**
+   * The amount of keys to change the chart to
+   * @default `3`
+   */
+  public static var convertMania(get, set):Int;
+
+  static function get_convertMania():Int
+  {
+    final defaultValue:Int = 1.0;
+    return Save?.instance?.gameplayMods?.convertMania ?? defaultValue;
+  }
+
+  static function set_convertMania(value:String):String
+  {
+    var save:Save = Save.instance;
+    save.gameplayMods.convertMania = value;
+    Save.system.flush();
+    return value;
+  }
+
+  /**
+   * Miss a note? Game Over!
+   * @default `false`
+   */
+  public static var instakill(get, set):Bool;
+
+  static function get_instakill():Bool
+  {
+    final defaultValue:Bool = false;
+    return Save?.instance?.gameplayMods?.instakill ?? defaultValue;
+  }
+
+  static function set_instakill(value:Bool):Bool
+  {
+    var save:Save = Save.instance;
+    save.gameplayMods.instakill = value;
+    Save.system.flush();
+    return value;
+  }
+
+  /**
+   * Miss a note? Game Over!
+   * @default `false`
+   */
+  public static var instakill(get, set):Bool;
+
+  static function get_instakill():Bool
+  {
+    final defaultValue:Bool = false;
+    return Save?.instance?.gameplayMods?.instakill ?? defaultValue;
+  }
+
+  static function set_instakill(value:Bool):Bool
+  {
+    var save:Save = Save.instance;
+    save.gameplayMods.instakill = value;
+    Save.system.flush();
+    return value;
+  }
+
+  /**
+   * Need to get past that one part? Practice up, then!
+   * @default `false`
+   */
+  public static var practice(get, set):Bool;
+
+  static function get_practice():Bool
+  {
+    final defaultValue:Bool = false;
+    return Save?.instance?.gameplayMods?.practice ?? defaultValue;
+  }
+
+  static function set_practice(value:Bool):Bool
+  {
+    var save:Save = Save.instance;
+    save.gameplayMods.practice = value;
+    Save.system.flush();
+    return value;
+  }
+
+  /**
+   * Wanna break from the game? Click here to enable boyplay-full gameplay!
+   * @default `false`
+   */
+  public static var botplay(get, set):Bool;
+
+  static function get_botplay():Bool
+  {
+    final defaultValue:Bool = false;
+    return Save?.instance?.gameplayMods?.botplay ?? defaultValue;
+  }
+
+  static function set_botplay(value:Bool):Bool
+  {
+    var save:Save = Save.instance;
+    save.gameplayMods.botplay = value;
+    Save.system.flush();
+    return value;
+  }
+
+  /**
+   * Recording a video, but don't feel like embarrasing youself? No problem! We won't tell ;)
+   * @default `false`
+   */
+  public static var showcase(get, set):Bool;
+
+  static function get_showcase():Bool
+  {
+    final defaultValue:Bool = false;
+    return Save?.instance?.gameplayMods?.showcase ?? defaultValue;
+  }
+
+  static function set_showcase(value:Bool):Bool
+  {
+    var save:Save = Save.instance;
+    save.gameplayMods.showcase = value;
+    Save.system.flush();
+    return value;
+  }
+
+  /**
+   * Wanna switch things up? Play as girlfriend instead!
+   * @default `false`
+   */
+  public static var gfMode(get, set):Bool;
+
+  static function get_gfMode():Bool
+  {
+    final defaultValue:Bool = false;
+    return Save?.instance?.gameplayMods?.gfMode ?? defaultValue;
+  }
+
+  static function set_gfMode(value:Bool):Bool
+  {
+    var save:Save = Save.instance;
+    save.gameplayMods.gfMode = value;
+    Save.system.flush();
+    return value;
+  }
+
+  /**
+   * Wanna switch things up? Play as girlfriend instead!
+   * @default `false`
+   */
+  public static var opponentplay(get, set):Bool;
+
+  static function get_opponentplay():Bool
+  {
+    final defaultValue:Bool = false;
+    return Save?.instance?.gameplayMods?.opponentplay ?? defaultValue;
+  }
+
+  static function set_opponentplay(value:Bool):Bool
+  {
+    var save:Save = Save.instance;
+    save.gameplayMods.opponentplay = value;
+    Save.system.flush();
+    return value;
+  }
+
+  /**
+   * Want a real challenge? Fight the opponent RoFNF style!
+   * @default `false`
+   */
+  public static var mixMode(get, set):Bool;
+
+  static function get_mixMode():Bool
+  {
+    final defaultValue:Bool = false;
+    return Save?.instance?.gameplayMods?.mixMode ?? defaultValue;
+  }
+
+  static function set_mixMode(value:Bool):Bool
+  {
+    var save:Save = Save.instance;
+    save.gameplayMods.mixMode = value;
+    Save.system.flush();
+    return value;
+  }
+
+  /**
+   * Want a real challenge? Fight the opponent RoFNF style!
+   * @default `5`
+   */
+  public static var oppDifficulty(get, set):Int;
+
+  static function get_oppDifficulty():Int
+  {
+    final defaultValue:Int = 5;
+    return Save?.instance?.gameplayMods?.oppDifficulty ?? defaultValue;
+  }
+
+  static function set_oppDifficulty(value:Int):Int
+  {
+    var save:Save = Save.instance;
+    save.gameplayMods.oppDifficulty = value;
+    Save.system.flush();
+    return value;
+  }
+
+  /**
+   * If enabled, the song will loop endlessly
+   * @default `false`
+   */
+  public static var loopMode(get, set):Bool;
+
+  static function get_loopMode():Bool
+  {
+    final defaultValue:Bool = false;
+    return Save?.instance?.gameplayMods?.loopMode ?? defaultValue;
+  }
+
+  static function set_loopMode(value:Bool):Bool
+  {
+    var save:Save = Save.instance;
+    save.gameplayMods.loopMode = value;
+    Save.system.flush();
+    return value;
+  }
+
+  /**
+   * Want to test your endurence? Well do I have the mode for you!
+   * @default `false`
+   */
+  public static var loopModeC(get, set):Bool;
+
+  static function get_loopModeC():Bool
+  {
+    final defaultValue:Bool = false;
+    return Save?.instance?.gameplayMods?.loopModeC ?? defaultValue;
+  }
+
+  static function set_loopModeC(value:Bool):Bool
+  {
+    var save:Save = Save.instance;
+    save.gameplayMods.loopModeC = value;
+    Save.system.flush();
+    return value;
+  }
+
+  /**
+   * Modifies the factor of the Challenge Loop Mode speed up
+   * @default `1.05`
+   */
+  public static var loopPlayMult(get, set):Float;
+
+  static function get_loopPlayMult():Float
+  {
+    final defaultValue:Float = 1.05;
+    return Save?.instance?.gameplayMods?.loopPlayMult ?? defaultValue;
+  }
+
+  static function set_loopPlayMult(value:Float):Float
+  {
+    var save:Save = Save.instance;
+    save.gameplayMods.loopPlayMult = value;
+    Save.system.flush();
+    return value;
+  }
+
+  /**
+   * One side not enough for you? Why not both!
+   * @default `false`
+   */
+  public static var bothMode(get, set):Bool;
+
+  static function get_bothMode():Bool
+  {
+    final defaultValue:Bool = false;
+    return Save?.instance?.gameplayMods?.bothMode ?? defaultValue;
+  }
+
+  static function set_bothMode(value:Bool):Bool
+  {
+    var save:Save = Save.instance;
+    save.gameplayMods.bothMode = value;
+    Save.system.flush();
+    return value;
+  }
+
+  /**
+   * Wanna focus up on playing? No problem!
+   * @default `false`
+   */
+  public static var maniaMode(get, set):Bool;
+
+  static function get_maniaMode():Bool
+  {
+    final defaultValue:Bool = false;
+    return Save?.instance?.gameplayMods?.maniaMode ?? defaultValue;
+  }
+
+  static function set_maniaMode(value:Bool):Bool
+  {
+    var save:Save = Save.instance;
+    save.gameplayMods.maniaMode = value;
+    Save.system.flush();
+    return value;
+  }
 }

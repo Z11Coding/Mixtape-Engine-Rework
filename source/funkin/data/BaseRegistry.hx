@@ -521,7 +521,7 @@ abstract class BaseRegistry<T:(IRegistryEntry<J> & Constructible<EntryConstructo
    */
   function fetchEntryIdsFromFiles():Array<String>
   {
-    return funkin.modding.compat.RegistryData.listEntryIds(dataFilePath, nestedEntries);
+    return funkin.modding.compat.RegistryData.listEntryIds(dataFilePath, '', nestedEntries);
   }
 
   /**

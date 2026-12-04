@@ -281,6 +281,16 @@ class Save implements ConsoleClass implements ISerializable
   }
 
   /**
+   * NOTE: Modifications will not be saved without calling `Save.flush()`!
+   */
+  public var gameplayMods(get, never):GameplaySaveOptions;
+
+  function get_gameplayMods():GameplaySaveOptions
+  {
+    return data.gameplayMods;
+  }
+
+  /**
    * The user's current volume setting.
    */
   @:saveProperty(data.volume)
@@ -1250,6 +1260,11 @@ typedef RawSaveData =
   #end
 
   /**
+   * The user's gameplay modifiers.
+   */
+  var gameplayMods:GameplaySaveOptions;
+
+  /**
    * The user's favorited songs in the Freeplay menu,
    * as a list of song IDs.
    */
@@ -1643,6 +1658,12 @@ typedef SaveControlsData =
    * @default `R`
    */
   var ?RESET:Array<Int>;
+
+  /**
+   * Keybind for opening the archipelago console.
+   * @default `~`
+   */
+  var ?CONSOLE:Array<Int>;
 }
 
 /**
@@ -1968,4 +1989,113 @@ typedef SaveDataQuickMenuOptions =
    * Whether the user has been given the prompt for the 'tab' inactivity screen (as a tutorial) yet.
    */
   var ?firstRun:Bool;
+}
+
+/**
+ * An anonymous structure containing all the user's options and preferences for the main game.
+ * Every time you add a new option, it needs to be added here.
+ */
+typedef GameplaySaveOptions =
+{
+  /**
+   * Manual Song Scroll Speed
+   * @default `1.0`
+   */
+  var scrollspeed:Float;
+
+  /**
+   * The method to apply the manual scroll speed.
+   * @default `multiplicative`
+   */
+  var scrolltype:String;
+
+  /**
+   * Song Speed Modifiers
+   * @default `1.0`
+   */
+  var songspeed:Float;
+
+  /**
+   * Health Gain Multiplier
+   * @default `1.0`
+   */
+  var healthgain:Float;
+
+  /**
+   * Health Loss Multiplier
+   * @default `1.0`
+   */
+  var healthloss:Float;
+
+  /**
+   * Modifies the way the chart is loaded
+   * @default `normal`
+   */
+  var chartModifier:String;
+
+  /**
+   * If enabled, Miss = Death
+   * @default `false`
+   */
+  var instakill:Bool;
+
+  /**
+   * If enabled, you can no longer die, but your score doesn't save, and achievements are disabled
+   * @default `false`
+   */
+  var practice:Bool;
+
+  /**
+   * If enabled, the game plays itself.
+   * @default `false`
+   */
+  var botplay:Bool;
+
+  /**
+   * If enabled, changes the the gameplay entirely.
+   * @default `false`
+   */
+  var gfMode:Bool;
+
+  /**
+   * If enabled, play as the opponent instead
+   * @default `false`
+   */
+  var opponentplay:Bool;
+
+  /**
+   * If enabled, makes you go against the opponent in a score-based battle system.
+   * @default `false`
+   */
+  var mixMode:Bool;
+
+  /**
+   * The level of difficulty for Mix-Up Mode
+   * @default `5`
+   */
+  var oppDifficulty:Int;
+
+  /**
+   * If enabled, the fun never ends.
+   * @default `false`
+   */
+  var loopMode:Bool;
+
+  /**
+   * If enabled, the song endlessly loops and speeds up every loop until you eventually die
+   * @default `false`
+   */
+  var loopModeC:Bool;
+
+  /**
+   * Modifier for the Loop Challenge Mode speed-up factor
+   * @default `1.05`
+   */
+  var loopPlayMult:Float;
+
+  /**
+   * Basically minimal mode
+   * @default `false`
+   */
+  var maniaMode:Bool;
 }

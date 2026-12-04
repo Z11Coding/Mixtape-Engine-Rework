@@ -366,6 +366,10 @@ class FunkinSound extends FlxSound implements ICloneable<FunkinSound>
     var partialPath:String = Paths.stripLibrary(path);
     #else
     var partialPath:String = path;
+    #if sys
+    final psychAudioPath = funkin.modding.PsychModContentAdapter.getEnabledAudioPath(path);
+    if (psychAudioPath != null) partialPath = psychAudioPath;
+    #end
     #end
 
     function startPartialLoad(?preloadedBytes:haxe.io.Bytes):Void

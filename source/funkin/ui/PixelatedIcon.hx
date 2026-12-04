@@ -58,6 +58,16 @@ class PixelatedIcon extends FunkinSprite
       {
         lastValidIconName = iconName;
       }
+      else if (Paths.image('gameplay/characters/$char/$iconName', false).exists())
+      {
+        charPath = 'gameplay/characters/$char/';
+        lastValidIconName = iconName;
+      }
+      else if (Paths.image('images/icons/$iconName', false).exists()) // Psych intergration
+      {
+        charPath = 'images/icons/';
+        lastValidIconName = iconName;
+      }
 
       if (i < charIDParts.length - 1) iconName += '-';
     }

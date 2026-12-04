@@ -45,7 +45,8 @@ class Level implements IRegistryEntry<LevelData>
         // Title assets are legacy, don't cache on the new story menu.
         results.push(Paths.image(_data.titleAsset));
 
-        results.push(Paths.image('ui/story-mode/levels/$entryId'));
+        var levelGraphicPath = Paths.image('ui/story-mode/levels/$entryId', false);
+        if (Assets.exists(levelGraphicPath.toString())) results.push(levelGraphicPath);
 
         results.append(entry.getDifficulties().map((diff) ->
         {

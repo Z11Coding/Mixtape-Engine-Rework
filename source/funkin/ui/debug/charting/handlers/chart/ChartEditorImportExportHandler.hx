@@ -13,8 +13,10 @@ import funkin.play.song.Song;
 import funkin.data.song.SongData.SongChartData;
 import funkin.data.song.SongData.SongMetadata;
 import funkin.data.song.SongRegistry;
+import funkin.data.song.importer.MoonChartImporter;
 import funkin.data.song.importer.ChartManifestData;
 import thx.semver.Version as SemverVersion;
+import moonchart.backend.FormatData.Format;
 import funkin.util.file.FNFCUtil;
 import funkin.util.file.FNFCUtil.FNFCData;
 import funkin.ui.debug.charting.handlers.audio.ChartEditorAudioHandler;
@@ -300,6 +302,28 @@ class ChartEditorImportExportHandler
       instrumentals: state.audioInstTrackData.clone(),
       vocals: state.audioVocalTrackData.clone()
     };
+  }
+
+  public static function importMoonChartFiles(state:ChartEditorState, paths:Array<String>):Void
+  {
+    if (paths == null || paths.length == 0) throw 'No chart file was selected';
+    final path = paths[0];
+    final imported = MoonChartImporter.importFiles(paths, haxe.io.Path.withoutExtension(haxe.io.Path.withoutDirectory(path)));
+    loadSongFromFNFCData(state, {
+      songMetadatas: [Constants.DEFAULT_VARIATION => imported.metadata],
+      songChartDatas: [Constants.DEFAULT_VARIATION => imported.chart],
+      manifest: new ChartManifestData(state.currentSongId),
+      instrumentals: [],
+      vocals: []
+    }, path);
+
+    state.currentWorkingFilePath = null;
+    state.saveDataDirty = true;
+  }
+
+  public static function exportCurrentChartToMoonChart(state:ChartEditorState, format:Format, outputDirectory:String):Dynamic
+  {
+    return MoonChartImporter.exportToFormat(state.currentSongChartData.clone(), state.currentSongMetadata.clone(), format, outputDirectory);
   }
 
   /**

@@ -1162,6 +1162,11 @@ class PlayState extends MusicBeatSubState
 
   static final BACKGROUND_COLOR:FlxColor = FlxColor.BLACK;
 
+  // PSYCH VARS
+  public var camZooming:Bool = false;
+
+  // ASSET MANAGEMENT
+
   /**
    * Return a list of all AssetPaths that this state depends on to load.
    * This gets called AFTER the chart gets loaded manually.
@@ -2456,8 +2461,7 @@ class PlayState extends MusicBeatSubState
       Preferences.zoomCamera
       && camHUD.zoom < (MAX_RELATIVE_CAM_ZOOM * defaultHUDCameraZoom)
       && cameraZoomRate > 0
-      && (Conductor.instance.currentStep + cameraZoomRateOffset * Constants.STEPS_PER_BEAT) % (cameraZoomRate * Constants.STEPS_PER_BEAT) == 0
-    )
+      && (Conductor.instance.currentStep + cameraZoomRateOffset * Constants.STEPS_PER_BEAT) % (cameraZoomRate * Constants.STEPS_PER_BEAT) == 0 && camZooming)
     {
       // Add zoom multiplier to camera bop.
       cameraBopMultiplier += cameraBopIntensity - 1;

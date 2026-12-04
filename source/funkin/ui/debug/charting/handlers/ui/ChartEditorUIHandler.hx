@@ -26,10 +26,13 @@ import funkin.ui.debug.charting.commands.selection.SetItemSelectionCommand;
 import funkin.ui.debug.charting.components.palette.ChartEditorCommandPalette;
 import funkin.ui.debug.charting.components.playbar.ChartEditorPlaybarHead;
 import funkin.ui.debug.charting.toolboxes.ChartEditorDifficultyToolbox;
+import funkin.ui.debug.charting.handlers.chart.ChartEditorImportExportHandler;
 import funkin.ui.haxeui.components.CharacterPlayer;
 import funkin.util.Constants;
 import funkin.util.FileUtil;
 import funkin.util.SortUtil;
+import funkin.data.song.importer.MoonChartImporter;
+import moonchart.backend.FormatData.Format;
 import haxe.ui.components.Button;
 import haxe.ui.components.Range;
 import haxe.ui.containers.dialogs.CollapsibleDialog;
@@ -367,6 +370,19 @@ class ChartEditorUIHandler
     // File
     state.menubarItemNewChart.onClick = _ -> state.openWelcomeDialog(true);
     state.menubarItemOpenChart.onClick = _ -> state.openBrowseFNFC(true);
+    state.menubarItemImportExternalFormat.onClick = _ -> FileUtil.browseForMultipleFiles('Convert Chart to V-Slice', [], function(selectedFiles)
+    {
+      if (selectedFiles == null || selectedFiles.length == 0) return;
+
+      try
+      {
+        ChartEditorImportExportHandler.importMoonChartFiles(state, selectedFiles);
+      }
+      catch (e)
+      {
+        state.error('Import Failed', 'Could not import chart (${selectedFiles.join(", ")}): $e');
+      }
+    });
     state.menubarItemSaveChart.onClick = _ ->
     {
       if (state.currentWorkingFilePath != null)
@@ -399,6 +415,30 @@ class ChartEditorUIHandler
     }, () -> {
         // Cancelled
     });
+
+    state.menubarMenuExportChartAsExternalFormat.removeAllComponents();
+    for (formatData in MoonChartImporter.getFormats())
+    {
+      final format:Format = formatData.ID;
+      final formatName = formatData.name;
+      final formatExtension = formatData.extension;
+      final menuItem = new MenuItem();
+      menuItem.text = '$formatName (.$formatExtension)';
+      menuItem.onClick = _ -> FileUtil.browseForDirectory('Export Chart As $formatName', function(outputDirectory:String)
+      {
+        try
+        {
+          ChartEditorImportExportHandler.exportCurrentChartToMoonChart(state, format, outputDirectory);
+          state.success('Exported Chart', 'Exported chart as $formatName to ${outputDirectory}.');
+        }
+        catch (e)
+        {
+          state.error('Export Failed', 'Could not export chart as $formatName: $e');
+        }
+      });
+      state.menubarMenuExportChartAsExternalFormat.addComponent(menuItem);
+    }
+
     state.menubarItemExit.onClick = _ -> state.quitChartEditor(true);
 
     // Edit
