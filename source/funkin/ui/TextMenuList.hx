@@ -6,17 +6,29 @@ import funkin.ui.MenuList;
 @:nullSafety
 class TextMenuList extends MenuTypedList<TextMenuItem>
 {
-  public function new(navControls:NavControls = Vertical, ?wrapMode)
+  public function new(navControls:NavControls = Vertical,
+    ?wrapMode)
   {
     super(navControls, wrapMode);
   }
 
-  public function createItem(x = 0.0, y = 0.0, name:String, font:AtlasFont = BOLD, ?callback:Void->Void, fireInstantly = false, available:Bool = true):TextMenuItem
+  public function createItem(x = 0.0,
+    y = 0.0,
+    name:String,
+    font:AtlasFont = BOLD,
+    ?callback:Void->Void,
+    fireInstantly = false,
+    available:Bool = true):TextMenuItem
   {
     var item:TextMenuItem = new TextMenuItem(x, y, name, font, callback, available);
     item.fireInstantly = fireInstantly;
 
     return addItem(name, item);
+  }
+
+  public function removeItem(name:String)
+  {
+    removeItem(name);
   }
 }
 

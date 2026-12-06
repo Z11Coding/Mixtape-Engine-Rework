@@ -799,7 +799,7 @@ class Preferences
 
   static function get_chartModifier():String
   {
-    final defaultValue:String = 1.0;
+    final defaultValue:String = 'normal';
     return Save?.instance?.gameplayMods?.chartModifier ?? defaultValue;
   }
 
@@ -819,11 +819,11 @@ class Preferences
 
   static function get_convertMania():Int
   {
-    final defaultValue:Int = 1.0;
+    final defaultValue:Int = 3;
     return Save?.instance?.gameplayMods?.convertMania ?? defaultValue;
   }
 
-  static function set_convertMania(value:String):String
+  static function set_convertMania(value:Int):Int
   {
     var save:Save = Save.instance;
     save.gameplayMods.convertMania = value;
@@ -852,21 +852,21 @@ class Preferences
   }
 
   /**
-   * Miss a note? Game Over!
-   * @default `false`
+   * Anything lower then the set accuracy, and it's back to the start with you.
+   * @default `off`
    */
-  public static var instakill(get, set):Bool;
+  public static var accuracyMode(get, set):String;
 
-  static function get_instakill():Bool
+  static function get_accuracyMode():String
   {
-    final defaultValue:Bool = false;
-    return Save?.instance?.gameplayMods?.instakill ?? defaultValue;
+    final defaultValue:String = "off";
+    return Save?.instance?.gameplayMods?.accuracyMode ?? defaultValue;
   }
 
-  static function set_instakill(value:Bool):Bool
+  static function set_accuracyMode(value:String):String
   {
     var save:Save = Save.instance;
-    save.gameplayMods.instakill = value;
+    save.gameplayMods.accuracyMode = value;
     Save.system.flush();
     return value;
   }

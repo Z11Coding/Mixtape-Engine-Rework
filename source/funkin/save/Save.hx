@@ -180,6 +180,31 @@ class Save implements ConsoleClass implements ISerializable
         noAds: false
       },
       #end
+      gameplayMods: {
+        // Reasonable defaults.
+        scrollspeed: 1.0,
+        scrolltype: "multiplicative",
+        songspeed: 1.0,
+        healthgain: 1.0,
+        healthloss: 1.0,
+        chartModifier: 'normal',
+        instakill: false,
+        practice: false,
+        accuracyMode: 'off',
+        botplay: false,
+        showcase: false,
+        gfMode: false,
+        opponentplay: false,
+        bothplay: false,
+        mixMode: false,
+        oppDifficulty: 5,
+        loopMode: false,
+        loopModeC: false,
+        loopPlayMult: 1.05,
+        maniaMode: false,
+        randomspeedchange: false,
+        convertMania: 3,
+      },
       mods: {
         // No mods enabled.
         enabledMods: [],
@@ -2040,6 +2065,12 @@ typedef GameplaySaveOptions =
   var instakill:Bool;
 
   /**
+   * If enabled, any rank/accuracy/judgement lower then the set limit restarts the song.
+   * @default `off`
+   */
+  var accuracyMode:String;
+
+  /**
    * If enabled, you can no longer die, but your score doesn't save, and achievements are disabled
    * @default `false`
    */
@@ -2052,6 +2083,12 @@ typedef GameplaySaveOptions =
   var botplay:Bool;
 
   /**
+   * If enabled, the chart plays itself pretending to be you! (still doesn't save your score, just don't tell you either)
+   * @default `false`
+   */
+  var showcase:Bool;
+
+  /**
    * If enabled, changes the the gameplay entirely.
    * @default `false`
    */
@@ -2062,6 +2099,12 @@ typedef GameplaySaveOptions =
    * @default `false`
    */
   var opponentplay:Bool;
+
+  /**
+   * If enabled, play both bf AND the opponent's notes
+   * @default `false`
+   */
+  var bothplay:Bool;
 
   /**
    * If enabled, makes you go against the opponent in a score-based battle system.
@@ -2098,4 +2141,10 @@ typedef GameplaySaveOptions =
    * @default `false`
    */
   var maniaMode:Bool;
+
+  /**
+   * The mania to convert to
+   * @default `false`
+   */
+  var convertMania:Int;
 }

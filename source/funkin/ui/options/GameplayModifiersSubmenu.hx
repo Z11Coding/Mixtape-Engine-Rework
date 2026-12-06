@@ -108,7 +108,7 @@ class GameplayModifiersSubmenu extends Page<OptionsState.OptionsMenuPageName>
    */
   function createPrefItems():Void
   {
-    createPrefItemNumber('Scroll Speed', 'The manual scroll speed to apply to every song.', function(value:Bool):Void
+    createPrefItemNumber('Scroll Speed', 'The manual scroll speed to apply to every song.', function(value:Float):Void
     {
       Preferences.scrollspeed = value;
     }, function(s:Float)
@@ -128,22 +128,106 @@ class GameplayModifiersSubmenu extends Page<OptionsState.OptionsMenuPageName>
       },
       Preferences.scrolltype
     );
-    createPrefItemNumber('Playback Rate', 'The speed multiplier for songs.', function(value:Bool):Void
+    createPrefItemNumber('Playback Rate', 'The speed multiplier for songs.', function(value:Float):Void
     {
       Preferences.songspeed = value;
     }, function(s:Float)
     {
       return '${s}X';
     }, Preferences.songspeed, 0.1, 3, 1);
-    createPrefItemPercentage('Strumline Background', 'Show a semi-transparent background behind the strumline.', function(value:Int):Void
+    createPrefItemNumber('Health Gain', 'Multiply the amount of health gain per hit.', function(value:Float):Void
     {
-      Preferences.strumlineBackgroundOpacity = value;
-    }, Preferences.strumlineBackgroundOpacity);
+      Preferences.healthgain = value;
+    }, function(s:Float)
+    {
+      return '${s}X';
+    }, Preferences.healthgain, 1, 5, 1);
+    createPrefItemNumber('Health Loss', 'Multiply the amount of health lost per miss.', function(value:Float):Void
+    {
+      Preferences.healthloss = value;
+    }, function(s:Float)
+    {
+      return '${s}X';
+    }, Preferences.healthloss, 1, 5, 1);
+    createPrefItemEnum('Chart Modifier', 'Applies a modifier to the chart.', [
+      "Random" => 'random',
+      "RandomBasic" => 'randombasic',
+      "RandomComplex" => 'randomcomplex',
+      "Flip" => 'flip',
+      "Pain" => 'pain',
+      "ManiaConverter" => 'maniaconverter',
+      "Stairs" => 'stairs',
+      "Wave" => 'wave',
+      "Trills" => 'trills',
+      "Amalgam" => 'amalgam',
+    ], (key:String, value:String) ->
+      {
+        Preferences.scrolltype = value;
+      }, Preferences.scrolltype);
+
+    createPrefItemCheckbox("InstaKill", "If enabled, if you miss or hit a hurt note, you instantly die.", function(value:Bool):Void
+    {
+      Preferences.instakill = value;
+    }, Preferences.instakill, false);
+    createPrefItemEnum('Accuracy Mode', 'Limits you to achieve as best or better rating, or else it resets the song.', [
+      "Off" => 'off',
+      "Rank" => 'rank',
+      "Accuracy" => 'accuracy',
+      "Judgement" => 'judgement',
+      "All" => 'all',
+    ], (key:String, value:String) ->
+      {
+        Preferences.accuracyMode = value;
+      }, Preferences.accuracyMode);
+    createPrefItemCheckbox("Practice Mode", "If enabled, you can no longer die, but your score and rank are no longer saved.", function(value:Bool):Void
+    {
+      Preferences.practice = value;
+    }, Preferences.practice, false);
+    createPrefItemCheckbox("Botplay Mode", "If enabled, the chart autoplays itself.", function(value:Bool):Void
+    {
+      Preferences.botplay = value;
+    }, Preferences.botplay, false);
+    createPrefItemCheckbox("Showcase Mode", "If enabled, enables botplay without the visual difference.", function(value:Bool):Void
+    {
+      Preferences.showcase = value;
+    }, Preferences.showcase, false);
+    createPrefItemCheckbox("GF Mode", "If enabled, makes you tap left and right to the beat, just like Girlfriend!", function(value:Bool):Void
+    {
+      Preferences.gfMode = value;
+    }, Preferences.gfMode, false);
+    createPrefItemCheckbox("Opponent Mode", "If enabled, makes you play the opponent's side instead!", function(value:Bool):Void
+    {
+      Preferences.opponentplay = value;
+    }, Preferences.opponentplay, false);
+    createPrefItemCheckbox("Bothplay Mode", "If enabled, makes you play both your and your opponent's sides!", function(value:Bool):Void
+    {
+      Preferences.bothplay = value;
+    }, Preferences.bothplay, false);
+    createPrefItemCheckbox("Mix-Up Mode", "If enabled, makes the game play similar to RoFNF!", function(value:Bool):Void
+    {
+      Preferences.mixMode = value;
+    }, Preferences.mixMode, false);
   }
+
+  var addedDiffSel:Bool = false;
 
   override function update(elapsed:Float):Void
   {
     super.update(elapsed);
+
+    if (Preferences.mixMode && !addedDiffSel)
+    {
+      addedDiffSel = true;
+      insertPrefItemNumber(14, "Mix-Up Mode Difficulty", "If enabled, makes the game play similar to RoFNF!", function(value:Bool):Void
+      {
+        Preferences.oppDifficulty = value;
+      }, Preferences.oppDifficulty, false);
+    }
+    else if (!Preferences.mixMode && addedDiffSel)
+    {
+      addedDiffSel = false;
+      items.removeItem("Mix-Up Mode Difficulty");
+    }
 
     // Positions the camera to the selected item.
     if (items != null) camFollow.y = items.selectedItem.y;
@@ -211,6 +295,32 @@ class GameplayModifiersSubmenu extends Page<OptionsState.OptionsMenuPageName>
   }
 
   /**
+   * Insert a pref item that works with booleans
+   * @param insertPos The position in the menu you want to put this setting. Useful for dynamic settings that don't need to be there if it's dependant on another option being on
+   * @param onChange Gets called every time the player changes the value; use this to apply the value
+   * @param defaultValue The value that is loaded in when the pref item is created (usually your Preferences.settingVariable)
+   */
+  function insertPrefItemCheckbox(insertPos:Int, prefName:String, prefDesc:String, onChange:Bool->Void, defaultValue:Bool, available:Bool = true):Void
+  {
+    var checkbox:CheckboxPreferenceItem = new CheckboxPreferenceItem(
+      funkin.ui.FullScreenScaleMode.gameNotchSize.x,
+      120 * (items.length - 1 + 1),
+      defaultValue,
+      available
+    );
+
+    items.createItem(0, (120 * items.length) + 30, prefName, AtlasFont.BOLD, function()
+    {
+      var value = !checkbox.currentValue;
+      onChange(value);
+      checkbox.currentValue = value;
+    }, false, available);
+
+    preferenceItems.insert(insertPos, checkbox);
+    preferenceDesc.insert(insertPos, prefDesc);
+  }
+
+  /**
    * Creates a pref item that works with general numbers
    * @param onChange Gets called every time the player changes the value; use this to apply the value
    * @param valueFormatter Will get called every time the game needs to display the float value; use this to change how the displayed value looks
@@ -248,6 +358,45 @@ class GameplayModifiersSubmenu extends Page<OptionsState.OptionsMenuPageName>
   }
 
   /**
+   * Insert a pref item that works with general numbers
+   * @param insertPos The position in the menu you want to put this setting. Useful for dynamic settings that don't need to be there if it's dependant on another option being on
+   * @param onChange Gets called every time the player changes the value; use this to apply the value
+   * @param valueFormatter Will get called every time the game needs to display the float value; use this to change how the displayed value looks
+   * @param defaultValue The value that is loaded in when the pref item is created (usually your Preferences.settingVariable)
+   * @param min Minimum value (example: 0)
+   * @param max Maximum value (example: 10)
+   * @param step The value to increment/decrement by (default = 0.1)
+   * @param precision Rounds decimals up to a `precision` amount of digits (ex: 4 -> 0.1234, 2 -> 0.12)
+   */
+  function insertPrefItemNumber(insertPos:Int,
+    prefName:String,
+    prefDesc:String,
+    onChange:Float->Void,
+    ?valueFormatter:Float->String,
+    defaultValue:Float,
+    min:Float,
+    max:Float,
+    step:Float = 0.1,
+    precision:Int):Void
+  {
+    var item = new NumberPreferenceItem(
+      funkin.ui.FullScreenScaleMode.gameNotchSize.x,
+      (120 * items.length) + 30,
+      prefName,
+      defaultValue,
+      min,
+      max,
+      step,
+      precision,
+      onChange,
+      valueFormatter
+    );
+    items.addItem(prefName, item);
+    preferenceItems.insert(insertPos, item.lefthandText);
+    preferenceDesc.insert(insertPos, prefDesc);
+  }
+
+  /**
    * Creates a pref item that works with number percentages
    * @param onChange Gets called every time the player changes the value; use this to apply the value
    * @param defaultValue The value that is loaded in when the pref item is created (usually your Preferences.settingVariable)
@@ -282,6 +431,41 @@ class GameplayModifiersSubmenu extends Page<OptionsState.OptionsMenuPageName>
   }
 
   /**
+   * Creates a pref item that works with number percentages
+   * @param insertPos The position in the menu you want to put this setting. Useful for dynamic settings that don't need to be there if it's dependant on another option being on
+   * @param onChange Gets called every time the player changes the value; use this to apply the value
+   * @param defaultValue The value that is loaded in when the pref item is created (usually your Preferences.settingVariable)
+   * @param min Minimum value (default = 0)
+   * @param max Maximum value (default = 100)
+   */
+  function insertPrefItemPercentage(insertPos:Int, prefName:String, prefDesc:String, onChange:Int->Void, defaultValue:Int, min:Int = 0, max:Int = 100):Void
+  {
+    var newCallback = function(value:Float)
+    {
+      onChange(Std.int(value));
+    };
+    var formatter = function(value:Float)
+    {
+      return '${value}%';
+    };
+    var item = new NumberPreferenceItem(
+      funkin.ui.FullScreenScaleMode.gameNotchSize.x,
+      (120 * items.length) + 30,
+      prefName,
+      defaultValue,
+      min,
+      max,
+      10,
+      0,
+      newCallback,
+      formatter
+    );
+    items.addItem(prefName, item);
+    preferenceItems.insert(insertPos, item.lefthandText);
+    preferenceDesc.insert(insertPos, prefDesc);
+  }
+
+  /**
    * Creates a pref item that works with enums
    * @param values Maps enum values to display strings _(ex: `NoteHitSoundType.PingPong => "Ping pong"`)_
    * @param onChange Gets called every time the player changes the value; use this to apply the value
@@ -291,8 +475,23 @@ class GameplayModifiersSubmenu extends Page<OptionsState.OptionsMenuPageName>
   {
     var item = new EnumPreferenceItem<T>(funkin.ui.FullScreenScaleMode.gameNotchSize.x, (120 * items.length) + 30, prefName, values, defaultKey, onChange);
     items.addItem(prefName, item);
-    preferenceItems.add(item.lefthandText);
-    preferenceDesc.push(prefDesc);
+    preferenceItems.insert(item.lefthandText);
+    preferenceDesc.insert(prefDesc);
+  }
+
+  /**
+   * Creates a pref item that works with enums
+   * @param insertPos The position in the menu you want to put this setting. Useful for dynamic settings that don't need to be there if it's dependant on another option being on
+   * @param values Maps enum values to display strings _(ex: `NoteHitSoundType.PingPong => "Ping pong"`)_
+   * @param onChange Gets called every time the player changes the value; use this to apply the value
+   * @param defaultValue The value that is loaded in when the pref item is created (usually your Preferences.settingVariable)
+   */
+  function insertPrefItemEnum<T>(insertPos:Int, prefName:String, prefDesc:String, values:Map<String, T>, onChange:String->T->Void, defaultKey:String):Void
+  {
+    var item = new EnumPreferenceItem<T>(funkin.ui.FullScreenScaleMode.gameNotchSize.x, (120 * items.length) + 30, prefName, values, defaultKey, onChange);
+    items.addItem(prefName, item);
+    preferenceItems.insert(insertPos, item.lefthandText);
+    preferenceDesc.insert(insertPos, prefDesc);
   }
 
   override function exit():Void
