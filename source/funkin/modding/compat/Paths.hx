@@ -3544,7 +3544,15 @@ class Paths
     }
 
     // Try to guess some other paths.
-    var result:Null<String> = tryGuessPath(id, filePath, library);
+    var result:Null<String> = tryGuessPath(id, filePath, library, ModManager.activeModFolder ?? "assets");
+    if (result != null)
+    {
+      #if VERBOSE_ASSET_CACHE
+      trace(' WARNING '.warning() + ' Converting incompatible asset path $filePath to ${PATHS[filePath]}');
+      #end
+      return result;
+    }
+
     if (result != null)
     {
       #if VERBOSE_ASSET_CACHE
@@ -3574,7 +3582,7 @@ class Paths
    * @param library The library. Start with the `default` library, then iterate through others if we can't find it.
    * @return `String`, or `null` if a valid path couldn't be found.
    */
-  static function tryGuessPath(id:String, filePath:String, library:String = 'default'):Null<String>
+  static function tryGuessPath(id:String, filePath:String, library:String = 'default', ?directory:String = 'assets'):Null<String>
   {
     #if FEATURE_DEBUG_TRACY
     cpp.vm.tracy.TracyProfiler.zoneScoped('Paths.tryGuessPath(' + id + ')');
@@ -3617,9 +3625,9 @@ class Paths
     switch (extension)
     {
       case 'png': // Images
-        var typeFilePath:String = (library == 'default') ? 'assets/images/$id' : 'assets/$library/images/$id';
+        var typeFilePath:String = (library == 'default') ? '$directory/images/$id' : '$directory/$library/images/$id';
         // Specific redirect for health icons
-        var iconFilePath:String = (library == 'default') ? 'assets/images/icons/$fileName' : 'assets/$library/images/icons/$fileName';
+        var iconFilePath:String = (library == 'default') ? '$directory/images/icons/$fileName' : '$directory/$library/images/icons/$fileName';
         // Specific redirect for freeplay icon paths
         var freeplayIconFilePath:String = filePath
           .replace('ui/freeplay/characters/', (library == 'default') ? 'images/freeplay/icons/' : '$library/images/freeplay/icons/')
@@ -3655,18 +3663,18 @@ class Paths
         usePathIfExists(resultsDifficultyFilePath);
 
       case 'frag' | 'vert': // Shader text
-        var typeFilePath:String = (library == 'default') ? 'assets/shaders/$id' : 'assets/$library/shaders/$id';
+        var typeFilePath:String = (library == 'default') ? '$directory/shaders/$id' : 'assets/$library/shaders/$id';
 
         usePathIfExists(typeFilePath);
       case 'txt': // Data text
-        var typeFilePath:String = (library == 'default') ? 'assets/data/$id' : 'assets/$library/data/$id';
+        var typeFilePath:String = (library == 'default') ? '$directory/data/$id' : 'assets/$library/data/$id';
 
         usePathIfExists(typeFilePath);
       case 'xml': // Data or image text
-        var dataFilePath:String = (library == 'default') ? 'assets/data/$id' : 'assets/$library/data/$id';
-        var imageFilePath:String = (library == 'default') ? 'assets/images/$id' : 'assets/$library/images/$id';
+        var dataFilePath:String = (library == 'default') ? '$directory/data/$id' : '$directory/$library/data/$id';
+        var imageFilePath:String = (library == 'default') ? '$directory/images/$id' : '$directory/$library/images/$id';
         // Specific redirect for health icons
-        var iconFilePath:String = (library == 'default') ? 'assets/images/icons/$fileName' : 'assets/$library/images/icons/$fileName';
+        var iconFilePath:String = (library == 'default') ? '$directory/images/icons/$fileName' : '$directory/$library/images/icons/$fileName';
         // Specific redirect for freeplay icon paths
         var freeplayIconFilePath:String = filePath
           .replace('ui/freeplay/characters/', (library == 'default') ? 'images/freeplay/icons/' : '$library/images/freeplay/icons/')
@@ -3693,9 +3701,9 @@ class Paths
         usePathIfExists(resultsDifficultyFilePath);
 
       case 'json': // Data or image text
-        var dataFilePath:String = (library == 'default') ? 'assets/data/$id' : 'assets/$library/data/$id';
+        var dataFilePath:String = (library == 'default') ? '$directory/data/$id' : '$directory/$library/data/$id';
         // Redirect for Animate atlas data
-        var imageFilePath:String = (library == 'default') ? 'assets/images/$id' : 'assets/$library/images/$id';
+        var imageFilePath:String = (library == 'default') ? '$directory/images/$id' : '$directory/$library/images/$id';
         // Specific redirect for song data
         var songFilePath:String = filePath.replace('gameplay/songs/', 'songs/');
         var songDataFilePath:String = dataFilePath.replace('gameplay/songs/', 'songs/');
@@ -3708,7 +3716,7 @@ class Paths
         var musPath:Path = new Path(id);
         var file:String = musPath.file.replace('-metadata', '');
 
-        musPath.dir = (library == 'default' ? 'assets/music/' : 'assets/$library/music/') + (musPath.dir ?? '') + file;
+        musPath.dir = (library == 'default' ? '$directory/music/' : '$directory/$library/music/') + (musPath.dir ?? '') + file;
 
         usePathIfExists(dataFilePath);
         usePathIfExists(imageFilePath);
@@ -3719,23 +3727,23 @@ class Paths
 
       case 'ogg': // Music or sound
         // Redirect for music files
-        var musicFilePath:String = (library == 'default') ? 'assets/music/$id' : 'assets/$library/music/$id';
-        var nestedMusicFilePath:String = (library == 'default') ? 'assets/music/$fileId/$fileId.ogg' : 'assets/$library/music/$fileId/$fileId.ogg';
+        var musicFilePath:String = (library == 'default') ? '$directory/music/$id' : '$directory/$library/music/$id';
+        var nestedMusicFilePath:String = (library == 'default') ? '$directory/music/$fileId/$fileId.ogg' : '$directory/$library/music/$fileId/$fileId.ogg';
         // Redirect for sound effect files
-        var soundFilePath:String = (library == 'default') ? 'assets/sound/$id' : 'assets/$library/sound/$id';
-        var soundsFilePath:String = (library == 'default') ? 'assets/sounds/$id' : 'assets/$library/sounds/$id';
+        var soundFilePath:String = (library == 'default') ? '$directory/sound/$id' : '$directory/$library/sound/$id';
+        var soundsFilePath:String = (library == 'default') ? '$directory/sounds/$id' : '$directory/$library/sounds/$id';
         // Specific redirect for song audio
         var songFilePath:String = filePath.replace('gameplay/songs/', (library == 'default') ? 'songs/' : '$library/songs/');
         // Redirect for pause music
         var pauseMusicFilePath:String = filePath.replace('ui/pause/music/', (library == 'default') ? 'music/' : '$library/music/');
         // Redirect for gameover music/SFX
-        var gameOverMusicFilePath:String = (library == 'default') ? 'assets/music/gameplay/gameover/${fileId.replace('game-over', 'gameOver')}.ogg' : 'assets/$library/music/gameplay/gameover/${fileId.replace('game-over', 'gameOver')}.ogg';
+        var gameOverMusicFilePath:String = (library == 'default') ? '$directory/music/gameplay/gameover/${fileId.replace('game-over', 'gameOver')}.ogg' : '$directory/$library/music/gameplay/gameover/${fileId.replace('game-over', 'gameOver')}.ogg';
         if (gameOverMusicFilePath.contains('-end.ogg'))
         {
           // this kinda ugly but we just need it to work
           gameOverMusicFilePath = gameOverMusicFilePath.replace('-end.ogg', '.ogg').replace('gameOver', 'gameOverEnd');
         }
-        var gameOverSFXFilePath:String = (library == 'default') ? 'assets/sounds/gameplay/gameover/${fileId.replace('loss-sfx', 'fnf_loss_sfx')}.ogg' : 'assets/$library/sounds/gameplay/gameover/${fileId.replace('loss-sfx', 'fnf_loss_sfx')}.ogg';
+        var gameOverSFXFilePath:String = (library == 'default') ? '$directory/sounds/gameplay/gameover/${fileId.replace('loss-sfx', 'fnf_loss_sfx')}.ogg' : '$directory/$library/sounds/gameplay/gameover/${fileId.replace('loss-sfx', 'fnf_loss_sfx')}.ogg';
 
         usePathIfExists(musicFilePath);
         usePathIfExists(nestedMusicFilePath);
@@ -3748,7 +3756,7 @@ class Paths
         usePathIfExists(gameOverSFXFilePath);
 
       case 'mp4' | 'mkv': // Videos, without or with subtitles
-        var videoFilePath:String = (library == 'default') ? 'assets/videos/$id' : 'assets/$library/videos/$id';
+        var videoFilePath:String = (library == 'default') ? '$directory/videos/$id' : '$directory/$library/videos/$id';
 
         usePathIfExists(videoFilePath);
 
@@ -3762,10 +3770,10 @@ class Paths
         var strippedId:String = id.substr(0, id.length - 4);
 
         // assets/fonts/someFont.ttf
-        var fontFilePath:String = 'assets/fonts/$strippedId';
+        var fontFilePath:String = '$directory/fonts/$strippedId';
 
         // assets/someFont.ttf
-        var strippedIdPath:String = 'assets/$strippedId';
+        var strippedIdPath:String = '$directory/$strippedId';
 
         usePathIfExists(fontFilePath);
         usePathIfExists(strippedIdPath);

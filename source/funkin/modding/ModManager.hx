@@ -45,6 +45,10 @@ class ModManager
   public static var loadedModDirs(get, never):Array<String>;
   public static var loadedModIds(get, never):Array<String>;
   public static var enabledModIds(get, set):Array<String>;
+  /**
+   * The folder name of the Psych mod providing the currently playing song, or null for base-game content.
+   */
+  public static var activeModFolder(default, null):Null<String> = null;
   static final PSYCH_METADATA_FILE:String = '_polymod_meta.json';
   static final PSYCH_PACK_FILE:String = 'pack.json';
   static final SEMVER_PATTERN:EReg = ~/^\d+\.\d+\.\d+([+-][0-9A-Za-z.-]+)?$/;
@@ -318,6 +322,20 @@ class ModManager
     }
 
     return result;
+  }
+
+  public static function setActiveModForSong(songId:String):Void
+  {
+    #if sys
+    activeModFolder = PsychModContentAdapter.getEnabledModFolderForSong(songId);
+    #else
+    activeModFolder = null;
+    #end
+  }
+
+  public static function clearActiveMod():Void
+  {
+    activeModFolder = null;
   }
 
   public static function getPsychMetadataForPath(path:String):Null<ModMetadata>

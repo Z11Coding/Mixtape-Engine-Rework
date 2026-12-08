@@ -114,7 +114,7 @@ class GameplayModifiersSubmenu extends Page<OptionsState.OptionsMenuPageName>
     }, function(s:Float)
     {
       return '${s}X';
-    }, Preferences.scrollspeed, 0.1, 3, 1);
+    }, Preferences.scrollspeed, 0.1, 3, 0.1, 1);
     createPrefItemEnum(
       'Scroll Type',
       'The method of applying the manual scroll to apply to the scroll speed.\nConstant: sets the scroll speed, and disables all speed changes if there are any\nMultiplicative: multiplies the scroll factor by the set scroll speed. (This includes scroll speed change events!)',
@@ -134,21 +134,21 @@ class GameplayModifiersSubmenu extends Page<OptionsState.OptionsMenuPageName>
     }, function(s:Float)
     {
       return '${s}X';
-    }, Preferences.songspeed, 0.1, 3, 1);
+    }, Preferences.songspeed, 0.1, 3, 0.1, 1);
     createPrefItemNumber('Health Gain', 'Multiply the amount of health gain per hit.', function(value:Float):Void
     {
       Preferences.healthgain = value;
     }, function(s:Float)
     {
       return '${s}X';
-    }, Preferences.healthgain, 1, 5, 1);
+    }, Preferences.healthgain, 1, 5, 0.1, 1);
     createPrefItemNumber('Health Loss', 'Multiply the amount of health lost per miss.', function(value:Float):Void
     {
       Preferences.healthloss = value;
     }, function(s:Float)
     {
       return '${s}X';
-    }, Preferences.healthloss, 1, 5, 1);
+    }, Preferences.healthloss, 1, 5, 0.1, 1);
     createPrefItemEnum('Chart Modifier', 'Applies a modifier to the chart.', [
       "Random" => 'random',
       "RandomBasic" => 'randombasic',
@@ -201,8 +201,8 @@ class GameplayModifiersSubmenu extends Page<OptionsState.OptionsMenuPageName>
     }, Preferences.opponentplay, false);
     createPrefItemCheckbox("Bothplay Mode", "If enabled, makes you play both your and your opponent's sides!", function(value:Bool):Void
     {
-      Preferences.bothplay = value;
-    }, Preferences.bothplay, false);
+      Preferences.bothMode = value;
+    }, Preferences.bothMode, false);
     createPrefItemCheckbox("Mix-Up Mode", "If enabled, makes the game play similar to RoFNF!", function(value:Bool):Void
     {
       Preferences.mixMode = value;
@@ -218,10 +218,31 @@ class GameplayModifiersSubmenu extends Page<OptionsState.OptionsMenuPageName>
     if (Preferences.mixMode && !addedDiffSel)
     {
       addedDiffSel = true;
-      insertPrefItemNumber(14, "Mix-Up Mode Difficulty", "If enabled, makes the game play similar to RoFNF!", function(value:Bool):Void
+      insertPrefItemNumber(14, "Mix-Up Mode Difficulty", "If enabled, makes the game play similar to RoFNF!", function(value:Float):Void
       {
-        Preferences.oppDifficulty = value;
-      }, Preferences.oppDifficulty, false);
+        Preferences.oppDifficulty = Std.int(value);
+      }, function(v:Float):String
+      {
+        return switch (v)
+        {
+          case 0:
+            'Baby Mode';
+          case 1:
+            'Easier';
+          case 2:
+            'Normal';
+          case 3:
+            'Harder';
+          case 4:
+            'Hardest';
+          case 5:
+            'Average FNF Player';
+          case 6:
+            'Dont';
+          default:
+            'Average FNF Player';
+        }
+      }, Preferences.oppDifficulty, 5, 0, 6, 1);
     }
     else if (!Preferences.mixMode && addedDiffSel)
     {
@@ -475,8 +496,8 @@ class GameplayModifiersSubmenu extends Page<OptionsState.OptionsMenuPageName>
   {
     var item = new EnumPreferenceItem<T>(funkin.ui.FullScreenScaleMode.gameNotchSize.x, (120 * items.length) + 30, prefName, values, defaultKey, onChange);
     items.addItem(prefName, item);
-    preferenceItems.insert(item.lefthandText);
-    preferenceDesc.insert(prefDesc);
+    preferenceItems.add(item.lefthandText);
+    preferenceDesc.push(prefDesc);
   }
 
   /**

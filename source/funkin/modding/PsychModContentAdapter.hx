@@ -21,10 +21,19 @@ using StringTools;
 class PsychModContentAdapter
 {
   static final indexes:Map<String, PsychModContentIndex> = new Map<String, PsychModContentIndex>();
+  #if FEATURE_MULTITHREADING
+  static final indexMutex:sys.thread.Mutex = new sys.thread.Mutex();
+  #end
 
   public static function clearCache():Void
   {
+    #if FEATURE_MULTITHREADING
+    indexMutex.acquire();
+    #end
     indexes.clear();
+    #if FEATURE_MULTITHREADING
+    indexMutex.release();
+    #end
   }
 
   public static function listFiles(modId:String):Array<String>
@@ -136,6 +145,32 @@ class PsychModContentAdapter
     return result;
   }
 
+  public static function listEnabledCharacterIds():Array<String>
+  {
+    final result:Array<String> = [];
+    final modIds = ModManager.getEnabledPsychModDirectories();
+    for (modId in modIds)
+    {
+      result.appendUnique(getIndex(modId).characterIds);
+    }
+
+    result.sort(Reflect.compare);
+    return result;
+  }
+
+  public static function getEnabledModFolderForSong(songId:String):Null<String>
+  {
+    final modIds = ModManager.getEnabledPsychModDirectories();
+    var index = modIds.length;
+    while (index-- > 0)
+    {
+      final modId = modIds[index];
+      if (getIndex(modId).songIds.contains(songId)) return modId;
+    }
+
+    return null;
+  }
+
   public static function listEnabledMods():Array<PsychModContentIndex>
   {
     final result:Array<PsychModContentIndex> = [];
@@ -155,6 +190,19 @@ class PsychModContentAdapter
     for (modId in modIds)
     {
       result.appendUnique(getIndex(modId).storyLevelIds);
+    }
+
+    result.sort(Reflect.compare);
+    return result;
+  }
+
+  public static function listEnabledStageIds():Array<String>
+  {
+    final result:Array<String> = [];
+    final modIds = ModManager.getEnabledPsychModDirectories();
+    for (modId in modIds)
+    {
+      result.appendUnique(getIndex(modId).stageIds);
     }
 
     result.sort(Reflect.compare);
@@ -197,6 +245,26 @@ class PsychModContentAdapter
 
   static function getIndex(modId:String):PsychModContentIndex
   {
+    #if FEATURE_MULTITHREADING
+    indexMutex.acquire();
+    try
+    {
+      final result = getOrCreateIndex(modId);
+      indexMutex.release();
+      return result;
+    }
+    catch (e:Dynamic)
+    {
+      indexMutex.release();
+      throw e;
+    }
+    #else
+    return getOrCreateIndex(modId);
+    #end
+  }
+
+  static function getOrCreateIndex(modId:String):PsychModContentIndex
+  {
     final cached = indexes.get(modId);
     if (cached != null) return cached;
 
@@ -206,15 +274,24 @@ class PsychModContentAdapter
       sources: new Map<String, String>(),
       songIds: [],
       songIdsByName: new Map<String, String>(),
+      characterIds: [],
+      stageIds: [],
       storyLevelIds: [],
       songIdsByWeek: new Map<String, Array<String>>()
     };
-    indexes.set(modId, index);
 
-    if (modId.length == 0 || modId == '.' || modId == '..' || modId.contains('/') || modId.contains('\\')) return index;
+    if (modId.length == 0 || modId == '.' || modId == '..' || modId.contains('/') || modId.contains('\\'))
+    {
+      indexes.set(modId, index);
+      return index;
+    }
 
     final modRoot = Path.join([ModManager.MOD_FOLDER, modId]);
-    if (!FileSystem.isDirectory(modRoot)) return index;
+    if (!FileSystem.isDirectory(modRoot))
+    {
+      indexes.set(modId, index);
+      return index;
+    }
 
     indexCharacters(index, modRoot);
     indexStages(index, modRoot);
@@ -222,6 +299,7 @@ class PsychModContentAdapter
     indexWeeks(index, modRoot, modId);
 
     index.files.sort(Reflect.compare);
+    indexes.set(modId, index);
     return index;
   }
 
@@ -247,8 +325,9 @@ class PsychModContentAdapter
       if (imagePath == null) continue;
 
       final assetBase = 'gameplay/characters/$id/${id}';
-      addText(index, '$assetBase-data.json', Json.stringify(convertCharacter(id, source, assetBase)));
+      addText(index, '$assetBase.json', Json.stringify(convertCharacter(id, source, assetBase)));
       addImageAliases(index, assetBase, imagePath);
+      index.characterIds.push(id);
     }
   }
 
@@ -321,8 +400,9 @@ class PsychModContentAdapter
       final source = parseJson(sourcePath);
       if (source == null) continue;
 
-      final nativePath = 'gameplay/stages/$id/$id-data.json';
+      final nativePath = 'gameplay/stages/$id/$id.json';
       addText(index, nativePath, Json.stringify(convertStage(id, source, modRoot, index)));
+      index.stageIds.push(id);
     }
   }
 
@@ -488,7 +568,7 @@ class PsychModContentAdapter
       bt: change.beatTuplets
     }];
     var stageId = readString(firstSong, ['stage']) ?? 'mainStage';
-    if (!FileSystem.exists(Path.join([modRoot, 'stages', '$stageId.json']))) stageId = 'mainStage';
+    if (!index.stageIds.contains(stageId)) stageId = 'mainStage';
 
     for (i in 0...convertedSources.length)
     {
@@ -814,6 +894,8 @@ private typedef PsychModContentIndex =
   var sources:Map<String, String>;
   var songIds:Array<String>;
   var songIdsByName:Map<String, String>;
+  var characterIds:Array<String>;
+  var stageIds:Array<String>;
   var storyLevelIds:Array<String>;
   var songIdsByWeek:Map<String, Array<String>>;
 }

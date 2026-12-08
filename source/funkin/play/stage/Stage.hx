@@ -78,7 +78,10 @@ class Stage extends FlxSpriteGroup implements IPlayStateScriptedClass implements
   {
     var results:Array<funkin.assets.Paths.AssetPath> = [];
 
-    var _data:Null<StageData> = StageRegistry.instance.fetchEntry(entryId)._data;
+    var stage:Null<Stage> = StageRegistry.instance.fetchEntry(entryId);
+    if (stage == null) return results;
+
+    var _data:Null<StageData> = stage._data;
     if (_data == null) return results;
 
     inline function appendExisting(asset:Null<AssetPath>):Void

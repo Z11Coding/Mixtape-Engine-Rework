@@ -103,6 +103,7 @@ import funkin.api.discord.DiscordClient;
 #end
 import funkin.assets.Paths;
 import funkin.assets.Assets;
+import funkin.modding.ModManager;
 
 /**
  * Parameters used to initialize the PlayState.
@@ -1388,6 +1389,8 @@ class PlayState extends MusicBeatSubState
     #end
 
     if (!assertChartExists()) return;
+
+    ModManager.setActiveModForSong(currentSong.id);
 
     #if mobile
     // Force allowScreenTimeout to be disabled
@@ -5100,6 +5103,8 @@ class PlayState extends MusicBeatSubState
     GameOverSubState.reset();
     PauseSubState.reset();
     Countdown.reset();
+
+    ModManager.clearActiveMod();
 
     // Clear the static reference to this state.
     instance = null;

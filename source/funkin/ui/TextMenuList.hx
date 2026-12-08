@@ -25,11 +25,6 @@ class TextMenuList extends MenuTypedList<TextMenuItem>
 
     return addItem(name, item);
   }
-
-  public function removeItem(name:String)
-  {
-    removeItem(name);
-  }
 }
 
 @:nullSafety

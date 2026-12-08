@@ -105,9 +105,9 @@ class MenuTypedList<T:MenuListItem> extends FlxTypedGroup<T>
 
   public function removeItem(name:String)
   {
-    var item = byName[oldName];
-    if (item == null) throw 'No item named: $oldName';
-    byName.remove(oldName);
+    var item = byName[name];
+    if (item == null) throw 'No item named: $name';
+    byName.remove(name);
 
     return item;
   }

@@ -195,7 +195,7 @@ class Save implements ConsoleClass implements ISerializable
         showcase: false,
         gfMode: false,
         opponentplay: false,
-        bothplay: false,
+        bothMode: false,
         mixMode: false,
         oppDifficulty: 5,
         loopMode: false,
@@ -2104,7 +2104,7 @@ typedef GameplaySaveOptions =
    * If enabled, play both bf AND the opponent's notes
    * @default `false`
    */
-  var bothplay:Bool;
+  var bothMode:Bool;
 
   /**
    * If enabled, makes you go against the opponent in a score-based battle system.
@@ -2144,7 +2144,13 @@ typedef GameplaySaveOptions =
 
   /**
    * The mania to convert to
-   * @default `false`
+   * @default `3`
    */
   var convertMania:Int;
+
+  /**
+   * If enabled, makes the song speed randomly speed up/down every 64 beats
+   * @default `false`
+   */
+  var randomspeedchange:Bool;
 }

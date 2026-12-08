@@ -103,6 +103,14 @@ class RegistryData
     {
       result.appendUnique(PsychModContentAdapter.listEnabledSongIds());
     }
+    else if (dataFilePath == 'gameplay/characters/' && nestedEntries)
+    {
+      result.appendUnique(PsychModContentAdapter.listEnabledCharacterIds());
+    }
+    else if (dataFilePath == 'gameplay/stages/' && nestedEntries)
+    {
+      result.appendUnique(PsychModContentAdapter.listEnabledStageIds());
+    }
     else if (dataFilePath == 'ui/story-mode/levels/' && !nestedEntries && suffix == '')
     {
       result.appendUnique(PsychModContentAdapter.listEnabledStoryLevelIds());
@@ -181,8 +189,10 @@ class RegistryData
     {
       #if sys
       final isPsychSong = dataFilePath == 'gameplay/songs/' && nestedEntries;
+      final isPsychCharacter = dataFilePath == 'gameplay/characters/' && nestedEntries;
+      final isPsychStage = dataFilePath == 'gameplay/stages/' && nestedEntries;
       final isPsychStoryLevel = dataFilePath == 'ui/story-mode/levels/' && !nestedEntries;
-      if (isPsychSong || isPsychStoryLevel)
+      if (isPsychSong || isPsychCharacter || isPsychStage || isPsychStoryLevel)
       {
         final psychPath = nestedEntries ? '$dataFilePath$id/$id$suffix.json' : '$dataFilePath$id$suffix.json';
         final psychContent = PsychModContentAdapter.getEnabledContent(psychPath);

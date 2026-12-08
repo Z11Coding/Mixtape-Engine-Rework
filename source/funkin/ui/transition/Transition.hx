@@ -16,6 +16,7 @@ import funkin.assets.Assets;
 import funkin.assets.Paths.AssetPath;
 import funkin.assets.ValidatedPaths as Paths;
 import funkin.data.song.SongRegistry;
+import funkin.modding.ModManager;
 import funkin.play.PlayState;
 import funkin.ui.quickpanel.QuickPanelState;
 import funkin.ui.transition.StickerTransition;
@@ -434,6 +435,8 @@ class Transition
     transitionParams:BaseTransitionParams,
     asSubState:Bool = false):Void
   {
+    ModManager.setActiveModForSong(playStateParams.targetSong.id);
+
     // Get the list of assets we need in order to parse the charts.
     var priorityAssetQuery:(AssetType) -> Array<AssetPath> = (type:AssetType) ->
     {

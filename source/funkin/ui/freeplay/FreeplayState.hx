@@ -604,9 +604,9 @@ class FreeplayState extends MusicBeatSubState
             variation: currentVariation
           });
 
-          if (song == null)
+          if (song != null)
           {
-            trace(' WARNING '.warning() + ' Could not find Psych song with id (${songName})');
+            trace(' WARNING '.warning() + ' Psych song with id (${songName}) already exists!');
             continue;
           }
 
