@@ -971,7 +971,7 @@ class PlayFieldFunctions
         default:
           pName = ("plr" + player);
       }
-      tweenFunc_parser((step / 16), 0, "instant", target, modName, pName);
+      setFunc_parser((step / 16), target, modName, pName);
     });
 
     Lua_helper.add_callback(lua, "queueSetP", function(step:Float, modName:String, perc:Float, player:Int = -1)
@@ -988,7 +988,7 @@ class PlayFieldFunctions
         default:
           pName = ("plr" + player);
       }
-      tweenFunc_parser((step / 16), 0, "instant", (target / 100), modName, pName);
+      tweenFunc_parser((step / 16), 0, "instant", (perc / 100), modName, pName);
     });
 
     Lua_helper.add_callback(
@@ -1008,7 +1008,7 @@ class PlayFieldFunctions
           default:
             pName = ("plr" + player);
         }
-        if (startVal != null) setFunc_parser((startVal / 16), percent, modName, pName);
+        if (startVal != null) setFunc_parser((step / 16), percent, modName, pName);
         tweenFunc_parser((step / 16), (endStep / 16), style, percent, modName, pName);
       }
     );
@@ -1030,7 +1030,7 @@ class PlayFieldFunctions
           default:
             pName = ("plr" + player);
         }
-        if (startVal != null) setFunc_parser((startVal / 16), (startVal / 100), modName, pName);
+        if (startVal != null) setFunc_parser((step / 16), (startVal / 100), modName, pName);
         tweenFunc_parser((step / 16), (endStep / 16), style, percent, modName, pName);
       }
     );
