@@ -88,6 +88,12 @@ class PsychModContentAdapter
 
   public static function getEnabledContent(assetPath:String):Null<String>
   {
+    if (normalizeAssetPath(assetPath).startsWith('mods/'))
+    {
+      final source = resolveEnabledPsychFile(assetPath);
+      return source != null ? File.getContent(source) : null;
+    }
+
     final modIds = ModManager.getEnabledPsychModDirectories();
     var index = modIds.length;
     while (index-- > 0)
@@ -95,11 +101,26 @@ class PsychModContentAdapter
       final content = getContent(modIds[index], assetPath);
       if (content != null) return content;
     }
+
     return null;
+  }
+
+  static function indexCharacterIcon(index:PsychModContentIndex, modRoot:String, iconId:String):Void
+  {
+    final iconPath = findImage(modRoot, 'icons/icon-$iconId');
+    if (iconPath == null) return;
+
+    addSource(index, 'gameplay/characters/$iconId/icon-$iconId.png', iconPath);
   }
 
   public static function getEnabledBytes(assetPath:String):Null<haxe.io.Bytes>
   {
+    if (normalizeAssetPath(assetPath).startsWith('mods/'))
+    {
+      final source = resolveEnabledPsychFile(assetPath);
+      return source != null ? File.getBytes(source) : null;
+    }
+
     final modIds = ModManager.getEnabledPsychModDirectories();
     var index = modIds.length;
     while (index-- > 0)
@@ -107,7 +128,47 @@ class PsychModContentAdapter
       final bytes = getBytes(modIds[index], assetPath);
       if (bytes != null) return bytes;
     }
+
     return null;
+  }
+
+  public static function existsEnabledAsset(assetPath:String):Bool
+  {
+    if (normalizeAssetPath(assetPath).startsWith('mods/')) return resolveEnabledPsychFile(assetPath) != null;
+
+    if (existsEnabledAudio(assetPath)) return true;
+
+    final source = resolveEnabledPsychFile(assetPath);
+    if (source != null) return true;
+
+    final modIds = ModManager.getEnabledPsychModDirectories();
+    for (modId in modIds)
+    {
+      if (exists(modId, assetPath)) return true;
+    }
+
+    return false;
+  }
+
+  static function resolveEnabledPsychFile(assetPath:String):Null<String>
+  {
+    final path = normalizeAssetPath(assetPath);
+    if (!path.startsWith('mods/')) return null;
+
+    final relativePath = path.substring('mods/'.length);
+    final pathParts = relativePath.split('/');
+    if (pathParts.length < 2 || pathParts.exists((part) -> part == '' || part == '.' || part == '..')) return null;
+
+    final modId = pathParts.shift();
+    if (!ModManager.getEnabledPsychModDirectories().contains(modId)) return null;
+
+    final modRoot = Path.normalize(Path.join([ModManager.MOD_FOLDER, modId]));
+    final source = Path.normalize(Path.join([modRoot, pathParts.join('/')]));
+    final normalizedRoot = modRoot.replace('\\', '/');
+    final normalizedSource = source.replace('\\', '/');
+    if (!normalizedSource.startsWith('$normalizedRoot/')) return null;
+
+    return FileSystem.exists(source) && !FileSystem.isDirectory(source) ? source : null;
   }
 
   public static function existsEnabledAudio(assetPath:String):Bool
@@ -327,6 +388,7 @@ class PsychModContentAdapter
       final assetBase = 'gameplay/characters/$id/${id}';
       addText(index, '$assetBase.json', Json.stringify(convertCharacter(id, source, assetBase)));
       addImageAliases(index, assetBase, imagePath);
+      indexCharacterIcon(index, modRoot, readString(source, ['healthicon']) ?? id);
       index.characterIds.push(id);
     }
   }
@@ -359,7 +421,7 @@ class PsychModContentAdapter
 
     final healthIconId = readString(source, ['healthicon']) ?? id;
     final result:Dynamic = {
-      version: CharacterRegistry.CHARACTER_DATA_VERSION,
+      version: Std.string(CharacterRegistry.CHARACTER_DATA_VERSION),
       name: readString(source, ['name']) ?? id,
       assetPath: assetBase,
       renderType: 'sparrow',
@@ -415,7 +477,7 @@ class PsychModContentAdapter
 
     for (sourceProp in sourceProps)
     {
-      final image = readString(sourceProp, ['image', 'path', 'asset']);
+      final image = readString(sourceProp, ['images', 'image', 'path', 'asset']);
       if (image == null) continue;
 
       final imagePath = findImage(modRoot, image);
@@ -426,6 +488,7 @@ class PsychModContentAdapter
 
       final position = numberArray(Reflect.field(sourceProp, 'position'), [0, 0]);
       final scroll = numberArray(Reflect.field(sourceProp, 'scrollFactor'), [1, 1]);
+      final animations = convertAnimations(Reflect.field(sourceProp, 'animations'));
       final prop:Dynamic = {
         name: readString(sourceProp, ['name']) ?? 'psych-prop-$propIndex',
         assetPath: assetPath,
@@ -441,7 +504,8 @@ class PsychModContentAdapter
         blend: '',
         color: '#FFFFFF',
         animType: 'sparrow',
-        animations: convertAnimations(Reflect.field(sourceProp, 'animations'))
+        animations: animations,
+        startingAnimation: animations.length > 0 ? animations[0].name : null
       };
       props.push(prop);
       propIndex++;
@@ -452,7 +516,7 @@ class PsychModContentAdapter
     final hideGirlfriend = boolValue(Reflect.field(source, 'hide_girlfriend'), false);
     final girlfriend = hideGirlfriend ? [-10000.0, 0.0] : numberArray(Reflect.field(source, 'girlfriend'), [400, 130]);
     final result:Dynamic = {
-      version: StageRegistry.STAGE_DATA_VERSION,
+      version: Std.string(StageRegistry.STAGE_DATA_VERSION),
       name: readString(source, ['name']) ?? id,
       props: props,
       characters: {

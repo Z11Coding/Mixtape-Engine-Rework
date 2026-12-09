@@ -1165,6 +1165,8 @@ class PlayState extends MusicBeatSubState
 
   // PSYCH VARS
   public var camZooming:Bool = false;
+  public var isCameraOnForcedPos:Bool = false;
+  public var cameraSpeed:Float = 1;
 
   // ASSET MANAGEMENT
 
@@ -2318,7 +2320,7 @@ class PlayState extends MusicBeatSubState
       if (iconP2 != null && iconP2.bopTween != null) iconP2.bopTween.active = true;
 
       // Resume camera follow
-      FlxG.camera.followLerp = Constants.DEFAULT_CAMERA_FOLLOW_RATE;
+      FlxG.camera.followLerp = Constants.DEFAULT_CAMERA_FOLLOW_RATE * cameraSpeed;
 
       if (currentConversation != null)
       {
@@ -5251,6 +5253,7 @@ class PlayState extends MusicBeatSubState
    */
   public function resetCamera(resetZoom:Bool = true, cancelTweens:Bool = true, snap:Bool = true):Void
   {
+    isCameraOnForcedPos = false;
     // Cancel camera tweens if any are active.
     if (cancelTweens)
     {
@@ -5285,6 +5288,7 @@ class PlayState extends MusicBeatSubState
    */
   public function tweenCameraToFollowPoint(duration:Float = 0, ?ease:Null<Float->Float>):Void
   {
+    isCameraOnForcedPos = true;
     // Cancel the current tween if it's active.
     cancelCameraFollowTween();
 
@@ -5306,7 +5310,7 @@ class PlayState extends MusicBeatSubState
       cameraFollowTween = FlxTween.tween(FlxG.camera.scroll, {
         x: followPos.x,
         y: followPos.y
-      }, adjustedDuration, {
+      }, adjustedDuration * cameraSpeed, {
         ease: ease,
         onComplete: function(_)
         {

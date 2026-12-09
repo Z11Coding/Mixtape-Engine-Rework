@@ -348,39 +348,65 @@ class PsychScriptRuntime
   function getScriptPaths(state:PlayState):Array<String>
   {
     final result:Array<String> = [];
-    final songId = state.currentSong?.id.toLowerCase() ?? '';
-    final stageId = state.currentChart?.stage.toLowerCase() ?? '';
-    @:nullSafety(Off)
-    final characterIds = [
-      state.currentChart?.characters?.player,
-      state.currentChart?.characters?.opponent,
-      state.currentChart?.characters?.girlfriend
-    ].filter((id) -> id != null && id.trim() != '').map((id) -> id.toLowerCase());
+    final songId = state.currentSong?.id ?? '';
+    final stageId = state.currentChart?.stage ?? '';
+    final characterIds:Array<String> = [
+      state.currentChart?.characters?.player ?? '',
+      state.currentChart?.characters?.opponent ?? '',
+      state.currentChart?.characters?.girlfriend ?? ''
+    ].filter((id) -> id.trim() != '');
 
     for (modId in ModManager.getEnabledPsychModDirectories())
     {
       final modRoot = Path.join([ModManager.MOD_FOLDER, modId]);
       final pack = ModManager.getPack(modId);
       final runsGlobally:Dynamic = pack != null ? Reflect.field(pack, 'runsGlobally') : null;
+      final scriptsRoot = findDirectory(modRoot, 'scripts');
 
-      if (runsGlobally != false) appendScripts(result, Path.join([modRoot, 'scripts']), false);
+      if (runsGlobally != false && scriptsRoot != null) appendScripts(result, scriptsRoot, false);
 
       if (songId != '')
       {
-        appendScripts(result, Path.join([modRoot, 'data', songId]));
-        appendScripts(result, Path.join([modRoot, 'scripts', 'songs', songId]));
+        final dataRoot = findDirectory(modRoot, 'data');
+        if (dataRoot != null)
+        {
+          final songRoot = findDirectory(dataRoot, songId);
+          if (songRoot != null) appendScripts(result, songRoot);
+        }
+
+        if (scriptsRoot != null)
+        {
+          final songsRoot = findDirectory(scriptsRoot, 'songs');
+          if (songsRoot != null)
+          {
+            final songScripts = findDirectory(songsRoot, songId);
+            if (songScripts != null) appendScripts(result, songScripts);
+          }
+        }
       }
 
       if (stageId != '')
       {
-        appendNamedScripts(result, Path.join([modRoot, 'stages']), stageId);
-        appendNamedScripts(result, Path.join([modRoot, 'scripts', 'stages']), stageId);
+        final stagesRoot = findDirectory(modRoot, 'stages');
+        if (stagesRoot != null) appendNamedScripts(result, stagesRoot, stageId);
+
+        if (scriptsRoot != null)
+        {
+          final scriptStagesRoot = findDirectory(scriptsRoot, 'stages');
+          if (scriptStagesRoot != null) appendNamedScripts(result, scriptStagesRoot, stageId);
+        }
       }
 
       for (characterId in characterIds)
       {
-        appendNamedScripts(result, Path.join([modRoot, 'characters']), characterId);
-        appendNamedScripts(result, Path.join([modRoot, 'scripts', 'characters']), characterId);
+        final charactersRoot = findDirectory(modRoot, 'characters');
+        if (charactersRoot != null) appendNamedScripts(result, charactersRoot, characterId);
+
+        if (scriptsRoot != null)
+        {
+          final scriptCharactersRoot = findDirectory(scriptsRoot, 'characters');
+          if (scriptCharactersRoot != null) appendNamedScripts(result, scriptCharactersRoot, characterId);
+        }
       }
     }
 
@@ -389,11 +415,37 @@ class PsychScriptRuntime
 
   function appendNamedScripts(result:Array<String>, directory:String, name:String):Void
   {
-    for (extension in ['lua', 'hx', 'hscript'])
+    if (!FileSystem.exists(directory) || !FileSystem.isDirectory(directory)) return;
+
+    final entries = FileSystem.readDirectory(directory);
+    entries.sort(Reflect.compare);
+    for (entry in entries)
     {
-      final path = Path.join([directory, '$name.$extension']);
-      if (FileSystem.exists(path) && !FileSystem.isDirectory(path) && !result.contains(path)) result.push(path);
+      if (Path.withoutExtension(entry).toLowerCase() != name.toLowerCase()) continue;
+      if (!['lua', 'hx', 'hscript'].contains(Path.extension(entry).toLowerCase())) continue;
+
+      final path = Path.join([directory, entry]);
+      if (!FileSystem.isDirectory(path) && !result.contains(path)) result.push(path);
     }
+  }
+
+  function findDirectory(parent:String, name:String):Null<String>
+  {
+    if (!FileSystem.exists(parent) || !FileSystem.isDirectory(parent)) return null;
+
+    final exactPath = Path.join([parent, name]);
+    if (FileSystem.exists(exactPath) && FileSystem.isDirectory(exactPath)) return exactPath;
+
+    final normalizedName = name.toLowerCase();
+    for (entry in FileSystem.readDirectory(parent))
+    {
+      if (entry.toLowerCase() != normalizedName) continue;
+
+      final path = Path.join([parent, entry]);
+      if (FileSystem.isDirectory(path)) return path;
+    }
+
+    return null;
   }
 
   function appendScripts(result:Array<String>, directory:String, recursive:Bool = true):Void

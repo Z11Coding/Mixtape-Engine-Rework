@@ -179,6 +179,18 @@ class Assets implements ConsoleClass
       #end
       throw 'Bitmap file does not exist: ${assetPath.toString()}';
     }
+
+    #if sys
+    final psychBytes = funkin.modding.PsychModContentAdapter.getEnabledBytes(assetPath.toString());
+    if (psychBytes != null)
+    {
+      var bitmapData = BitmapData.fromBytes(openfl.utils.ByteArray.fromBytes(psychBytes));
+      bitmapData.toGPU(false);
+      FunkinAssetCache.instance.setBitmapData(assetPath.toString(), bitmapData);
+      return bitmapData;
+    }
+    #end
+
     // Fetch the asset synchronously.
     // NOTE: This WILL cause stutters! Try to use `cacheBitmapData()` so we don't end up here.
     var bitmapData:BitmapData = OpenFLAssets.getBitmapData(assetPath.toString(), false, !assetPath.needsPixelData, !assetPath.needsPixelData);
@@ -469,6 +481,15 @@ class Assets implements ConsoleClass
       throw 'Bytes file does not exist: ${assetPath.toString()}';
     }
 
+    #if sys
+    final psychBytes = funkin.modding.PsychModContentAdapter.getEnabledBytes(assetPath.toString());
+    if (psychBytes != null)
+    {
+      FunkinAssetCache.instance.setBytes(assetPath.toString(), psychBytes);
+      return psychBytes;
+    }
+    #end
+
     // Fetch the asset synchronously.
     // NOTE: This may cause stutters.
     var bytes:openfl.utils.ByteArray = OpenFLAssets.getBytes(assetPath.toString());
@@ -505,6 +526,15 @@ class Assets implements ConsoleClass
       #end
       throw 'Text file does not exist: ${assetPath.toString()}';
     }
+
+    #if sys
+    final psychContent = funkin.modding.PsychModContentAdapter.getEnabledContent(assetPath.toString());
+    if (psychContent != null)
+    {
+      FunkinAssetCache.instance.setText(assetPath.toString(), psychContent);
+      return psychContent;
+    }
+    #end
 
     // Fetch the asset synchronously.
     // NOTE: This may cause stutters.
@@ -1229,7 +1259,7 @@ class Assets implements ConsoleClass
   {
     if (openfl.utils.Assets.exists(path, type)) return true;
     #if sys
-    return funkin.modding.PsychModContentAdapter.existsEnabledAudio(path);
+    return funkin.modding.PsychModContentAdapter.existsEnabledAsset(path);
     #else
     return false;
     #end
@@ -1250,7 +1280,7 @@ class Assets implements ConsoleClass
 
     if (openfl.utils.Assets.exists(assetPath.toString())) return true;
     #if sys
-    return funkin.modding.PsychModContentAdapter.existsEnabledAudio(assetPath.toString());
+    return funkin.modding.PsychModContentAdapter.existsEnabledAsset(assetPath.toString());
     #else
     return false;
     #end

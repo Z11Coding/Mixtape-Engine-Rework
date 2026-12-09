@@ -783,6 +783,19 @@ class FunkinAssetCache implements OpenFLIAssetCache
     }
     else
     {
+      #if sys
+      final psychBytes = funkin.modding.PsychModContentAdapter.getEnabledBytes(assetPath.toString());
+      if (psychBytes != null)
+      {
+        return BitmapData.loadFromBytes(psychBytes).then((bitmapData:BitmapData) ->
+        {
+          bitmapData.toGPU(false);
+          setBitmapData(assetPath.toString(), bitmapData);
+          return Future.withValue(bitmapData);
+        });
+      }
+      #end
+
       var future:Future<BitmapData> = OpenFLAssets
         .loadBitmapData(assetPath.toString(), false, !assetPath.needsPixelData, !assetPath.needsPixelData)
         .then((bitmapData:BitmapData) ->
@@ -876,6 +889,15 @@ class FunkinAssetCache implements OpenFLIAssetCache
     }
     else
     {
+      #if sys
+      final psychContent = funkin.modding.PsychModContentAdapter.getEnabledContent(assetPath.toString());
+      if (psychContent != null)
+      {
+        setText(assetPath.toString(), psychContent);
+        return Future.withValue(cast psychContent);
+      }
+      #end
+
       return OpenFLAssets.loadText(assetPath.toString()).then((text:String) ->
       {
         setText(assetPath.toString(), text);
@@ -941,6 +963,15 @@ class FunkinAssetCache implements OpenFLIAssetCache
     }
     else
     {
+      #if sys
+      final psychBytes = funkin.modding.PsychModContentAdapter.getEnabledBytes(assetPath.toString());
+      if (psychBytes != null)
+      {
+        setBytes(assetPath.toString(), psychBytes);
+        return Future.withValue(cast psychBytes);
+      }
+      #end
+
       return OpenFLAssets.loadBytes(assetPath.toString()).then((bytes:openfl.utils.ByteArray) ->
       {
         setBytes(assetPath.toString(), bytes);

@@ -3553,12 +3553,18 @@ class Paths
       return result;
     }
 
+    // try to guess if it's a psych path.
+    var result:Null<String> = tryGuessPsychPath(id, filePath, "mods", ModManager.activeModFolder ?? "assets");
     if (result != null)
     {
       #if VERBOSE_ASSET_CACHE
-      trace(' WARNING '.warning() + ' Converting incompatible asset path $filePath to ${PATHS[filePath]}');
+      trace(' WARNING '.warning() + ' Converting incompatible asset path $filePath to $result');
       #end
       return result;
+    }
+    else
+    {
+      trace(' ERROR '.error() + ' Could not find asset path $filePath, as it was returned $result');
     }
 
     // I guess just use the filePath and suffer whatever errors result.
@@ -3797,6 +3803,242 @@ class Paths
       for (libraryToTry in LEGACY_ASSET_LIBRARIES)
       {
         result = tryGuessPath(id, filePath, libraryToTry);
+        if (result != null) return result;
+      }
+    }
+
+    // No idea, sorry.
+    return null;
+  }
+
+  /**
+   * Like tryGuessPath, except it looks specifically for the psych paths instead.
+   *
+   * @param id The base ID of the asset, including the extension.
+   * @param filePath The original guess at the file path, used for caching the result later if we find the true path.
+   * @param library The library. Start with the `default` library, then iterate through others if we can't find it.
+   * @return `String`, or `null` if a valid path couldn't be found.
+   */
+  static function tryGuessPsychPath(id:String, filePath:String, library:String = 'default', ?directory:String = 'default'):Null<String>
+  {
+    #if FEATURE_DEBUG_TRACY
+    cpp.vm.tracy.TracyProfiler.zoneScoped('Paths.tryGuessPsychPath(' + id + ')');
+    #end
+
+    var result:Null<String> = null;
+
+    var usePathIfExists = (path:String) ->
+    {
+      // Skip asset check if we already found a valid path.
+      if (result != null) return;
+      // Check if the path is valid, and if so, save it.
+      if (funkin.assets.Assets.exists(path)) result = path;
+
+      if (PATHS.exists(path))
+      {
+        var compatPath = PATHS[path];
+        if (compatPath != null && funkin.assets.Assets.exists(compatPath)) result = compatPath;
+      }
+
+      if (sys.FileSystem.exists(path))
+      {
+        result = path;
+      }
+    }
+
+    // Fix for IDs contained a library.
+    if (id.contains(':'))
+    {
+      var splitLib:String = funkin.assets.Paths.getLibrary(id);
+      var splitFilePath:String = funkin.assets.Paths.stripLibrary(id);
+      var splitId:String = funkin.assets.Paths.stripLibrary(id);
+
+      var result:Null<String> = tryGuessPath(splitId, splitFilePath, splitLib);
+      if (result != null) return result;
+    }
+
+    // Try to guess where the path would be, pre-Great Sorting.
+    // If we figure it out, add it to the list of known paths.
+    var extension:String = haxe.io.Path.extension(filePath);
+    var fileName:String = haxe.io.Path.withoutDirectory(filePath);
+    var fileId:String = haxe.io.Path.withoutExtension(fileName);
+    var dirName:String = haxe.io.Path.directory(filePath);
+
+    switch (extension)
+    {
+      case 'png': // Images
+        var typeFilePath:String = (library == 'default') ? '$library/images/$id' : '$library/$directory/images/$id';
+        // Specific redirect for health icons
+        var iconFilePath:String = (library == 'default') ? '$library/images/icons/$fileName' : '$library/$directory/images/icons/$fileName';
+        // Specific redirect for freeplay icon paths
+        var freeplayIconFilePath:String = filePath
+          .replace('ui/freeplay/characters/', (library == 'default') ? 'images/freeplay/icons/' : '$directory/images/freeplay/icons/')
+          .replace('.png', 'pixel.png');
+        // Specific redirect for char select nametags
+        var nametagFilePath:String = filePath
+          .replace('ui/character-select/characters/nametag-', (library == 'default') ? 'images/charSelect/' : '$directory/images/charSelect/')
+          .replace('.png', 'Nametag.png');
+        // Specific redirect for char select animate atlases
+        var charSelectFilePath:String =
+          dirName.replace('ui/character-select/characters/', (library == 'default') ? 'images/charSelect/' : '$directory/images/charSelect/')
+          + 'Chill/$fileName';
+        var freeplayDifficultyFilePath:String = filePath.replace(
+          'ui/freeplay/difficulty/',
+          (library == 'default') ? 'images/freeplay/freeplay' : '$directory/images/freeplay/freeplay'
+        );
+        var storyDifficultyFilePath:String = filePath.replace(
+          'ui/story-mode/difficulties/',
+          (library == 'default') ? 'images/freeplay/freeplay' : '$directory/images/freeplay/freeplay'
+        );
+        var resultsDifficultyFilePath:String = filePath.replace(
+          'ui/results/difficulty/',
+          (library == 'default') ? 'images/resultScreen/diff_' : '$directory/images/resultScreen/diff_'
+        );
+
+        usePathIfExists(typeFilePath);
+        usePathIfExists(iconFilePath);
+        usePathIfExists(freeplayIconFilePath);
+        usePathIfExists(nametagFilePath);
+        usePathIfExists(charSelectFilePath);
+        usePathIfExists(freeplayDifficultyFilePath);
+        usePathIfExists(storyDifficultyFilePath);
+        usePathIfExists(resultsDifficultyFilePath);
+
+      case 'frag' | 'vert': // Shader text
+        var typeFilePath:String = (library == 'default') ? '$library/shaders/$id' : '$library/$directory/shaders/$id';
+
+        usePathIfExists(typeFilePath);
+      case 'txt': // Data text
+        var typeFilePath:String = (library == 'default') ? '$library/data/$id' : '$library/$directory/data/$id';
+
+        usePathIfExists(typeFilePath);
+      case 'xml': // Data or image text
+        var dataFilePath:String = (library == 'default') ? '$library/data/$id' : '$library/$directory/data/$id';
+        var imageFilePath:String = (library == 'default') ? '$library/images/$id' : '$library/$directory/images/$id';
+        // Specific redirect for health icons
+        var iconFilePath:String = (library == 'default') ? '$library/images/icons/$fileName' : '$library/$directory/images/icons/$fileName';
+        // Specific redirect for freeplay icon paths
+        var freeplayIconFilePath:String = filePath
+          .replace('ui/freeplay/characters/', (library == 'default') ? 'images/freeplay/icons/' : '$directory/images/freeplay/icons/')
+          .replace('.xml', 'pixel.xml');
+        var freeplayDifficultyFilePath:String = filePath.replace(
+          'ui/freeplay/difficulty/',
+          (library == 'default') ? 'images/freeplay/freeplay' : '$directory/images/freeplay/freeplay'
+        );
+        var storyDifficultyFilePath:String = filePath.replace(
+          'ui/story-mode/difficulties/',
+          (library == 'default') ? 'images/storymenu/difficulties' : '$directory/images/storymenu/difficulties'
+        );
+        var resultsDifficultyFilePath:String = filePath.replace(
+          'ui/results/difficulty/',
+          (library == 'default') ? 'images/resultScreen/diff_' : '$directory/images/resultScreen/diff_'
+        );
+
+        usePathIfExists(dataFilePath);
+        usePathIfExists(imageFilePath);
+        usePathIfExists(iconFilePath);
+        usePathIfExists(freeplayIconFilePath);
+        usePathIfExists(freeplayDifficultyFilePath);
+        usePathIfExists(storyDifficultyFilePath);
+        usePathIfExists(resultsDifficultyFilePath);
+
+      case 'json': // Data or image text
+        var dataFilePath:String = (library == 'default') ? '$library/data/$id' : '$library/$directory/data/$id';
+        // Redirect for Animate atlas data
+        var imageFilePath:String = (library == 'default') ? '$library/images/$id' : '$library/$directory/images/$id';
+        // Specific redirect for song data
+        var songFilePath:String = filePath.replace('gameplay/songs/', 'songs/');
+        var songDataFilePath:String = dataFilePath.replace('gameplay/songs/', 'songs/');
+        // Specific redirect for char select animate atlases
+        var charSelectFilePath:String =
+          dirName.replace('ui/character-select/characters/', (library == 'default') ? 'images/charSelect/' : '$library/$directory/images/charSelect/')
+          + 'Chill/$fileName';
+
+        // Redirect for music metadata
+        var musPath:Path = new Path(id);
+        var file:String = musPath.file.replace('-metadata', '');
+
+        musPath.dir = (library == 'default' ? '$library/music/' : '$library/$directory/music/') + (musPath.dir ?? '') + file;
+
+        usePathIfExists(dataFilePath);
+        usePathIfExists(imageFilePath);
+        usePathIfExists(songDataFilePath);
+        usePathIfExists(songFilePath);
+        usePathIfExists(charSelectFilePath);
+        usePathIfExists(musPath.toString());
+
+      case 'ogg': // Music or sound
+        // Redirect for music files
+        var musicFilePath:String = (library == 'default') ? '$library/music/$id' : '$library/$directory/music/$id';
+        var nestedMusicFilePath:String = (library == 'default') ? '$library/music/$fileId/$fileId.ogg' : '$library/$directory/music/$fileId/$fileId.ogg';
+        // Redirect for sound effect files
+        var soundFilePath:String = (library == 'default') ? '$library/sound/$id' : '$library/$directory/sound/$id';
+        var soundsFilePath:String = (library == 'default') ? '$library/sounds/$id' : '$library/$directory/sounds/$id';
+        // Specific redirect for song audio
+        var songFilePath:String = filePath.replace('gameplay/songs/', (library == 'default') ? 'songs/' : '$library/songs/');
+        // Redirect for pause music
+        var pauseMusicFilePath:String = filePath.replace('ui/pause/music/', (library == 'default') ? 'music/' : '$library/music/');
+        // Redirect for gameover music/SFX
+        var gameOverMusicFilePath:String = (library == 'default') ? '$library/music/gameplay/gameover/${fileId.replace('game-over', 'gameOver')}.ogg' : '$library/$directory/music/gameplay/gameover/${fileId.replace('game-over', 'gameOver')}.ogg';
+        if (gameOverMusicFilePath.contains('-end.ogg'))
+        {
+          // this kinda ugly but we just need it to work
+          gameOverMusicFilePath = gameOverMusicFilePath.replace('-end.ogg', '.ogg').replace('gameOver', 'gameOverEnd');
+        }
+        var gameOverSFXFilePath:String = (library == 'default') ? '$library/sounds/gameplay/gameover/${fileId.replace('loss-sfx', 'fnf_loss_sfx')}.ogg' : '$library/$directory/sounds/gameplay/gameover/${fileId.replace('loss-sfx', 'fnf_loss_sfx')}.ogg';
+
+        usePathIfExists(musicFilePath);
+        usePathIfExists(nestedMusicFilePath);
+        usePathIfExists(soundFilePath);
+        usePathIfExists(soundsFilePath);
+        usePathIfExists(songFilePath);
+        usePathIfExists(pauseMusicFilePath);
+
+        usePathIfExists(gameOverMusicFilePath);
+        usePathIfExists(gameOverSFXFilePath);
+
+      case 'mp4' | 'mkv': // Videos, without or with subtitles
+        var videoFilePath:String = (library == 'default') ? '$library/videos/$id' : '$library/$directory/videos/$id';
+
+        usePathIfExists(videoFilePath);
+
+      case 'srt': // Standalone subtitle files
+        var typeFilePath:String = filePath.replace('gameplay/songs/', 'data/songs/');
+
+        usePathIfExists(typeFilePath);
+
+      case 'ttf': // Fonts
+        // someFont.ttf.ttf -> someFont.ttf
+        var strippedId:String = id.substr(0, id.length - 4);
+
+        // assets/fonts/someFont.ttf
+        var fontFilePath:String = '$library/$directory/fonts/$strippedId';
+
+        // assets/someFont.ttf
+        var strippedIdPath:String = '$library/$directory/$strippedId';
+
+        usePathIfExists(fontFilePath);
+        usePathIfExists(strippedIdPath);
+
+      default:
+        // No idea, sorry.
+    }
+
+    if (result != null)
+    {
+      // trace(' WARNING '.warning() + ' Converting legacy asset path $filePath to $result')
+
+      // Successfully found a redirect that exists
+      PATHS[filePath] = result;
+      return result;
+    }
+
+    // Try some other asset libraries?
+    if (library == 'default')
+    {
+      for (libraryToTry in LEGACY_ASSET_LIBRARIES)
+      {
+        result = tryGuessPsychPath(id, filePath, libraryToTry, directory);
         if (result != null) return result;
       }
     }
