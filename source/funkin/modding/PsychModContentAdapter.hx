@@ -83,7 +83,25 @@ class PsychModContentAdapter
 
   public static function getContent(modId:String, assetPath:String):Null<String>
   {
-    return getIndex(modId).texts.get(normalizeAssetPath(assetPath));
+    final path = normalizeAssetPath(assetPath);
+    final index = getIndex(modId);
+
+    // First check generated text assets.
+    final text = index.texts.get(path);
+    if (text != null) return text;
+
+    // XML spritesheets are registered as file-backed sources.
+    if (Path.extension(path).toLowerCase() == 'xml')
+    {
+      final source = index.sources.get(path);
+
+      if (source != null && FileSystem.exists(source))
+      {
+        return File.getContent(source);
+      }
+    }
+
+    return null;
   }
 
   public static function getEnabledContent(assetPath:String):Null<String>

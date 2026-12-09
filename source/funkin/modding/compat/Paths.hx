@@ -3562,7 +3562,7 @@ class Paths
       #end
       return result;
     }
-    else
+    else if (verbose)
     {
       trace(' ERROR '.error() + ' Could not find asset path $filePath, as it was returned $result');
     }
@@ -3771,18 +3771,21 @@ class Paths
 
         usePathIfExists(typeFilePath);
 
-      case 'ttf': // Fonts
-        // someFont.ttf.ttf -> someFont.ttf
+      case 'ttf':
         var strippedId:String = id.substr(0, id.length - 4);
 
-        // assets/fonts/someFont.ttf
-        var fontFilePath:String = '$directory/fonts/$strippedId';
+        // Try the actual font filename first.
+        var fontFilePath:String = '$directory/fonts/${strippedId}.ttf';
+        var strippedIdPath:String = '$directory/${strippedId}.ttf';
 
-        // assets/someFont.ttf
-        var strippedIdPath:String = '$directory/$strippedId';
+        // Keep the extensionless fallbacks for older asset IDs.
+        var extensionlessFontPath:String = '$directory/fonts/$strippedId';
+        var extensionlessPath:String = '$directory/$strippedId';
 
         usePathIfExists(fontFilePath);
         usePathIfExists(strippedIdPath);
+        usePathIfExists(extensionlessFontPath);
+        usePathIfExists(extensionlessPath);
 
       default:
         // No idea, sorry.
@@ -4007,18 +4010,19 @@ class Paths
 
         usePathIfExists(typeFilePath);
 
-      case 'ttf': // Fonts
-        // someFont.ttf.ttf -> someFont.ttf
+      case 'ttf':
         var strippedId:String = id.substr(0, id.length - 4);
 
-        // assets/fonts/someFont.ttf
-        var fontFilePath:String = '$library/$directory/fonts/$strippedId';
+        var fontFilePath:String = '$library/$directory/fonts/${strippedId}.ttf';
+        var strippedIdPath:String = '$library/$directory/${strippedId}.ttf';
 
-        // assets/someFont.ttf
-        var strippedIdPath:String = '$library/$directory/$strippedId';
+        var extensionlessFontPath:String = '$library/$directory/fonts/$strippedId';
+        var extensionlessPath:String = '$library/$directory/$strippedId';
 
         usePathIfExists(fontFilePath);
         usePathIfExists(strippedIdPath);
+        usePathIfExists(extensionlessFontPath);
+        usePathIfExists(extensionlessPath);
 
       default:
         // No idea, sorry.
