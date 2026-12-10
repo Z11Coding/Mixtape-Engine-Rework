@@ -122,6 +122,7 @@ class PsychScriptRuntime
       case ScriptEventType.GAME_OVER:
         call('onGameOver');
       default:
+        if (event.eventKind == 'PsychEvent') call('onEvent', []);
     }
   }
 

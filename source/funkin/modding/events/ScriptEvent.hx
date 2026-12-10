@@ -786,3 +786,29 @@ class DebugNotificationScriptEvent extends ScriptEvent
     this.critical = critical;
   }
 }
+
+/**
+ * An event which is called when the player attempts to pause the game.
+ */
+class PsychEventScriptEvent extends ScriptEvent
+{
+
+  public var eventName(default, null):String;
+  public var value1(default, null):String;
+  public var value2(default, null):String;
+  public var strumTime(default, null):Float;
+
+  public function new(eventName:String, value1:String, value2:String, strumTime:Float):Void
+  {
+    super(PSYCH_EVENT, false);
+    this.eventName = eventName;
+    this.value1 = value1;
+    this.value2 = value2;
+    this.strumTime = strumTime;
+  }
+
+  override public function toString():String
+  {
+    return 'PsychEventScriptEvent(event=' + eventName + ')';
+  }
+}

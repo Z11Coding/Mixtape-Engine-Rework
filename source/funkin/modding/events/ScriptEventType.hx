@@ -4,6 +4,13 @@ package funkin.modding.events;
 enum abstract ScriptEventType(String) from String to String
 {
   /**
+   * Called in playstate when a psych event is triggered.
+   *
+   * This event is not cancelable.
+   */
+  var PSYCH_EVENT = "PSYCH_EVENT";
+
+  /**
    * Called in playstate whenever the 'modDebugNotif' function gets used.
    * This event is cancelable.
    */

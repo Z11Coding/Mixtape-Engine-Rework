@@ -2124,15 +2124,27 @@ class PlayState extends MusicBeatSubState
             }
           };
 
-          var eventEvent:SongEventScriptEvent = SongEventScriptEvent.get(event);
-          dispatchEvent(eventEvent, false);
+          if (event.eventKind != 'PsychEvent') {
+            var eventEvent:SongEventScriptEvent = SongEventScriptEvent.get(event);
+            dispatchEvent(eventEvent, false);
 
-          // Calling event.cancelEvent() skips the event. Neat!
-          if (!eventEvent.eventCanceled)
-          {
-            if (event.eventKind != 'PsychEvent') SongEventRegistry.handleEvent(event);
+            // Calling event.cancelEvent() skips the event. Neat!
+            if (!eventEvent.eventCanceled)
+            {
+              SongEventRegistry.handleEvent(event);
+            }
+            eventEvent.finish();
+          } else if (event.eventKind == 'PsychEvent') {
+            var eventEvent:PsychEventScriptEvent = PsychEventScriptEvent.get(event);
+            dispatchEvent(eventEvent, false);
+
+            // Calling event.cancelEvent() skips the event. Neat!
+            if (!eventEvent.eventCanceled)
+            {
+              SongEventRegistry.handleEvent(event);
+            }
+            eventEvent.finish();
           }
-          eventEvent.finish();
         }
       }
     }
@@ -2150,7 +2162,7 @@ class PlayState extends MusicBeatSubState
     ScriptEventDispatcher.callEvent(currentSong, event);
 
     // Dispatch event to event notes
-    if (songEvents != null && songEvents.length > 0) SongEventRegistry.callEvent(event);
+    if (songEvents != null && songEvents.length > 0 && event.eventKind != 'PsychEvent') SongEventRegistry.callEvent(event);
 
     // Dispatch event to note kind scripts
     NoteKindManager.callEvent(event);

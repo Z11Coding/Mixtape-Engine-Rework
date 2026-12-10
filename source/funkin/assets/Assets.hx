@@ -1516,6 +1516,16 @@ enum abstract AssetType(String) from String to String from LimeAssetType
   public var MOVIE_CLIP = 'MOVIE_CLIP';
 
   /**
+   * Files in (*.lua) format.
+   */
+  public var LUA = 'LUA';
+
+  /**
+   * Files in (*.zip) format.
+   */
+  public var ZIP = 'ZIP';
+
+  /**
    * Files in an undetermined file format.
    */
   public var UNKNOWN = 'UNKNOWN';

@@ -49,6 +49,8 @@ class AssetsUtil
     'webm' => FunkinAssetType.VIDEO, // WebM video
     'webp' => FunkinAssetType.IMAGE, // WebP video
     'xml' => FunkinAssetType.XML, // Extensible Markup Language data
+    'lua' => FunkinAssetType.SCRIPT, // Lua Script
+    'zip' => FunkinAssetType.MOD, // Zip File
   ];
 
   /**

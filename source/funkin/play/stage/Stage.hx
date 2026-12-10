@@ -56,8 +56,14 @@ class Stage extends FlxSpriteGroup implements IPlayStateScriptedClass implements
     return _data?.cameraZoom ?? 1.0;
   }
 
-  var namedProps:Map<String, StageProp> = new Map<String, StageProp>();
+  /**
+   * The map containing the characters for the Change Character event
+   * Stored here so that they can be easily called apon when needed
+  **/
+  public var changeCharacterMap:Map<String, BaseCharacter> = new Map<String, BaseCharacter>();
+
   var characters:Map<String, BaseCharacter> = new Map<String, BaseCharacter>();
+  var namedProps:Map<String, StageProp> = new Map<String, StageProp>();
   var boppers:Array<Bopper> = new Array<Bopper>();
 
   /**
@@ -624,6 +630,200 @@ class Stage extends FlxSpriteGroup implements IPlayStateScriptedClass implements
     {
       var event:ScriptEvent = ScriptEvent.get(ADDED);
       ScriptEventDispatcher.callEvent(character, event);
+      event.finish();
+
+      #if FEATURE_DEBUG_FUNCTIONS
+      debugIconGroup.add(debugIcon);
+      debugIconGroup.add(debugIcon2);
+      #end
+    }
+  }
+
+  /**
+   * Used by the Change Character event to swap a character mid-song.
+   */
+  public function preloadCharacter(character:String, charType:CharacterType):Void
+  {
+    if (this.changeCharacterMap.exists(character)) return;
+
+    var newCharacter:Null<BaseCharacter> = CharacterRegistry.instance.fetchEntry(character);
+    // Apply position and z-index.
+    var stageCharData:StageDataCharacter = null;
+    switch (charType)
+    {
+      case BF:
+        this.changeCharacterMap.set('bf_$character', newCharacter);
+        stageCharData = _data.characters.bf;
+        newCharacter.flipX = !newCharacter.getDataFlipX();
+        newCharacter.name = 'bf_$character';
+      case GF:
+        this.changeCharacterMap.set('gf_$character', newCharacter);
+        stageCharData = _data.characters.gf;
+        newCharacter.flipX = newCharacter.getDataFlipX();
+        newCharacter.name = 'gf_$character';
+      case DAD:
+        this.changeCharacterMap.set('dad_$character', newCharacter);
+        stageCharData = _data.characters.dad;
+        newCharacter.flipX = newCharacter.getDataFlipX();
+        newCharacter.name = 'dad_$character';
+      default:
+        this.changeCharacterMap.set(character, newCharacter);
+        newCharacter.flipX = newCharacter.getDataFlipX();
+        newCharacter.name = character;
+    }
+
+    // Reset the character before adding it to the stage.
+    // This ensures positioning is based on the idle animation.
+    newCharacter.resetCharacter(true);
+    newCharacter.vcamPoint = this.vcamPoint;
+
+    if (stageCharData != null)
+    {
+      newCharacter.zIndex = stageCharData.zIndex;
+
+      // Start with the per-stage character position.
+      // Subtracting the origin ensures characters are positioned relative to their feet.
+      // Subtracting the global offset allows positioning on a per-character basis.
+      // We previously applied the global offset here but that is now done elsewhere.
+      newCharacter.x = stageCharData.position[0] - newCharacter.characterOrigin.x;
+      newCharacter.y = stageCharData.position[1] - newCharacter.characterOrigin.y;
+
+      var finalScale = newCharacter.getBaseScale() * stageCharData.scale;
+      newCharacter.setScale(finalScale); // Don't use scale.set for characters!
+      newCharacter.originalPosition.set(newCharacter.x, newCharacter.y);
+
+      // Reset the camera focus point to be based on the new original position.
+      newCharacter.resetCameraFocusPoint();
+
+      newCharacter.cameraFocusPoint.x += stageCharData.cameraOffsets[0];
+      newCharacter.cameraFocusPoint.y += stageCharData.cameraOffsets[1];
+
+      newCharacter.scrollFactor.x = stageCharData.scroll[0];
+      newCharacter.scrollFactor.y = stageCharData.scroll[1];
+
+      newCharacter.alpha = stageCharData.alpha;
+      newCharacter.angle = stageCharData.angle;
+
+      #if FEATURE_DEBUG_FUNCTIONS
+      // Draw the debug icon at the character's feet.
+      if (charType == BF || charType == DAD)
+      {
+        debugIcon.x = stageCharData.position[0];
+        debugIcon.y = stageCharData.position[1];
+        debugIcon2.x = newCharacter.x;
+        debugIcon2.y = newCharacter.y;
+      }
+      #end
+    }
+
+    // Set the characters type
+    newCharacter.characterType = charType;
+  }
+
+  /**
+   * Used by the Change Character event to swap a character mid-song.
+   */
+  public function changeCharacter(newCharacterSwap:BaseCharacter, newCharacter:String, charType:CharacterType):Void
+  {
+    if (newCharacterSwap == null) {
+      trace(' ERROR '.error() + ' Attach a character to swap them!');
+      return;
+    } else {
+      // Add the character to the scene.
+      this.remove(newCharacterSwap);
+    }
+    #if FEATURE_DEBUG_FUNCTIONS
+    // Temporary marker that shows where the character's location is relative to.
+    // Should display at the stage position of the character (before any offsets).
+    // TODO: Make this a toggle? It's useful to turn on from time to time.
+    var debugIcon:FlxSprite = new FlxSprite(0, 0);
+    var debugIcon2:FlxSprite = new FlxSprite(0, 0);
+    debugIcon.makeGraphic(8, 8, 0xffff00ff);
+    debugIcon2.makeGraphic(8, 8, 0xff00ffff);
+    debugIcon.visible = true;
+    debugIcon2.visible = true;
+    debugIcon.zIndex = 1000000;
+    debugIcon2.zIndex = 1000000;
+    #end
+
+    // Apply position and z-index.
+    var stageCharData:StageDataCharacter = null;
+    switch (charType)
+    {
+      case BF:
+        newCharacterSwap = this.changeCharacterMap.get('bf_$newCharacter');
+        this.characters.set('bf', newCharacterSwap);
+        stageCharData = _data.characters.bf;
+        if (PlayState.instance != null) newCharacterSwap.initHealthIcon(false);
+      case GF:
+        newCharacterSwap = this.changeCharacterMap.get('gf_$newCharacter');
+        this.characters.set('gf', newCharacterSwap);
+        stageCharData = _data.characters.gf;
+      case DAD:
+        newCharacterSwap = this.changeCharacterMap.get('dad_$newCharacter');
+        this.characters.set('dad', newCharacterSwap);
+        stageCharData = _data.characters.dad;
+        if (PlayState.instance != null) newCharacterSwap.initHealthIcon(true);
+      default:
+        newCharacterSwap = this.changeCharacterMap.get(newCharacter);
+        this.characters.set(newCharacterSwap.id, newCharacterSwap);
+        stageCharData = _data.characters.gf;
+    }
+
+    // Reset the character before adding it to the stage.
+    // This ensures positioning is based on the idle animation.
+    newCharacterSwap.resetCharacter(true);
+    newCharacterSwap.vcamPoint = this.vcamPoint;
+
+    if (stageCharData != null)
+    {
+      newCharacterSwap.zIndex = stageCharData.zIndex;
+
+      // Start with the per-stage character position.
+      // Subtracting the origin ensures characters are positioned relative to their feet.
+      // Subtracting the global offset allows positioning on a per-character basis.
+      // We previously applied the global offset here but that is now done elsewhere.
+      newCharacterSwap.x = stageCharData.position[0] - newCharacterSwap.characterOrigin.x;
+      newCharacterSwap.y = stageCharData.position[1] - newCharacterSwap.characterOrigin.y;
+
+      var finalScale = newCharacterSwap.getBaseScale() * stageCharData.scale;
+      newCharacterSwap.setScale(finalScale); // Don't use scale.set for characters!
+      newCharacterSwap.originalPosition.set(newCharacterSwap.x, newCharacterSwap.y);
+
+      // Reset the camera focus point to be based on the new original position.
+      newCharacterSwap.resetCameraFocusPoint();
+
+      newCharacterSwap.cameraFocusPoint.x += stageCharData.cameraOffsets[0];
+      newCharacterSwap.cameraFocusPoint.y += stageCharData.cameraOffsets[1];
+
+      newCharacterSwap.scrollFactor.x = stageCharData.scroll[0];
+      newCharacterSwap.scrollFactor.y = stageCharData.scroll[1];
+
+      newCharacterSwap.alpha = stageCharData.alpha;
+      newCharacterSwap.angle = stageCharData.angle;
+
+      #if FEATURE_DEBUG_FUNCTIONS
+      // Draw the debug icon at the character's feet.
+      if (charType == BF || charType == DAD)
+      {
+        debugIcon.x = stageCharData.position[0];
+        debugIcon.y = stageCharData.position[1];
+        debugIcon2.x = newCharacterSwap.x;
+        debugIcon2.y = newCharacterSwap.y;
+      }
+      #end
+    }
+
+    // Set the characters type
+    newCharacterSwap.characterType = charType;
+
+    // Add the character to the scene.
+    this.add(newCharacterSwap);
+
+    if (PlayState.instance != null)
+    {
+      var event:ScriptEvent = ScriptEvent.get(ADDED);
+      ScriptEventDispatcher.callEvent(newCharacterSwap, event);
       event.finish();
 
       #if FEATURE_DEBUG_FUNCTIONS

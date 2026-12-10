@@ -182,6 +182,8 @@ class ScriptEventDispatcher
       var t:IPlayStateScriptedClass = cast(target, IPlayStateScriptedClass);
       switch (event.type)
       {
+        case PSYCH_EVENT:
+          t.psychScriptRuntime?.dispatchEvent(cast event);
         case MODCHART_NOTIFICATION:
           t.onModchartNotification(cast event);
           return;
