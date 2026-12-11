@@ -183,7 +183,7 @@ class ScriptEventDispatcher
       switch (event.type)
       {
         case PSYCH_EVENT:
-          t.onPsychEvent(cast event);
+          return;
         case MODCHART_NOTIFICATION:
           t.onModchartNotification(cast event);
           return;
@@ -245,6 +245,7 @@ class ScriptEventDispatcher
     {
       // If the target doesn't support the event, stop trying to dispatch.
       if ([
+        ScriptEventType.PSYCH_EVENT,
         ScriptEventType.MODCHART_SETUP,
         ScriptEventType.MODCHART_TIMELINE,
         ScriptEventType.MODCHART_PRETIMELINE,

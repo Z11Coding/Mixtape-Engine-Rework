@@ -640,14 +640,30 @@ class Stage extends FlxSpriteGroup implements IPlayStateScriptedClass implements
     }
   }
 
-  /**
-   * Used by the Change Character event to swap a character mid-song.
-   */
-  public function preloadCharacter(character:String, charType:CharacterType):Void
+  public function preloadCharacter(character:String, charType:CharacterType):Bool
   {
-    if (this.changeCharacterMap.exists(character)) return;
+    final cacheKey:String = switch (charType)
+    {
+      case BF:
+        'bf_$character';
+      case GF:
+        'gf_$character';
+      case DAD:
+        'dad_$character';
+      default:
+        character;
+    };
 
-    var newCharacter:Null<BaseCharacter> = CharacterRegistry.instance.fetchEntry(character);
+    if (changeCharacterMap.exists(cacheKey)) return true;
+
+    final newCharacter:Null<BaseCharacter> = CharacterRegistry.instance.fetchEntry(character);
+
+    if (newCharacter == null)
+    {
+      log('WARNING: Could not preload character "$character".');
+      return false;
+    }
+
     // Apply position and z-index.
     var stageCharData:StageDataCharacter = null;
     switch (charType)
@@ -708,6 +724,8 @@ class Stage extends FlxSpriteGroup implements IPlayStateScriptedClass implements
 
     // Set the characters type
     newCharacter.characterType = charType;
+
+    return true;
   }
 
   /**

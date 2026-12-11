@@ -125,9 +125,11 @@ class PsychScriptRuntime
         call('onEvent', [
           Reflect.field(event, 'eventName'),
           Reflect.field(event, 'value1'),
-          Reflect.field(event, 'value2'),
-          Reflect.field(event, 'strumTime')
+          Reflect.field(event, 'value2')
         ]);
+      default:
+        // Ignore events that don't map to Psych callbacks.
+        return;
     }
   }
 

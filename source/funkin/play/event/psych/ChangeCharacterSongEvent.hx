@@ -7,6 +7,7 @@ import funkin.data.event.SongEventSchema;
 import funkin.data.event.SongEventSchema.SongEventFieldType;
 // Event specific imports.
 import funkin.play.character.BaseCharacter;
+import funkin.play.PlayState;
 
 /**
  * This event will change the specified character.
@@ -50,29 +51,29 @@ class ChangeCharacterSongEvent extends SongEvent
 
   public override function handleEvent(data:SongEventData):Void
   {
-    // Does nothing if there is no PlayState camera or stage.
     if (PlayState.instance == null || PlayState.instance.currentStage == null) return;
 
-    var value1:Null<String> = data.getString('value1');
-    var value2:Null<String> = data.getString('value2');
-    var target:Null<BaseCharacter> = getTarget(data);
-    var targetType = target.characterType;
-    var currentStage = PlayState.instance.currentStage;
+    final currentStage = PlayState.instance.currentStage;
+    final target = getTarget(data);
+    final newCharacterId:Null<String> = data.getString('value2');
 
-    if (target.id != value2)
-    {
-      if (!currentStage.characters.exists(value2))
-      {
-        currentStage.preloadCharacter(value2, targetType);
-      }
+    if (target == null || newCharacterId == null || newCharacterId.trim() == '') return;
 
-      var oldChar = target;
-      var lastAlpha:Float = target.alpha;
-      target.alpha = 0.00001;
-      target.shader = null;
-      currentStage.changeCharacter(target, value2, targetType);
-      target.alpha = lastAlpha;
-    }
+    final targetType = target.characterType;
+
+    if (target.characterId == newCharacterId) return;
+
+    // Preload the replacement character.
+    if (!currentStage.preloadCharacter(newCharacterId, targetType)) return;
+
+    final lastAlpha:Float = target.alpha;
+
+    target.alpha = 0.00001;
+    target.shader = null;
+
+    currentStage.changeCharacter(target, newCharacterId, targetType);
+
+    target.alpha = lastAlpha;
   }
 
   public override function getEventSchema():SongEventSchema
@@ -101,19 +102,21 @@ class ChangeCharacterSongEvent extends SongEvent
    */
   public function getTarget(data:SongEventData):Null<BaseCharacter>
   {
-    // Does nothing if there is no PlayState camera or stage.
     if (PlayState.instance == null || PlayState.instance.currentStage == null) return null;
 
-    var targetName:String = data.getString('value1') ?? DEFAULT_TARGET;
+    final targetName = (data.getString('value1') ?? 'boyfriend').trim().toLowerCase();
+    final stage = PlayState.instance.currentStage;
 
-    switch (targetName.toLowerCase().trim())
+    return switch (targetName)
     {
-      case 'dad' | 'opponent':
-        return PlayState.instance.currentStage.getDad();
-      case 'gf' | 'girlfriend':
-        return PlayState.instance.currentStage.getGirlfriend();
+      case 'dad' | 'opponent' | '2':
+        stage.getDad();
+
+      case 'gf' | 'girlfriend' | '1':
+        stage.getGirlfriend();
+
       default:
-        return PlayState.instance.currentStage.getBoyfriend();
+        stage.getBoyfriend();
     }
   }
 }

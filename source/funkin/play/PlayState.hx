@@ -36,6 +36,7 @@ import funkin.graphics.FunkinCamera;
 import funkin.graphics.FunkinSprite;
 import funkin.input.PreciseInputManager;
 import funkin.modding.events.ScriptEvent;
+import funkin.modding.events.ScriptEventType;
 import funkin.modding.events.ScriptEventDispatcher;
 import funkin.play.PauseSubState.PauseMode;
 import funkin.play.character.BaseCharacter;
@@ -2115,7 +2116,7 @@ class PlayState extends MusicBeatSubState
           if (eventAge > 1000)
           {
             // Setting `event.processOldEvents = true` allows events to be handled even if they are old.
-            var eventHandler:Null<SongEvent> = SongEventRegistry.getEvent(event.eventKind);
+            var eventHandler:Null<SongEvent> = event.getHandler();
             if (eventHandler == null || !eventHandler.processOldEvents)
             {
               // Skip the event and mark it as completed.
@@ -2138,7 +2139,12 @@ class PlayState extends MusicBeatSubState
           }
           else if (event.eventKind == 'PsychEvent')
           {
-            var eventEvent:PsychEventScriptEvent = PsychEventScriptEvent.get(event);
+            var eventEvent:PsychEventScriptEvent = PsychEventScriptEvent.get(
+              event.getString('name') ?? '',
+              event.getString('value1') ?? '',
+              event.getString('value2') ?? '',
+              event.time
+            );
             dispatchEvent(eventEvent, false);
 
             // Calling event.cancelEvent() skips the event. Neat!

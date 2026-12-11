@@ -7,6 +7,7 @@ import funkin.data.event.SongEventSchema;
 import funkin.data.event.SongEventSchema.SongEventFieldType;
 // Event specific imports.
 import funkin.play.character.BaseCharacter;
+import funkin.play.PlayState;
 
 /**
  * This event will trigger the Hey! animation.
@@ -50,32 +51,33 @@ class HeySongEvent extends SongEvent
 
   public override function handleEvent(data:SongEventData):Void
   {
-    // Does nothing if there is no PlayState camera or stage.
     if (PlayState.instance == null || PlayState.instance.currentStage == null) return;
 
-    var value1:Null<String> = data.getString('value1');
-    var value2:Null<String> = data.getString('value2');
-    var target:Null<FlxSprite> = getTarget(data);
+    final stage = PlayState.instance.currentStage;
+    final targetName = (data.getString('value1') ?? DEFAULT_TARGET).trim().toLowerCase();
 
-    switch (value1.toLowerCase().trim())
+    switch (targetName)
     {
       case 'both':
-        PlayState.instance.currentStage.getBoyfriend().tempVocals = true;
-        PlayState.instance.currentStage.getBoyfriend().playAnimation('hey', true, true);
-        PlayState.instance.currentStage.getGirlfriend().tempVocals = true;
-        PlayState.instance.currentStage.getGirlfriend().playAnimation('cheer', true, true);
+        playHey(stage.getBoyfriend(), 'hey');
+        playHey(stage.getGirlfriend(), 'cheer');
+
       case 'all':
-        PlayState.instance.currentStage.getBoyfriend().tempVocals = true;
-        PlayState.instance.currentStage.getBoyfriend().playAnimation('hey', true, true);
-        PlayState.instance.currentStage.getGirlfriend().tempVocals = true;
-        PlayState.instance.currentStage.getGirlfriend().playAnimation('cheer', true, true);
-        PlayState.instance.currentStage.getDad().tempVocals = true;
-        PlayState.instance.currentStage.getDad().playAnimation('hey', true, true);
+        playHey(stage.getBoyfriend(), 'hey');
+        playHey(stage.getGirlfriend(), 'cheer');
+        playHey(stage.getDad(), 'hey');
+
       default:
-        var targetChar:BaseCharacter = cast target;
-        targetChar.tempVocals = true;
-        targetChar.playAnimation('hey', true, true);
+        playHey(getTarget(data), 'hey');
     }
+  }
+
+  function playHey(target:Null<BaseCharacter>, animation:String):Void
+  {
+    if (target == null) return;
+
+    target.tempVocals = true;
+    target.playAnimation(animation, true, true);
   }
 
   public override function getEventSchema():SongEventSchema
@@ -104,21 +106,24 @@ class HeySongEvent extends SongEvent
    */
   public function getTarget(data:SongEventData):Null<BaseCharacter>
   {
-    // Does nothing if there is no PlayState camera or stage.
     if (PlayState.instance == null || PlayState.instance.currentStage == null) return null;
 
-    var targetName:String = data.getString('value1') ?? DEFAULT_TARGET;
+    final stage = PlayState.instance.currentStage;
+    final targetName = (data.getString('value1') ?? DEFAULT_TARGET).trim().toLowerCase();
 
-    switch (targetName.toLowerCase().trim())
+    return switch (targetName)
     {
       case 'bf' | 'boyfriend' | '0':
-        return PlayState.instance.currentStage.getBoyfriend();
-      case 'dad2' | 'opponent2' | '22':
-        return PlayState.instance.currentStage.getDad();
+        stage.getBoyfriend();
+
+      case 'dad' | 'opponent' | '2':
+        stage.getDad();
+
       case 'gf' | 'girlfriend' | '1':
-        return PlayState.instance.currentStage.getGirlfriend();
+        stage.getGirlfriend();
+
       default:
-        return PlayState.instance.currentStage.getNamedProp(targetName);
+        stage.getBoyfriend();
     }
   }
 }

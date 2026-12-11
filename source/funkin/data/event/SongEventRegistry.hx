@@ -330,10 +330,28 @@ class SongEventRegistry
     return EVENT_CACHE.get(id);
   }
 
+  /**
+   * Retrieve the correct event handler for a chart event.
+   * Psych events store their actual event name inside value.name.
+   */
+  public static function getEventForData(data:SongEventData):Null<SongEvent>
+  {
+    var eventId:String = data.eventKind;
+
+    if (eventId == 'PsychEvent')
+    {
+      eventId = (data.getString('name') ?? '').trim();
+    }
+
+    if (eventId.length == 0) return null;
+
+    return getEvent(eventId);
+  }
+
   public static function queryAssets(type:AssetType, data:SongEventData):Array<AssetPath>
   {
     var eventKind:String = data.eventKind;
-    var eventHandler:Null<SongEvent> = getEvent(eventKind);
+    var eventHandler:Null<SongEvent> = getEventForData(data);
 
     if (eventHandler != null)
     {
@@ -372,13 +390,13 @@ class SongEventRegistry
    */
   public static function handleEvent(data:SongEventData):Void
   {
-    var eventHandler:Null<SongEvent> = getEvent(data.eventKind);
+    var eventHandler:Null<SongEvent> = getEventForData(data);
 
     if (eventHandler != null)
     {
-      funkin.modding.ScriptGuard.run(eventHandler, 'the "${data.eventKind}" song event', () -> eventHandler.handleEvent(data));
+      funkin.modding.ScriptGuard.run(eventHandler, 'the "${eventHandler.id}" song event', () -> eventHandler.handleEvent(data));
     }
-    else
+    else if (data.eventKind != 'PsychEvent')
     {
       trace('WARNING: No event handler for event with kind: ${data.eventKind}');
     }
@@ -495,7 +513,7 @@ class SongEventRegistry
     {
       event.activated = false;
 
-      var handler:Null<SongEvent> = getEvent(event.eventKind);
+      var handler:Null<SongEvent> = getEventForData(event);
       if (handler != null) allEventHandlers.pushUnique(handler);
     }
   }

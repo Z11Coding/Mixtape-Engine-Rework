@@ -125,11 +125,6 @@ interface IPlayStateScriptedClass extends INoteScriptedClass extends IBPMSyncedS
   /**
    * Called from playstate whenever the 'modDebugNotif' function gets used.
    */
-  public function onPsychEvent(event:PsychEventScriptEvent):Void;
-
-  /**
-   * Called from playstate whenever the 'modDebugNotif' function gets used.
-   */
   public function onModchartNotification(event:ScriptEvent):Void;
 
   /**
