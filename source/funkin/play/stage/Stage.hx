@@ -14,6 +14,7 @@ import funkin.modding.events.ScriptEvent;
 import funkin.play.PlayState;
 import funkin.modding.events.ScriptEventDispatcher;
 import funkin.play.character.BaseCharacter;
+import funkin.data.character.CharacterRegistry;
 import funkin.data.IRegistryEntry;
 import funkin.data.stage.StageData;
 import funkin.data.stage.StageData.StageDataCharacter;
@@ -703,17 +704,6 @@ class Stage extends FlxSpriteGroup implements IPlayStateScriptedClass implements
 
       newCharacter.alpha = stageCharData.alpha;
       newCharacter.angle = stageCharData.angle;
-
-      #if FEATURE_DEBUG_FUNCTIONS
-      // Draw the debug icon at the character's feet.
-      if (charType == BF || charType == DAD)
-      {
-        debugIcon.x = stageCharData.position[0];
-        debugIcon.y = stageCharData.position[1];
-        debugIcon2.x = newCharacter.x;
-        debugIcon2.y = newCharacter.y;
-      }
-      #end
     }
 
     // Set the characters type
@@ -723,12 +713,17 @@ class Stage extends FlxSpriteGroup implements IPlayStateScriptedClass implements
   /**
    * Used by the Change Character event to swap a character mid-song.
    */
-  public function changeCharacter(newCharacterSwap:BaseCharacter, newCharacter:String, charType:CharacterType):Void
+  public function changeCharacter(newCharacterSwap:BaseCharacter,
+    newCharacter:String,
+    charType:CharacterType):Void
   {
-    if (newCharacterSwap == null) {
+    if (newCharacterSwap == null)
+    {
       trace(' ERROR '.error() + ' Attach a character to swap them!');
       return;
-    } else {
+    }
+    else
+    {
       // Add the character to the scene.
       this.remove(newCharacterSwap);
     }

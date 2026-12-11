@@ -6,8 +6,7 @@ import funkin.data.song.SongData.SongEventData;
 import funkin.data.event.SongEventSchema;
 import funkin.data.event.SongEventSchema.SongEventFieldType;
 // Event specific imports.
-import funkin.graphics.FunkinCamera;
-import haxe.DynamicAccess;
+import funkin.play.character.BaseCharacter;
 
 /**
  * This event will change the specified character.
@@ -55,13 +54,15 @@ class ChangeCharacterSongEvent extends SongEvent
     if (PlayState.instance == null || PlayState.instance.currentStage == null) return;
 
     var value1:Null<String> = data.getString('value1');
-		var value2:Null<String> = data.getString('value2');
+    var value2:Null<String> = data.getString('value2');
     var target:Null<BaseCharacter> = getTarget(data);
     var targetType = target.characterType;
     var currentStage = PlayState.instance.currentStage;
 
-    if(target.id != value2) {
-      if(!currentStage.characters.exists(value2)) {
+    if (target.id != value2)
+    {
+      if (!currentStage.characters.exists(value2))
+      {
         currentStage.preloadCharacter(value2, targetType);
       }
 

@@ -183,7 +183,7 @@ class ScriptEventDispatcher
       switch (event.type)
       {
         case PSYCH_EVENT:
-          t.psychScriptRuntime?.dispatchEvent(cast event);
+          t.onPsychEvent(cast event);
         case MODCHART_NOTIFICATION:
           t.onModchartNotification(cast event);
           return;

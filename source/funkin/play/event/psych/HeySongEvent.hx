@@ -6,8 +6,7 @@ import funkin.data.song.SongData.SongEventData;
 import funkin.data.event.SongEventSchema;
 import funkin.data.event.SongEventSchema.SongEventFieldType;
 // Event specific imports.
-import funkin.graphics.FunkinCamera;
-import haxe.DynamicAccess;
+import funkin.play.character.BaseCharacter;
 
 /**
  * This event will trigger the Hey! animation.

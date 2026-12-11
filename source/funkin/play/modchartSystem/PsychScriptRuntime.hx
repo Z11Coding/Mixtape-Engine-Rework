@@ -121,8 +121,13 @@ class PsychScriptRuntime
         call('noteMissPress', [Reflect.field(event, 'dir')]);
       case ScriptEventType.GAME_OVER:
         call('onGameOver');
-      default:
-        if (event.eventKind == 'PsychEvent') call('onEvent', []);
+      case ScriptEventType.PSYCH_EVENT:
+        call('onEvent', [
+          Reflect.field(event, 'eventName'),
+          Reflect.field(event, 'value1'),
+          Reflect.field(event, 'value2'),
+          Reflect.field(event, 'strumTime')
+        ]);
     }
   }
 
