@@ -45,10 +45,12 @@ class ModManager
   public static var loadedModDirs(get, never):Array<String>;
   public static var loadedModIds(get, never):Array<String>;
   public static var enabledModIds(get, set):Array<String>;
+
   /**
    * The folder name of the Psych mod providing the currently playing song, or null for base-game content.
    */
   public static var activeModFolder(default, null):Null<String> = null;
+
   static final PSYCH_METADATA_FILE:String = '_polymod_meta.json';
   static final PSYCH_PACK_FILE:String = 'pack.json';
   static final SEMVER_PATTERN:EReg = ~/^\d+\.\d+\.\d+([+-][0-9A-Za-z.-]+)?$/;
@@ -234,17 +236,27 @@ class ModManager
     if (!isValidModFolder(folder)) return ENGINE_UNKNOWN;
 
     final modPath = getModPath(folder);
-    if (FileSystem.exists(Path.join([modPath, PSYCH_METADATA_FILE]))) return ENGINE_VSLICE;
-    if (!FileSystem.isDirectory(modPath) || !FileSystem.exists(Path.join([modPath, PSYCH_PACK_FILE]))) return ENGINE_UNKNOWN;
+    if (!FileSystem.isDirectory(modPath)) return ENGINE_UNKNOWN;
 
-    final pack = getPack(folder);
-    final declaredEngine = readString(pack, ['engine', 'modEngine', 'format']);
-    if (declaredEngine != null)
+    final packPath = Path.join([modPath, PSYCH_PACK_FILE]);
+    final metadataPath = Path.join([modPath, PSYCH_METADATA_FILE]);
+
+    if (FileSystem.exists(packPath))
     {
-      return normalizeEngine(declaredEngine);
+      final pack = getPack(folder);
+      final declaredEngine = readString(pack, ['engine', 'modEngine', 'format']);
+
+      if (declaredEngine != null)
+      {
+        return normalizeEngine(declaredEngine);
+      }
+
+      return ENGINE_PSYCH;
     }
 
-    return ENGINE_PSYCH;
+    if (FileSystem.exists(metadataPath)) return ENGINE_VSLICE;
+
+    return ENGINE_UNKNOWN;
     #else
     return ENGINE_UNKNOWN;
     #end

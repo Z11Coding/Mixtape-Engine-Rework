@@ -1,5 +1,9 @@
 package funkin.play.event.psych;
 
+// Things for character loading
+import funkin.data.character.CharacterRegistry;
+import funkin.assets.Assets.AssetType;
+import funkin.assets.Paths.AssetPath;
 // Data from the chart
 import funkin.data.song.SongData.SongEventData;
 // Data from the event schema
@@ -55,7 +59,7 @@ class ChangeCharacterSongEvent extends SongEvent
 
     final currentStage = PlayState.instance.currentStage;
     final target = getTarget(data);
-    final newCharacterId:Null<String> = data.getString('value2');
+    final newCharacterId:Null<String> = getEventValue(data, 'value2');
 
     if (target == null || newCharacterId == null || newCharacterId.trim() == '') return;
 
@@ -74,24 +78,41 @@ class ChangeCharacterSongEvent extends SongEvent
     currentStage.changeCharacter(target, newCharacterId, targetType);
 
     target.alpha = lastAlpha;
+
+    trace(' INFO '.info() + ' Changed ${target.characterId} to $newCharacterId.');
   }
 
   public override function getEventSchema():SongEventSchema
   {
     return new SongEventSchema([
       {
-        name: "value1",
+        name: "VALUE_1",
         title: "Value 1",
         type: SongEventFieldType.STRING,
         defaultValue: "",
       },
       {
-        name: "value2",
+        name: "VALUE_2",
         title: "Value 2",
         type: SongEventFieldType.STRING,
         defaultValue: "",
       }
     ]);
+  }
+
+  static function getEventValue(data:SongEventData, key:String):Null<String>
+  {
+    return switch (key)
+    {
+      case 'value1':
+        data.getString('value1') ?? data.getString('VALUE_1');
+
+      case 'value2':
+        data.getString('value2') ?? data.getString('VALUE_2');
+
+      default:
+        data.getString(key);
+    };
   }
 
   /**
@@ -104,19 +125,32 @@ class ChangeCharacterSongEvent extends SongEvent
   {
     if (PlayState.instance == null || PlayState.instance.currentStage == null) return null;
 
-    final targetName = (data.getString('value1') ?? 'boyfriend').trim().toLowerCase();
+    final targetName = (getEventValue(data, 'value1') ?? 'boyfriend').trim().toLowerCase();
     final stage = PlayState.instance.currentStage;
 
     return switch (targetName)
     {
-      case 'dad' | 'opponent' | '2':
+      case 'dad' | 'opponent' | '1':
         stage.getDad();
 
-      case 'gf' | 'girlfriend' | '1':
+      case 'gf' | 'girlfriend' | '2':
         stage.getGirlfriend();
 
-      default:
+      case 'bf' | 'boyfriend' | 'player' | '0' | '':
         stage.getBoyfriend();
+
+      default:
+        trace(' WARNING '.warning() + ': Unknown Change Character target: $targetName');
+        null;
     }
+  }
+
+  override public function queryAssets(type:AssetType, data:SongEventData):Array<AssetPath>
+  {
+    final characterId = getEventValue(data, 'value2');
+
+    if (characterId == null || characterId.trim() == '') return [];
+
+    return CharacterRegistry.instance.queryAssets(type, characterId);
   }
 }

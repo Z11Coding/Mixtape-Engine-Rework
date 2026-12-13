@@ -128,7 +128,11 @@ class PsychModContentAdapter
     final iconPath = findImage(modRoot, 'icons/icon-$iconId');
     if (iconPath == null) return;
 
+    // First check the normal path.
     addSource(index, 'gameplay/characters/$iconId/icon-$iconId.png', iconPath);
+
+    // Then ACTUALLY look for a PSYCH icon AND NOT THE GODDANG CHARACTER SPRITESHEET
+    addSource(index, 'images/icons/icon-$iconId.png', iconPath);
   }
 
   public static function getEnabledBytes(assetPath:String):Null<haxe.io.Bytes>
@@ -468,26 +472,64 @@ class PsychModContentAdapter
   static function indexStages(index:PsychModContentIndex, modRoot:String):Void
   {
     final stagesRoot = Path.join([modRoot, 'stages']);
-    if (!FileSystem.isDirectory(stagesRoot)) return;
 
-    for (file in sortedEntries(stagesRoot))
+    // First index actual Psych stage JSON files.
+    if (FileSystem.isDirectory(stagesRoot))
     {
-      if (Path.extension(file).toLowerCase() != 'json') continue;
-      final sourcePath = Path.join([stagesRoot, file]);
-      if (FileSystem.isDirectory(sourcePath)) continue;
+      for (file in sortedEntries(stagesRoot))
+      {
+        if (Path.extension(file).toLowerCase() != 'json') continue;
 
-      final id = Path.withoutExtension(file);
-      final source = parseJson(sourcePath);
-      if (source == null) continue;
+        final sourcePath = Path.join([stagesRoot, file]);
+        if (FileSystem.isDirectory(sourcePath)) continue;
 
-      final nativePath = 'gameplay/stages/$id/$id.json';
-      addText(index, nativePath, Json.stringify(convertStage(id, source, modRoot, index)));
-      index.stageIds.push(id);
+        final id = Path.withoutExtension(file);
+        final source = parseJson(sourcePath);
+        if (source == null) continue;
+
+        final nativePath = 'gameplay/stages/$id/$id.json';
+
+        addText(index, nativePath, Json.stringify(convertStage(id, source, modRoot, index)));
+
+        if (!index.stageIds.contains(id)) index.stageIds.push(id);
+      }
+    }
+
+    // Psych also allows stages to be built entirely in Lua/HScript.
+    // Such stages still need a native registry entry so PlayState can load them.
+    final scriptRoots = [
+      stagesRoot,
+      Path.join([modRoot, 'scripts', 'stages'])
+    ];
+
+    for (scriptRoot in scriptRoots)
+    {
+      if (!FileSystem.isDirectory(scriptRoot)) continue;
+
+      for (file in sortedEntries(scriptRoot))
+      {
+        final extension = Path.extension(file).toLowerCase();
+
+        if (!['lua', 'hx', 'hscript'].contains(extension)) continue;
+
+        final id = Path.withoutExtension(file);
+
+        // A JSON stage already provides the registry entry.
+        if (index.stageIds.contains(id)) continue;
+
+        final nativePath = 'gameplay/stages/$id/$id.json';
+
+        // Build the equivalent of Psych's default/dummy stage data.
+        addText(index, nativePath, Json.stringify(convertStage(id, {}, modRoot, index)));
+
+        index.stageIds.push(id);
+      }
     }
   }
 
   static function convertStage(id:String, source:Dynamic, modRoot:String, index:PsychModContentIndex):Dynamic
   {
+    final stageDirectory = readString(source, ['directory']);
     final props:Array<Dynamic> = [];
     final sourceProps = arrayValue(Reflect.field(source, 'objects') ?? Reflect.field(source, 'sprites') ?? Reflect.field(source, 'props'));
     final isPixelStage = boolValue(Reflect.field(source, 'isPixelStage'), false);
@@ -495,17 +537,27 @@ class PsychModContentAdapter
 
     for (sourceProp in sourceProps)
     {
-      final image = readString(sourceProp, ['images', 'image', 'path', 'asset']);
+      final image = readString(sourceProp, [
+        'sprite',
+        'images',
+        'image',
+        'path',
+        'asset'
+      ]);
       if (image == null) continue;
 
-      final imagePath = findImage(modRoot, image);
+      final imagePath = findImage(modRoot, image, stageDirectory);
       if (imagePath == null) continue;
 
       final assetPath = 'gameplay/stages/$id/psych-prop-$propIndex';
       addImageAliases(index, assetPath, imagePath);
 
-      final position = numberArray(Reflect.field(sourceProp, 'position'), [0, 0]);
-      final scroll = numberArray(Reflect.field(sourceProp, 'scrollFactor'), [1, 1]);
+      final position = numberArray(Reflect.field(sourceProp, 'position'), [
+        numberValue(Reflect.field(sourceProp, 'x'), 0),
+        numberValue(Reflect.field(sourceProp, 'y'), 0)
+      ]);
+
+      final scroll = numberArray(Reflect.field(sourceProp, 'scrollFactor') ?? Reflect.field(sourceProp, 'scroll'), [1, 1]);
       final animations = convertAnimations(Reflect.field(sourceProp, 'animations'));
       final prop:Dynamic = {
         name: readString(sourceProp, ['name']) ?? 'psych-prop-$propIndex',
@@ -542,13 +594,13 @@ class PsychModContentAdapter
           zIndex: 0,
           scale: 1,
           position: boyfriend,
-          cameraOffsets: numberArray(Reflect.field(source, 'camera_boyfriend'), [-100, -100])
+          cameraOffsets: numberArray(Reflect.field(source, 'camera_boyfriend'), [0, 0])
         },
         dad: {
           zIndex: 0,
           scale: 1,
           position: opponent,
-          cameraOffsets: numberArray(Reflect.field(source, 'camera_opponent'), [100, -100])
+          cameraOffsets: numberArray(Reflect.field(source, 'camera_opponent'), [0, 0])
         },
         gf: {
           zIndex: 0,
@@ -557,7 +609,7 @@ class PsychModContentAdapter
           cameraOffsets: numberArray(Reflect.field(source, 'camera_girlfriend'), [0, 0])
         }
       },
-      cameraZoom: numberValue(Reflect.field(source, 'defaultZoom'), 1),
+      cameraZoom: numberValue(Reflect.field(source, 'defaultZoom'), 0.9),
       directory: 'shared'
     };
 
@@ -649,8 +701,7 @@ class PsychModContentAdapter
       d: change.timeSignatureDen,
       bt: change.beatTuplets
     }];
-    var stageId = readString(firstSong, ['stage']) ?? 'mainStage';
-    if (!index.stageIds.contains(stageId)) stageId = 'mainStage';
+    var stageId = readString(firstSong, ['stage']) ?? Constants.DEFAULT_STAGE;
 
     for (i in 0...convertedSources.length)
     {
@@ -810,23 +861,56 @@ class PsychModContentAdapter
     }
   }
 
-  static function findImage(modRoot:String, image:String):Null<String>
+  static function findImage(modRoot:String, image:String, ?directory:String):Null<String>
   {
     var stem = image.trim().replace('\\', '/');
+
     while (stem.startsWith('/'))
+    {
       stem = stem.substring(1);
+    }
+
     if (stem.startsWith('assets/')) stem = stem.substring('assets/'.length);
     if (stem.startsWith('images/')) stem = stem.substring('images/'.length);
+
     stem = Path.withoutExtension(stem);
 
-    final candidates = [
-      Path.join([modRoot, 'images', '$stem.png']),
-      Path.join([modRoot, '$stem.png'])
-    ];
+    var stageDirectory = directory == null ? '' : directory.trim().replace('\\', '/');
+
+    while (stageDirectory.startsWith('/'))
+    {
+      stageDirectory = stageDirectory.substring(1);
+    }
+
+    if (stageDirectory.startsWith('assets/')) stageDirectory = stageDirectory.substring('assets/'.length);
+    if (stageDirectory.startsWith('images/')) stageDirectory = stageDirectory.substring('images/'.length);
+
+    final candidates:Array<String> = [];
+
+    if (stageDirectory != '')
+    {
+      candidates.push(Path.join([modRoot, 'images', stageDirectory, '$stem.png']));
+      candidates.push(Path.join([
+        modRoot,
+        'assets',
+        'images',
+        stageDirectory,
+        '$stem.png'
+      ]));
+    }
+
+    candidates.push(Path.join([modRoot, 'images', '$stem.png']));
+    candidates.push(Path.join([modRoot, 'assets', 'images', '$stem.png']));
+    candidates.push(Path.join([modRoot, '$stem.png']));
+
     for (candidate in candidates)
     {
-      if (FileSystem.exists(candidate) && !FileSystem.isDirectory(candidate)) return candidate;
+      if (FileSystem.exists(candidate) && !FileSystem.isDirectory(candidate))
+      {
+        return candidate;
+      }
     }
+
     return null;
   }
 

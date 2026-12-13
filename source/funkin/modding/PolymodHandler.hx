@@ -188,17 +188,29 @@ class PolymodHandler
       for (modId in engineMods.keys()) nonVSliceModIds.push(modId);
     }
 
-    var skippedNonVSliceModIds:Array<String> = [];
-    var polymodModIds:Array<String> = modIds.filter((modId) ->
-    {
-      if (!nonVSliceModIds.contains(modId)) return true;
+    final hasEnabledPsychMods = ModManager.getEnabledPsychModDirectories().length > 0;
 
-      skippedNonVSliceModIds.push(modId);
-      return false;
-    });
+    var skippedNonVSliceModIds:Array<String> = [];
+    var polymodModIds:Array<String> = [];
+
+    if (hasEnabledPsychMods)
+    {
+      trace(' INFO '.info() + ' Psych mod detected. Polymod will initialize with base game assets only.');
+    }
+    else
+    {
+      polymodModIds = modIds.filter((modId) ->
+      {
+        if (!nonVSliceModIds.contains(modId)) return true;
+
+        skippedNonVSliceModIds.push(modId);
+        return false;
+      });
+    }
+
     if (skippedNonVSliceModIds.length > 0)
     {
-      trace('Skipping non-V-Slice mods in Polymod load: ${skippedNonVSliceModIds.join(', ')}');
+      trace(' WARNING '.warning() + ' Skipping non-V-Slice mods in Polymod load: ${skippedNonVSliceModIds.join(', ')}');
     }
 
     #if sys

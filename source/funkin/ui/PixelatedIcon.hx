@@ -1,5 +1,6 @@
 package funkin.ui;
 
+import funkin.data.character.CharacterRegistry;
 import funkin.graphics.FunkinSprite;
 import funkin.assets.Paths;
 import funkin.assets.Assets;
@@ -46,30 +47,48 @@ class PixelatedIcon extends FunkinSprite
     if (this.char == char) return;
 
     var charPath:String = 'ui/freeplay/characters/';
-
-    var charIDParts:Array<String> = char.split('-');
     var iconName:String = '';
     var lastValidIconName:String = '';
-    for (i in 0...charIDParts.length)
-    {
-      iconName += charIDParts[i];
 
-      if (Paths.image(charPath + '${iconName}', false).exists())
-      {
-        lastValidIconName = iconName;
-      }
-      else if (Paths.image('gameplay/characters/$char/$iconName', false).exists())
-      {
-        charPath = 'gameplay/characters/$char/';
-        lastValidIconName = iconName;
-      }
-      else if (Paths.image('images/icons/$iconName', false).exists()) // Psych intergration
+    // Prefer the character's Psych health icon if available.
+    final healthIconId = CharacterRegistry.instance.fetchCharacterData(char)?.healthIcon?.id;
+
+    if (healthIconId != null && healthIconId != '')
+    {
+      final psychIconName = healthIconId.startsWith('icon-') ? healthIconId : 'icon-$healthIconId';
+
+      if (Paths.image('images/icons/$psychIconName', false).exists())
       {
         charPath = 'images/icons/';
-        lastValidIconName = iconName;
+        lastValidIconName = psychIconName;
       }
+    }
 
-      if (i < charIDParts.length - 1) iconName += '-';
+    // Use the default search if a psych icon isn't your fancy
+    if (lastValidIconName == '')
+    {
+      var charIDParts:Array<String> = char.split('-');
+      for (i in 0...charIDParts.length)
+      {
+        iconName += charIDParts[i];
+
+        if (Paths.image(charPath + '${iconName}', false).exists())
+        {
+          lastValidIconName = iconName;
+        }
+        else if (Paths.image('images/icons/$iconName', false).exists()) // Psych intergration
+        {
+          charPath = 'images/icons/';
+          lastValidIconName = iconName;
+        }
+        else if (Paths.image('gameplay/characters/$char/$iconName', false).exists())
+        {
+          charPath = 'gameplay/characters/$char/';
+          lastValidIconName = iconName;
+        }
+
+        if (i < charIDParts.length - 1) iconName += '-';
+      }
     }
 
     charPath += '${lastValidIconName}';

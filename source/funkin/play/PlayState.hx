@@ -2125,9 +2125,18 @@ class PlayState extends MusicBeatSubState
             }
           };
 
-          if (event.eventKind != 'PsychEvent')
+          if (
+            event.eventKind == 'PsychEvent'
+            || event.eventKind == ''
+            || event.eventKind == ' '
+          ) // Assume blank is a psych thing, because people are weird like that apparently
           {
-            var eventEvent:SongEventScriptEvent = SongEventScriptEvent.get(event);
+            var eventEvent:PsychEventScriptEvent = PsychEventScriptEvent.get(
+              event.getString('name') ?? '',
+              event.getString('value1') ?? '',
+              event.getString('value2') ?? '',
+              event.time
+            );
             dispatchEvent(eventEvent, false);
 
             // Calling event.cancelEvent() skips the event. Neat!
@@ -2137,14 +2146,9 @@ class PlayState extends MusicBeatSubState
             }
             eventEvent.finish();
           }
-          else if (event.eventKind == 'PsychEvent')
+          else if (event.eventKind != 'PsychEvent')
           {
-            var eventEvent:PsychEventScriptEvent = PsychEventScriptEvent.get(
-              event.getString('name') ?? '',
-              event.getString('value1') ?? '',
-              event.getString('value2') ?? '',
-              event.time
-            );
+            var eventEvent:SongEventScriptEvent = SongEventScriptEvent.get(event);
             dispatchEvent(eventEvent, false);
 
             // Calling event.cancelEvent() skips the event. Neat!

@@ -357,12 +357,25 @@ class PsychScriptRuntime
   {
     final result:Array<String> = [];
     final songId = state.currentSong?.id ?? '';
-    final stageId = state.currentChart?.stage ?? '';
+    final stageId = state.currentStageId;
     final characterIds:Array<String> = [
       state.currentChart?.characters?.player ?? '',
       state.currentChart?.characters?.opponent ?? '',
       state.currentChart?.characters?.girlfriend ?? ''
     ].filter((id) -> id.trim() != '');
+    final psychEventNames:Array<String> = [];
+
+    for (event in state.currentChart?.getEvents() ?? [])
+    {
+      if (event.eventKind != 'PsychEvent') continue;
+
+      final eventName = (event.getString('name') ?? '').trim();
+
+      if (eventName.length > 0 && !psychEventNames.contains(eventName))
+      {
+        psychEventNames.push(eventName);
+      }
+    }
 
     for (modId in ModManager.getEnabledPsychModDirectories())
     {
@@ -370,6 +383,29 @@ class PsychScriptRuntime
       final pack = ModManager.getPack(modId);
       final runsGlobally:Dynamic = pack != null ? Reflect.field(pack, 'runsGlobally') : null;
       final scriptsRoot = findDirectory(modRoot, 'scripts');
+      final customEventsRoot = findDirectory(modRoot, 'custom_events');
+
+      if (customEventsRoot != null)
+      {
+        for (eventName in psychEventNames)
+        {
+          appendNamedScripts(result, customEventsRoot, eventName);
+        }
+      }
+
+      // Also support scripts/custom_events for mods using that layout.
+      if (scriptsRoot != null)
+      {
+        final scriptCustomEventsRoot = findDirectory(scriptsRoot, 'custom_events');
+
+        if (scriptCustomEventsRoot != null)
+        {
+          for (eventName in psychEventNames)
+          {
+            appendNamedScripts(result, scriptCustomEventsRoot, eventName);
+          }
+        }
+      }
 
       if (runsGlobally != false && scriptsRoot != null) appendScripts(result, scriptsRoot, false);
 
