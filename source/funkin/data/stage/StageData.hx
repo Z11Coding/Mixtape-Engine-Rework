@@ -82,7 +82,8 @@ class StageData implements ISerializable
    * @param pretty Whether to output JSON with clean spacing/formatting.
    * @return A JSON string containing this object's data.
    */
-  public function serialize(pretty:Bool = true, ?params:json2object.JsonWriterParams):String
+  public function serialize(pretty:Bool = true,
+    ?params:json2object.JsonWriterParams):String
   {
     // Update generatedBy and version before writing.
     updateVersionToLatest();
@@ -255,6 +256,20 @@ typedef StageDataProp =
    */
   @:optional
   var atlasSettings:TextureAtlasData;
+
+  /**
+   * For Psych Compatibility.
+   * If a prop is animated
+   */
+  @:optional @:default(false)
+  var isAnimated:Bool;
+
+  /**
+   * For Psych Compatibility.
+   * I'm not actually sure what this does, but i'm adding it just in case
+   */
+  @:optional @:default(3)
+  var psychFilters:Int;
 };
 
 typedef TextureAtlasData =

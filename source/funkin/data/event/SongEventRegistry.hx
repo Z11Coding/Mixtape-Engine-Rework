@@ -339,7 +339,7 @@ class SongEventRegistry
   {
     var eventId:String = data.eventKind;
 
-    if (eventId == 'PsychEvent')
+    if (eventId == 'PsychEvent' || eventId.trim().length == 0)
     {
       data.isPsychEvent = true;
       eventId = (data.getString('name') ?? '').trim();
@@ -398,7 +398,7 @@ class SongEventRegistry
     {
       funkin.modding.ScriptGuard.run(eventHandler, 'the "${eventHandler.id}" song event', () -> eventHandler.handleEvent(data));
     }
-    else
+    else if (!data.isPsychEvent)
     {
       PlayState.instance?.psychScriptRuntime?.call(
         'onEvent',

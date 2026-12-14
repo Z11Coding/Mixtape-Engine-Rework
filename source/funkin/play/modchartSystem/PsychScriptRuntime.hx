@@ -441,19 +441,48 @@ class PsychScriptRuntime
         final charactersRoot = findDirectory(modRoot, 'characters');
         if (charactersRoot != null) appendNamedScripts(result, charactersRoot, characterId);
       }
-
-      if (Reflect.field(pack, modRoot) != false)
-      {
-        // Force Load all event and note type scripts for now
-        final eventsRoot = findDirectory(modRoot, 'custom_events');
-        if (eventsRoot != null) appendScripts(result, eventsRoot, false);
-
-        final notetypesRoot = findDirectory(modRoot, 'custom_notetypes');
-        if (notetypesRoot != null) appendScripts(result, notetypesRoot, false);
-      }
     }
 
     return result;
+  }
+
+  public function ensureCustomEventScriptLoaded(eventName:String):Void
+  {
+    #if sys
+    if (eventName == null || eventName.trim() == '') return;
+
+    for (modId in ModManager.getEnabledPsychModDirectories())
+    {
+      final modRoot = Path.join([ModManager.MOD_FOLDER, modId]);
+      final scriptsToLoad:Array<String> = [];
+
+      // Standard Psych custom_events directory.
+      final customEventsRoot = findDirectory(modRoot, 'custom_events');
+
+      if (customEventsRoot != null)
+      {
+        appendNamedScripts(scriptsToLoad, customEventsRoot, eventName);
+      }
+
+      // Also support scripts/custom_events.
+      final scriptsRoot = findDirectory(modRoot, 'scripts');
+
+      if (scriptsRoot != null)
+      {
+        final nestedEventsRoot = findDirectory(scriptsRoot, 'custom_events');
+
+        if (nestedEventsRoot != null)
+        {
+          appendNamedScripts(scriptsToLoad, nestedEventsRoot, eventName);
+        }
+      }
+
+      for (scriptPath in scriptsToLoad)
+      {
+        addScript(scriptPath);
+      }
+    }
+    #end
   }
 
   function appendNamedScripts(result:Array<String>, directory:String, name:String):Void

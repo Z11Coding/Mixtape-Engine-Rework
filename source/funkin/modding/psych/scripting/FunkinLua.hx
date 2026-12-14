@@ -46,6 +46,7 @@ import funkin.modding.psych.scripting.ModchartAnimateSprite;
 import funkin.modding.psych.scripting.ModchartPerspectiveSprite;
 import funkin.modding.psych.scripting.ModchartSprite;
 import funkin.util.Constants;
+import funkin.play.character.BaseCharacter.CharacterType;
 #if sys
 import sys.FileSystem;
 import sys.io.File;
@@ -1469,7 +1470,7 @@ class FunkinLua
 
     if (game != null)
     {
-      registerPlayStateBindings(game);
+      addPlayStateCallbacks(game);
     }
 
     for (name => func in customFunctions)
@@ -1520,7 +1521,7 @@ class FunkinLua
     call('onCreate', []);
   }
 
-  function registerPlayStateBindings(game:PlayState):Void
+  function addPlayStateCallbacks(game:PlayState):Void
   {
     final chart = game.currentChart;
     set('curBpm', Conductor.instance.bpm);
@@ -1546,13 +1547,180 @@ class FunkinLua
     set('curStep', Conductor.instance.currentStep);
     set('curBeat', Conductor.instance.currentBeat);
     set('songPosition', Conductor.instance.songPosition);
+    set('seenCutscene', game.isInCutscene);
+    set('hasVocals', (game.vocals != null));
+
+    set('curSection', Conductor.instance.currentMeasure);
+    set('curBeat', Conductor.instance.currentBeat);
+    set('curStep', Conductor.instance.currentStep);
+    set('curDecBeat', Conductor.instance.beatLengthMs);
+    set('curDecStep', Conductor.instance.stepLengthMs);
+
+    set('deaths', PlayState.instance.deathCounter);
+    set('inGameOver', game.isPlayerDying);
+
+    #if FLX_PITCH
+    set('playbackRate', game.playbackRate);
+    #else
+    set('playbackRate', 1);
+    #end
+
+    set('botPlay', game.isBotPlayMode);
+    set('practice', game.isPracticeMode);
+
+    set('boyfriendName', game.currentStage?.getBoyfriend() != null ? game.currentStage?.getBoyfriend()?.characterId : chart?.characters?.player);
+    set('dadName', game.currentStage?.getDad() != null ? game.currentStage?.getDad()?.characterId : chart?.characters?.opponent);
+    set('gfName', game.currentStage?.getGirlfriend() != null ? game.currentStage?.getGirlfriend()?.characterId : chart?.characters?.girlfriend);
 
     Lua_helper.add_callback(lua, 'getHealth', function() return game.health);
     Lua_helper.add_callback(lua, 'setHealth', function(value:Float = 1) game.health = value);
     Lua_helper.add_callback(lua, 'addHealth', function(value:Float = 0) game.health += value);
+    Lua_helper.add_callback(lua, "damage", function(value:Float = 0, ?lethal:Bool = true, ?causeOfDeath:String = null)
+    {
+      // Calculate potential new health value
+      var newHealth = game.health - value;
+
+      // Check if damage would be lethal
+      if (lethal && newHealth <= 0)
+      {
+        // Set cause of death if provided
+        if (causeOfDeath != null && causeOfDeath.trim() != "")
+        {
+          funkin.data.COD.setCOD(null, causeOfDeath);
+        }
+        else
+        {
+          funkin.data.COD.setCOD(null, 'Took lethal damage. (${scriptName})');
+        }
+
+        // Apply damage and trigger death
+        game.health = newHealth;
+        // game.doDeathCheck(true);
+      }
+      else if (!lethal)
+      {
+        // Non-lethal damage: don't let health go below a small positive value
+        game.health = Math.max(newHealth, 0.001);
+      }
+      else
+      {
+        // Normal damage that could be lethal but health won't drop to 0 or below
+        game.health = newHealth;
+      }
+    });
+
+    Lua_helper.add_callback(lua, "addCharacterToList", function(name:String, type:String)
+    {
+      var charType:CharacterType = OTHER;
+      switch (type.toLowerCase())
+      {
+        case 'dad':
+          charType = DAD;
+        case 'gf' | 'girlfriend':
+          charType = GF;
+        default:
+          charType = BF;
+      }
+      game.currentStage.preloadCharacter(name, charType);
+    });
+
+    // others
+    Lua_helper.add_callback(lua, "triggerEvent", function(name:String, ?value1:String = '', ?value2:String = '')
+    {
+      game.triggerEvent(name, value1, value2, Conductor.instance.songPosition);
+      // trace('Triggered event: ' + name + ', ' + value1 + ', ' + value2);
+      return true;
+    });
+
+    Lua_helper.add_callback(lua, "startCountdown", function()
+    {
+      game.startCountdown();
+      return true;
+    });
+    Lua_helper.add_callback(lua, "endSong", function()
+    {
+      game.endSong();
+      return true;
+    });
+    Lua_helper.add_callback(lua, "restartSong", function(?skipTransition:Bool = false)
+    {
+      game.needsReset = true;
+      return true;
+    });
+
+    Lua_helper.add_callback(lua, "setCameraFollowPoint", function(x:Float, y:Float) game.cameraFollowPoint.setPosition(x, y));
+    Lua_helper.add_callback(lua, "addCameraFollowPoint", function(?x:Float = 0, ?y:Float = 0)
+    {
+      game.cameraFollowPoint.x += x;
+      game.cameraFollowPoint.y += y;
+    });
+    Lua_helper.add_callback(lua, "getCameraFollowX", () -> game.cameraFollowPoint.x);
+    Lua_helper.add_callback(lua, "getCameraFollowY", () -> game.cameraFollowPoint.y);
+
+    Lua_helper.add_callback(lua, "characterDance", function(character:String)
+    {
+      switch (character.toLowerCase())
+      {
+        case 'dad':
+          game.currentStage?.getDad()?.dance(true);
+        case 'gf' | 'girlfriend':
+          if (game.currentStage?.getGirlfriend() != null) game.currentStage?.getGirlfriend()?.dance(true);
+        default:
+          game.currentStage?.getBoyfriend()?.dance(true);
+      }
+    });
+
     Lua_helper.add_callback(lua, 'addScore', function(value:Float = 0) game.songScore += value);
     Lua_helper.add_callback(lua, 'setScore', function(value:Float = 0) game.songScore = value);
     Lua_helper.add_callback(lua, 'getSongPosition', function() return Conductor.instance.songPosition);
+
+    Lua_helper.add_callback(lua, "startDialogue", function(dialogueFile:String, ?music:String = null)
+    {
+      PlayState.instance.startConversation(dialogueFile);
+      // if (music != null) FlxG.sound.play(Paths.music(music), 1, true);
+      return true;
+    });
+
+    Lua_helper.add_callback(
+      lua,
+      "startVideo",
+      function(videoFile:String, ?canSkip:Bool = true, ?forMidSong:Bool = false, ?shouldLoop:Bool = false, ?playOnLoad:Bool = true)
+      {
+        #if VIDEOS_ALLOWED
+        var videoPath = Paths.video(videoFile);
+        if (!videoPath.exists())
+        {
+          FunkinLua.luaTrace('startVideo: Video file not found: $videoFile', false, false, FlxColor.RED);
+          return false;
+        }
+
+        var video = new VideoSprite(Assets.getPath(videoPath), forMidSong, canSkip, shouldLoop);
+        game.isInCutscene = !forMidSong;
+        if (!forMidSong)
+        {
+          video.finishCallback = function()
+          {
+            game.isInCutscene = false;
+            if (game.isSongEnd) game.endSong(true);
+            else if (game.isInCountdown) game.startCountdown();
+          };
+        }
+        game.add(video);
+        if (playOnLoad) video.play();
+        return true;
+        #else
+        PlayState.instance.isInCutscene = true;
+        new FlxTimer().start(0.1, function(tmr:FlxTimer)
+        {
+          PlayState.instance.isInCutscene = false;
+          if (game.isSongEnd) game.endSong();
+          else
+            game.startCountdown();
+        });
+        return true;
+        #end
+      }
+    );
   }
 
   // main

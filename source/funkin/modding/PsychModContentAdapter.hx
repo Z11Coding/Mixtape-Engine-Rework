@@ -531,54 +531,99 @@ class PsychModContentAdapter
   {
     final stageDirectory = readString(source, ['directory']);
     final props:Array<Dynamic> = [];
-    final sourceProps = arrayValue(Reflect.field(source, 'objects') ?? Reflect.field(source, 'sprites') ?? Reflect.field(source, 'props'));
     final isPixelStage = boolValue(Reflect.field(source, 'isPixelStage'), false);
     var propIndex = 0;
 
-    for (sourceProp in sourceProps)
+    final sourceObjects = arrayValue(Reflect.field(source, 'objects') ?? Reflect.field(source, 'sprites') ?? Reflect.field(source, 'props'));
+    final hasPsychObjectLayout = Std.isOfType(Reflect.field(source, 'objects'), Array) && sourceObjects.length > 0;
+
+    var boyfriendZIndex:Null<Int> = null;
+    var opponentZIndex:Null<Int> = null;
+    var girlfriendZIndex:Null<Int> = null;
+
+    for (objectIndex in 0...sourceObjects.length)
     {
-      final image = readString(sourceProp, [
-        'sprite',
-        'images',
-        'image',
-        'path',
-        'asset'
-      ]);
-      if (image == null) continue;
+      final sourceProp = sourceObjects[objectIndex];
+      final type = readString(sourceProp, ['type']) ?? (readString(sourceProp, ['image']) != null ? 'sprite' : '');
 
-      final imagePath = findImage(modRoot, image, stageDirectory);
-      if (imagePath == null) continue;
+      switch (type)
+      {
+        case 'boyfriend' | 'boyfriendGroup':
+          boyfriendZIndex ??= objectIndex;
 
-      final assetPath = 'gameplay/stages/$id/psych-prop-$propIndex';
-      addImageAliases(index, assetPath, imagePath);
+        case 'dad' | 'dadGroup':
+          opponentZIndex ??= objectIndex;
 
-      final position = numberArray(Reflect.field(sourceProp, 'position'), [
-        numberValue(Reflect.field(sourceProp, 'x'), 0),
-        numberValue(Reflect.field(sourceProp, 'y'), 0)
-      ]);
+        case 'gf' | 'gfGroup':
+          girlfriendZIndex ??= objectIndex;
 
-      final scroll = numberArray(Reflect.field(sourceProp, 'scrollFactor') ?? Reflect.field(sourceProp, 'scroll'), [1, 1]);
-      final animations = convertAnimations(Reflect.field(sourceProp, 'animations'));
-      final prop:Dynamic = {
-        name: readString(sourceProp, ['name']) ?? 'psych-prop-$propIndex',
-        assetPath: assetPath,
-        position: position,
-        zIndex: intValue(Reflect.field(sourceProp, 'zIndex'), propIndex),
-        isPixel: isPixelStage || !boolValue(Reflect.field(sourceProp, 'antialiasing'), true),
-        flipX: boolValue(Reflect.field(sourceProp, 'flipX'), false),
-        flipY: boolValue(Reflect.field(sourceProp, 'flipY'), false),
-        scale: Reflect.field(sourceProp, 'scale') ?? 1,
-        alpha: numberValue(Reflect.field(sourceProp, 'alpha'), 1),
-        scroll: scroll,
-        angle: numberValue(Reflect.field(sourceProp, 'angle'), 0),
-        blend: '',
-        color: '#FFFFFF',
-        animType: 'sparrow',
-        animations: animations,
-        startingAnimation: animations.length > 0 ? animations[0].name : null
-      };
-      props.push(prop);
-      propIndex++;
+        case 'square':
+          var color = readString(sourceProp, ['color']) ?? 'FFFFFF';
+          if (!color.startsWith('#')) color = '#$color';
+
+          props.push({
+            name: readString(sourceProp, ['name']) ?? 'psych-prop-$objectIndex',
+            assetPath: color,
+            position: numberArray(Reflect.field(sourceProp, 'position'), [
+              numberValue(Reflect.field(sourceProp, 'x'), 0),
+              numberValue(Reflect.field(sourceProp, 'y'), 0)
+            ]),
+            zIndex: objectIndex,
+            isPixel: true,
+            scale: Reflect.field(sourceProp, 'scale') ?? [1, 1],
+            alpha: numberValue(Reflect.field(sourceProp, 'alpha'), 1),
+            scroll: numberArray(Reflect.field(sourceProp, 'scroll'), [1, 1]),
+            angle: numberValue(Reflect.field(sourceProp, 'angle'), 0),
+            color: '#FFFFFF',
+            blend: '',
+            animType: 'sparrow',
+            animations: [],
+            startingAnimation: null,
+            isAnimated: false,
+            psychFilters: intValue(Reflect.field(sourceProp, 'filters'), 3)
+          });
+
+        case 'sprite' | 'animatedSprite':
+          final image = readString(sourceProp, ['image']);
+          if (image == null) continue;
+
+          final imagePath = findImage(modRoot, image, stageDirectory);
+          if (imagePath == null) continue;
+
+          final assetPath = 'gameplay/stages/$id/psych-prop-$objectIndex';
+          addImageAliases(index, assetPath, imagePath);
+
+          final animations = convertAnimations(Reflect.field(sourceProp, 'animations'));
+
+          final isAnimated = type == 'animatedSprite';
+
+          props.push({
+            name: readString(sourceProp, ['name']) ?? 'psych-prop-$objectIndex',
+            assetPath: assetPath,
+            position: numberArray(Reflect.field(sourceProp, 'position'), [
+              numberValue(Reflect.field(sourceProp, 'x'), 0),
+              numberValue(Reflect.field(sourceProp, 'y'), 0)
+            ]),
+            zIndex: objectIndex,
+            isPixel: isPixelStage || !boolValue(Reflect.field(sourceProp, 'antialiasing'), true),
+            flipX: boolValue(Reflect.field(sourceProp, 'flipX'), false),
+            flipY: boolValue(Reflect.field(sourceProp, 'flipY'), false),
+            scale: Reflect.field(sourceProp, 'scale') ?? [1, 1],
+            alpha: numberValue(Reflect.field(sourceProp, 'alpha'), 1),
+            scroll: numberArray(Reflect.field(sourceProp, 'scroll'), [1, 1]),
+            angle: numberValue(Reflect.field(sourceProp, 'angle'), 0),
+            color: normalizePsychColor(readString(sourceProp, ['color']) ?? 'FFFFFF'),
+            blend: '',
+            animType: isAnimated ? detectAnimationType(imagePath) : 'sparrow',
+            animations: animations,
+            startingAnimation: isAnimated ? (readString(sourceProp, ['firstAnimation']) ?? (animations.length > 0 ? animations[0].name : null)) : null,
+            isAnimated: isAnimated,
+            psychFilters: intValue(Reflect.field(sourceProp, 'filters'), 3)
+          });
+
+        default:
+          // Unknown object type. Leave it out rather than treating it as a sprite.
+      }
     }
 
     final boyfriend = numberArray(Reflect.field(source, 'boyfriend'), [770, 100]);
@@ -591,22 +636,24 @@ class PsychModContentAdapter
       props: props,
       characters: {
         bf: {
-          zIndex: 0,
+          zIndex: boyfriendZIndex ?? (hasPsychObjectLayout ? 0 : 2),
           scale: 1,
           position: boyfriend,
-          cameraOffsets: numberArray(Reflect.field(source, 'camera_boyfriend'), [0, 0])
-        },
+          cameraOffsets: numberArray(Reflect.field(source, 'camera_boyfriend'), [0, 0]),
+          alpha: !hasPsychObjectLayout || boyfriendZIndex != null ? 1 : 0},
         dad: {
-          zIndex: 0,
+          zIndex: opponentZIndex ?? (hasPsychObjectLayout ? 0 : 1),
           scale: 1,
           position: opponent,
-          cameraOffsets: numberArray(Reflect.field(source, 'camera_opponent'), [0, 0])
-        },
+          cameraOffsets: numberArray(Reflect.field(source, 'camera_opponent'), [0, 0]),
+          alpha: !hasPsychObjectLayout || opponentZIndex != null ? 1 : 0},
         gf: {
-          zIndex: 0,
+          zIndex: girlfriendZIndex ?? 0,
           scale: 1,
           position: girlfriend,
-          cameraOffsets: numberArray(Reflect.field(source, 'camera_girlfriend'), [0, 0])
+          cameraOffsets: numberArray(Reflect.field(source, 'camera_girlfriend'), [0, 0]),
+          scroll: [0.95, 0.95],
+          alpha: (!hideGirlfriend && (!hasPsychObjectLayout || girlfriendZIndex != null)) ? 1 : 0
         }
       },
       cameraZoom: numberValue(Reflect.field(source, 'defaultZoom'), 0.9),
@@ -614,6 +661,23 @@ class PsychModContentAdapter
     };
 
     return result;
+  }
+
+  static function normalizePsychColor(color:String):String
+  {
+    return color.startsWith('#') ? color : '#$color';
+  }
+
+  static function detectAnimationType(imagePath:String):String
+  {
+    final base = Path.withoutExtension(imagePath);
+
+    // Match Psych 1.0.4's atlas selection order.
+    if (FileSystem.exists('$base.xml')) return 'sparrow';
+    if (FileSystem.exists('$base.json')) return 'texturepacker';
+    if (FileSystem.exists('$base.txt')) return 'packer';
+
+    return 'sparrow';
   }
 
   static function convertAnimations(value:Dynamic):Array<Dynamic>
@@ -624,13 +688,23 @@ class PsychModContentAdapter
       final name = readString(animation, ['anim', 'name']);
       final prefix = readString(animation, ['name', 'anim', 'prefix']);
       if (name == null || prefix == null) continue;
-      result.push({
+
+      final item:Dynamic = {
         name: name,
         prefix: prefix,
         frameRate: intValue(Reflect.field(animation, 'fps'), 24),
         looped: boolValue(Reflect.field(animation, 'loop'), false),
         offsets: numberArray(Reflect.field(animation, 'offsets'), [0, 0])
-      });
+      };
+
+      final indices = arrayValue(Reflect.field(animation, 'indices'));
+
+      if (indices.length > 0)
+      {
+        item.frameIndices = indices.map((value) -> intValue(value, 0));
+      }
+
+      result.push(item);
     }
     return result;
   }
@@ -893,8 +967,8 @@ class PsychModContentAdapter
       candidates.push(Path.join([
         modRoot,
         'assets',
-        'images',
         stageDirectory,
+        'images',
         '$stem.png'
       ]));
     }
@@ -917,8 +991,15 @@ class PsychModContentAdapter
   static function addImageAliases(index:PsychModContentIndex, assetBase:String, sourcePng:String):Void
   {
     addSource(index, '$assetBase.png', sourcePng);
-    final sourceXml = Path.withoutExtension(sourcePng) + '.xml';
-    if (FileSystem.exists(sourceXml)) addSource(index, '$assetBase.xml', sourceXml);
+    for (extension in ['xml', 'json', 'txt'])
+    {
+      final sidecar = Path.withoutExtension(sourcePng) + '.$extension';
+
+      if (FileSystem.exists(sidecar))
+      {
+        addSource(index, '$assetBase.$extension', sidecar);
+      }
+    }
   }
 
   static function addText(index:PsychModContentIndex, assetPath:String, text:String):Void

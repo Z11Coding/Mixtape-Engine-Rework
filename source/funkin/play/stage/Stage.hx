@@ -23,6 +23,7 @@ import funkin.util.SortUtil;
 import funkin.util.assets.FlxAnimationUtil;
 import funkin.graphics.FunkinSprite;
 import funkin.group.FunkinGroup;
+import flixel.graphics.frames.FlxAtlasFrames;
 //
 // ~PATHS~
 //
@@ -154,7 +155,7 @@ class Stage extends FlxSpriteGroup implements IPlayStateScriptedClass implements
 
     for (dataProp in _data.props)
     {
-      appendAtlasData(dataProp.assetPath, dataProp.animType);
+      if (shouldShowPsychProp(dataProp)) appendAtlasData(dataProp.assetPath, dataProp.animType);
     }
 
     return results;
@@ -245,10 +246,11 @@ class Stage extends FlxSpriteGroup implements IPlayStateScriptedClass implements
 
     for (dataProp in _data.props)
     {
+      if (shouldShowPsychProp(dataProp)) continue;
       log('Placing prop ${dataProp.name} (${dataProp.assetPath})');
 
       var isSolidColor = dataProp.assetPath.startsWith('#');
-      var isAnimated = dataProp.animations.length > 0;
+      final isAnimated = dataProp.isAnimated || dataProp.animations.length > 0;
 
       var propSprite:StageProp;
       if (dataProp.danceEvery != 0 || isAnimated)
@@ -270,6 +272,12 @@ class Stage extends FlxSpriteGroup implements IPlayStateScriptedClass implements
           case 'animateatlas':
             var atlasPath:String = funkin.assets.Paths.formatRelative(dataProp.assetPath, 'gameplay/stages/$id');
             propSprite.loadTextureAtlas(atlasPath, null, cast dataProp.atlasSettings);
+          case 'texturepacker':
+            var assetPath:String = funkin.assets.Paths.formatRelative(dataProp.assetPath, 'gameplay/stages/$id');
+            propSprite.frames = FlxAtlasFrames.fromTexturePackerJson(
+              Assets.getFlxGraphic(Paths.image(assetPath, false)),
+              Assets.getText(Paths.json(assetPath, false))
+            );
           default: // 'sparrow'
             var sparrowPath:String = funkin.assets.Paths.formatRelative(dataProp.assetPath, 'gameplay/stages/$id', Constants.EXT_IMAGE);
             propSprite.loadSparrow(sparrowPath);
@@ -419,6 +427,22 @@ class Stage extends FlxSpriteGroup implements IPlayStateScriptedClass implements
       prop.name = name;
     }
     this.add(prop);
+  }
+
+  static function shouldShowPsychProp(dataProp:StageDataProp):Bool
+  {
+    final filters = dataProp.psychFilters;
+
+    if ((filters & 4) == 4)
+    {
+      if (!PlayStatePlaylist.isStoryMode) return false;
+    }
+    else if ((filters & 8) == 8)
+    {
+      if (PlayStatePlaylist.isStoryMode) return false;
+    }
+
+    return true;
   }
 
   /**

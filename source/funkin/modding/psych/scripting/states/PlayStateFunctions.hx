@@ -13,6 +13,7 @@ import flixel.util.FlxTimer;
 import llua.Lua;
 import llua.Lua.Lua_helper;
 import llua.State;
+import funkin.play.character.BaseCharacter.CharacterType;
 
 class PlayStateFunctions
 {
@@ -101,15 +102,9 @@ class PlayStateFunctions
         funk.set('defaultGirlfriendX', game.GF_X);
         funk.set('defaultGirlfriendY', game.GF_Y); */
 
-      funk.set(
-        'boyfriendName',
-        game.currentStage?.getBoyfriend() != null ? game.currentStage?.getBoyfriend()?.characterId : chart?.characters?.player
-      );
+      funk.set('boyfriendName', game.currentStage?.getBoyfriend() != null ? game.currentStage?.getBoyfriend()?.characterId : chart?.characters?.player);
       funk.set('dadName', game.currentStage?.getDad() != null ? game.currentStage?.getDad()?.characterId : chart?.characters?.opponent);
-      funk.set(
-        'gfName',
-        game.currentStage?.getGirlfriend() != null ? game.currentStage?.getGirlfriend()?.characterId : chart?.characters?.girlfriend
-      );
+      funk.set('gfName', game.currentStage?.getGirlfriend() != null ? game.currentStage?.getGirlfriend()?.characterId : chart?.characters?.girlfriend);
 
       // Noteskin/Splash
       /*funk.set('noteSkin', ClientPrefs.data.noteSkin);
@@ -187,26 +182,28 @@ class PlayStateFunctions
     });
     Lua_helper.add_callback(lua, "getHealth", function() return game.health);
 
-    /*Lua_helper.add_callback(lua, "addCharacterToList", function(name:String, type:String)
+    Lua_helper.add_callback(lua, "addCharacterToList", function(name:String, type:String)
+    {
+      var charType:CharacterType = OTHER;
+      switch (type.toLowerCase())
       {
-        var charType:Int = 0;
-        switch (type.toLowerCase())
-        {
-          case 'dad':
-            charType = 1;
-          case 'gf' | 'girlfriend':
-            charType = 2;
-        }
-        game.addCharacterToList(name, charType);
-      });
+        case 'dad':
+          charType = DAD;
+        case 'gf' | 'girlfriend':
+          charType = GF;
+        default:
+          charType = BF;
+      }
+      game.currentStage.preloadCharacter(name, charType);
+    });
 
-      // others
-      Lua_helper.add_callback(lua, "triggerEvent", function(name:String, ?value1:String = '', ?value2:String = '')
-        {
-          game.triggerEvent(name, value1, value2, Conductor.songPosition);
-          // trace('Triggered event: ' + name + ', ' + value1 + ', ' + value2);
-          return true;
-    });*/
+    // others
+    Lua_helper.add_callback(lua, "triggerEvent", function(name:String, ?value1:String = '', ?value2:String = '')
+    {
+      game.triggerEvent(name, value1, value2, Conductor.instance.songPosition);
+      // trace('Triggered event: ' + name + ', ' + value1 + ', ' + value2);
+      return true;
+    });
 
     Lua_helper.add_callback(lua, "startCountdown", function()
     {

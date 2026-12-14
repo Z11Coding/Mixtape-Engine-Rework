@@ -1960,6 +1960,35 @@ class PlayState extends MusicBeatSubState
     #end
   }
 
+  public function triggerEvent(eventName:String, value1:String, value2:String, strumTime:Float):Void
+  {
+    // Build a normal Psych-compatible event.
+    final eventData = new SongEventData(strumTime, 'PsychEvent', {
+      name: eventName,
+      value1: value1,
+      value2: value2
+    });
+
+    eventData.isPsychEvent = true;
+
+    // Make sure a matching custom_events script is available,
+    // even if the event wasn't included in the chart.
+    psychScriptRuntime?.ensureCustomEventScriptLoaded(eventName);
+
+    // Notify scripts using the normal Psych onEvent callback.
+    final psychEvent = PsychEventScriptEvent.get(eventName, value1, value2, strumTime);
+
+    dispatchEvent(psychEvent, false);
+
+    // Execute the registered native event handler, if one exists.
+    if (!psychEvent.eventCanceled)
+    {
+      SongEventRegistry.handleEvent(eventData);
+    }
+
+    psychEvent.finish();
+  }
+
   /**
    * Pause the game.
    * @param mode Which set of pause menu options to display (distinguishes between standard, charting, and cutscene)
