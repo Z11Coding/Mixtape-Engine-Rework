@@ -380,6 +380,7 @@ class PsychScriptRuntime
     for (modId in ModManager.getEnabledPsychModDirectories())
     {
       final modRoot = Path.join([ModManager.MOD_FOLDER, modId]);
+      final modRoot = modRoot;
       final pack = ModManager.getPack(modId);
       final runsGlobally:Dynamic = pack != null ? Reflect.field(pack, 'runsGlobally') : null;
       final scriptsRoot = findDirectory(modRoot, 'scripts');
@@ -433,24 +434,22 @@ class PsychScriptRuntime
       {
         final stagesRoot = findDirectory(modRoot, 'stages');
         if (stagesRoot != null) appendNamedScripts(result, stagesRoot, stageId);
-
-        if (scriptsRoot != null)
-        {
-          final scriptStagesRoot = findDirectory(scriptsRoot, 'stages');
-          if (scriptStagesRoot != null) appendNamedScripts(result, scriptStagesRoot, stageId);
-        }
       }
 
       for (characterId in characterIds)
       {
         final charactersRoot = findDirectory(modRoot, 'characters');
         if (charactersRoot != null) appendNamedScripts(result, charactersRoot, characterId);
+      }
 
-        if (scriptsRoot != null)
-        {
-          final scriptCharactersRoot = findDirectory(scriptsRoot, 'characters');
-          if (scriptCharactersRoot != null) appendNamedScripts(result, scriptCharactersRoot, characterId);
-        }
+      if (Reflect.field(pack, modRoot) != false)
+      {
+        // Force Load all event and note type scripts for now
+        final eventsRoot = findDirectory(modRoot, 'custom_events');
+        if (eventsRoot != null) appendScripts(result, eventsRoot, false);
+
+        final notetypesRoot = findDirectory(modRoot, 'custom_notetypes');
+        if (notetypesRoot != null) appendScripts(result, notetypesRoot, false);
       }
     }
 

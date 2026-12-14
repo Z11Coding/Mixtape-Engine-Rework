@@ -11,6 +11,7 @@ import funkin.util.macro.ClassMacro;
 import funkin.util.tasks.TaskHandler;
 import funkin.util.tasks.TaskHandler.Task;
 import lime.app.Promise;
+import funkin.play.PlayState;
 #if FEATURE_MULTITHREADING
 import hx.concurrent.collection.SynchronizedArray;
 import hx.concurrent.collection.SynchronizedMap;
@@ -340,6 +341,7 @@ class SongEventRegistry
 
     if (eventId == 'PsychEvent')
     {
+      data.isPsychEvent = true;
       eventId = (data.getString('name') ?? '').trim();
     }
 
@@ -396,12 +398,34 @@ class SongEventRegistry
     {
       funkin.modding.ScriptGuard.run(eventHandler, 'the "${eventHandler.id}" song event', () -> eventHandler.handleEvent(data));
     }
-    else if (data.eventKind != 'PsychEvent')
+    else
     {
-      trace('WARNING: No event handler for event with kind: ${data.eventKind}');
+      PlayState.instance?.psychScriptRuntime?.call(
+        'onEvent',
+        [data.eventKind, getEventValue(data, 'value1'), getEventValue(data, 'value2'), Conductor.instance.songPosition]
+      );
     }
+    /*else
+      {
+        trace('WARNING: No event handler for event with kind: ${data.eventKind}');
+    }*/
 
     data.activated = true;
+  }
+
+  static function getEventValue(data:SongEventData, key:String):Null<String>
+  {
+    return switch (key)
+    {
+      case 'value1':
+        data.getString('value1') ?? data.getString('VALUE_1');
+
+      case 'value2':
+        data.getString('value2') ?? data.getString('VALUE_2');
+
+      default:
+        data.getString(key);
+    };
   }
 
   /**

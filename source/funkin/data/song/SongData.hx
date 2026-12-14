@@ -911,6 +911,13 @@ class SongEventDataRaw implements ICloneable<SongEventDataRaw>
   @:jignored
   public var activated:Bool;
 
+  /**
+   * Whether this event is a psych event or not.
+   * This is only used internally by the game during gameplay. It should not be serialized.
+   */
+  @:jignored
+  public var isPsychEvent:Bool;
+
   public function new(time:Float, eventKind:String, ?value:Dynamic, ?editorLayer:Null<String>)
   {
     this.time = time;
@@ -919,6 +926,7 @@ class SongEventDataRaw implements ICloneable<SongEventDataRaw>
     this.editorLayer = editorLayer;
 
     this.activated = false;
+    this.isPsychEvent = false;
   }
 
   /**
@@ -1215,7 +1223,7 @@ class SongEventDataRaw implements ICloneable<SongEventDataRaw>
 /**
  * Wrap SongEventData in an abstract so we can overload operators.
  */
-@:forward(time, eventKind, value, activated, editorLayer, getStepTime, editorLayer, getActivationTime, clone, getHandler, getSchema, getDynamic, getBool, getInt, getFloat, getString, getArray, getBoolArray, set, buildTooltip, valueAsStruct)
+@:forward(time, eventKind, value, activated, isPsychEvent, editorLayer, getStepTime, editorLayer, getActivationTime, clone, getHandler, getSchema, getDynamic, getBool, getInt, getFloat, getString, getArray, getBoolArray, set, buildTooltip, valueAsStruct)
 abstract SongEventData(SongEventDataRaw) from SongEventDataRaw to SongEventDataRaw
 {
   public function new(time:Float, eventKind:String, ?value:Dynamic, ?editorLayer:String)

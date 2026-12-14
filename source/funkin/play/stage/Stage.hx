@@ -63,6 +63,7 @@ class Stage extends FlxSpriteGroup implements IPlayStateScriptedClass implements
   **/
   public var changeCharacterMap:Map<String, BaseCharacter> = new Map<String, BaseCharacter>();
 
+  var startingCharacters:Map<String, BaseCharacter> = new Map<String, BaseCharacter>();
   var characters:Map<String, BaseCharacter> = new Map<String, BaseCharacter>();
   var namedProps:Map<String, StageProp> = new Map<String, StageProp>();
   var boppers:Array<Bopper> = new Array<Bopper>();
@@ -203,44 +204,10 @@ class Stage extends FlxSpriteGroup implements IPlayStateScriptedClass implements
 
   public function resetStage():Void
   {
-    // Reset positions of characters.
-    if (getBoyfriend() != null)
-    {
-      // Reapply the camera offsets.
-      var stageCharData:StageDataCharacter = _data.characters.bf;
-      var finalScale:Float = getBoyfriend().getBaseScale() * stageCharData.scale;
-      getBoyfriend().setScale(finalScale);
-      getBoyfriend().resetCharacter(true);
-
-      getBoyfriend().cameraFocusPoint.x += stageCharData.cameraOffsets[0];
-      getBoyfriend().cameraFocusPoint.y += stageCharData.cameraOffsets[1];
-    }
-    else
-    {
-      log(' WARNING '.warning() + ' No boyfriend found while resetting stage.');
-    }
-    if (getGirlfriend() != null)
-    {
-      // Reapply the camera offsets.
-      var stageCharData:StageDataCharacter = _data.characters.gf;
-      var finalScale:Float = getGirlfriend().getBaseScale() * stageCharData.scale;
-      getGirlfriend().setScale(finalScale);
-      getGirlfriend().resetCharacter(true);
-
-      getGirlfriend().cameraFocusPoint.x += stageCharData.cameraOffsets[0];
-      getGirlfriend().cameraFocusPoint.y += stageCharData.cameraOffsets[1];
-    }
-    if (getDad() != null)
-    {
-      // Reapply the camera offsets.
-      var stageCharData:StageDataCharacter = _data.characters.dad;
-      var finalScale:Float = getDad().getBaseScale() * stageCharData.scale;
-      getDad().setScale(finalScale);
-      getDad().resetCharacter(true);
-
-      getDad().cameraFocusPoint.x += stageCharData.cameraOffsets[0];
-      getDad().cameraFocusPoint.y += stageCharData.cameraOffsets[1];
-    }
+    resetCharacter('bf', BF, _data.characters.bf);
+    resetCharacter('gf', GF, _data.characters.gf);
+    resetCharacter('dad', DAD, _data.characters.dad);
+    clearCharacterSwapCache();
 
     // Reset positions of named props.
     for (dataProp in _data.props)
@@ -558,17 +525,20 @@ class Stage extends FlxSpriteGroup implements IPlayStateScriptedClass implements
     {
       case BF:
         this.characters.set('bf', character);
+        this.startingCharacters.set('bf', character);
         stageCharData = _data.characters.bf;
         character.flipX = !character.getDataFlipX();
         character.name = 'bf';
         if (PlayState.instance != null) character.initHealthIcon(false);
       case GF:
         this.characters.set('gf', character);
+        this.startingCharacters.set('gf', character);
         stageCharData = _data.characters.gf;
         character.flipX = character.getDataFlipX();
         character.name = 'gf';
       case DAD:
         this.characters.set('dad', character);
+        this.startingCharacters.set('dad', character);
         stageCharData = _data.characters.dad;
         character.flipX = character.getDataFlipX();
         character.name = 'dad';
@@ -654,7 +624,17 @@ class Stage extends FlxSpriteGroup implements IPlayStateScriptedClass implements
         character;
     };
 
-    if (changeCharacterMap.exists(cacheKey)) return true;
+    final cachedCharacter = changeCharacterMap.get(cacheKey);
+
+    if (cachedCharacter != null && cachedCharacter.frames != null)
+    {
+      return true;
+    }
+
+    if (cachedCharacter != null)
+    {
+      changeCharacterMap.remove(cacheKey);
+    }
 
     final newCharacter:Null<BaseCharacter> = CharacterRegistry.instance.fetchEntry(character);
 
@@ -669,25 +649,23 @@ class Stage extends FlxSpriteGroup implements IPlayStateScriptedClass implements
     switch (charType)
     {
       case BF:
-        this.changeCharacterMap.set('bf_$character', newCharacter);
         stageCharData = _data.characters.bf;
         newCharacter.flipX = !newCharacter.getDataFlipX();
         newCharacter.name = 'bf_$character';
       case GF:
-        this.changeCharacterMap.set('gf_$character', newCharacter);
         stageCharData = _data.characters.gf;
         newCharacter.flipX = newCharacter.getDataFlipX();
         newCharacter.name = 'gf_$character';
       case DAD:
-        this.changeCharacterMap.set('dad_$character', newCharacter);
         stageCharData = _data.characters.dad;
         newCharacter.flipX = newCharacter.getDataFlipX();
         newCharacter.name = 'dad_$character';
       default:
-        this.changeCharacterMap.set(character, newCharacter);
         newCharacter.flipX = newCharacter.getDataFlipX();
         newCharacter.name = character;
     }
+
+    this.changeCharacterMap.set(cacheKey, newCharacter);
 
     // Reset the character before adding it to the stage.
     // This ensures positioning is based on the idle animation.
@@ -718,9 +696,10 @@ class Stage extends FlxSpriteGroup implements IPlayStateScriptedClass implements
       newCharacter.scrollFactor.x = stageCharData.scroll[0];
       newCharacter.scrollFactor.y = stageCharData.scroll[1];
 
-      newCharacter.alpha = stageCharData.alpha;
       newCharacter.angle = stageCharData.angle;
     }
+
+    newCharacter.alpha = 0.000001;
 
     // Set the characters type
     newCharacter.characterType = charType;
@@ -730,21 +709,14 @@ class Stage extends FlxSpriteGroup implements IPlayStateScriptedClass implements
 
   /**
    * Used by the Change Character event to swap a character mid-song.
+   * This should not have been this difficult for me to figure out LMAO
    */
   public function changeCharacter(newCharacterSwap:BaseCharacter,
     newCharacter:String,
     charType:CharacterType):Void
   {
-    if (newCharacterSwap == null)
-    {
-      trace(' ERROR '.error() + ' Attach a character to swap them!');
-      return;
-    }
-    else
-    {
-      // Add the character to the scene.
-      this.remove(newCharacterSwap);
-    }
+    final outgoingCharacter = newCharacterSwap;
+
     #if FEATURE_DEBUG_FUNCTIONS
     // Temporary marker that shows where the character's location is relative to.
     // Should display at the stage position of the character (before any offsets).
@@ -765,22 +737,22 @@ class Stage extends FlxSpriteGroup implements IPlayStateScriptedClass implements
     {
       case BF:
         newCharacterSwap = this.changeCharacterMap.get('bf_$newCharacter');
-        this.characters.set('bf', newCharacterSwap);
         stageCharData = _data.characters.bf;
-        if (PlayState.instance != null) newCharacterSwap.initHealthIcon(false);
       case GF:
         newCharacterSwap = this.changeCharacterMap.get('gf_$newCharacter');
-        this.characters.set('gf', newCharacterSwap);
         stageCharData = _data.characters.gf;
       case DAD:
         newCharacterSwap = this.changeCharacterMap.get('dad_$newCharacter');
-        this.characters.set('dad', newCharacterSwap);
         stageCharData = _data.characters.dad;
-        if (PlayState.instance != null) newCharacterSwap.initHealthIcon(true);
       default:
         newCharacterSwap = this.changeCharacterMap.get(newCharacter);
-        this.characters.set(newCharacterSwap.id, newCharacterSwap);
         stageCharData = _data.characters.gf;
+    }
+
+    if (newCharacterSwap == null || newCharacterSwap.frames == null)
+    {
+      trace(' ERROR '.error() + ' Cannot swap to "$newCharacter": character or sprite frames are invalid.');
+      return;
     }
 
     // Reset the character before adding it to the stage.
@@ -830,7 +802,25 @@ class Stage extends FlxSpriteGroup implements IPlayStateScriptedClass implements
     // Set the characters type
     newCharacterSwap.characterType = charType;
 
-    // Add the character to the scene.
+    this.remove(outgoingCharacter);
+
+    switch (charType)
+    {
+      case BF:
+        this.characters.set('bf', newCharacterSwap);
+        if (PlayState.instance != null) newCharacterSwap.initHealthIcon(false);
+
+      case GF:
+        this.characters.set('gf', newCharacterSwap);
+
+      case DAD:
+        this.characters.set('dad', newCharacterSwap);
+        if (PlayState.instance != null) newCharacterSwap.initHealthIcon(true);
+
+      default:
+        this.characters.set(newCharacterSwap.id, newCharacterSwap);
+    }
+
     this.add(newCharacterSwap);
 
     if (PlayState.instance != null)
@@ -838,12 +828,74 @@ class Stage extends FlxSpriteGroup implements IPlayStateScriptedClass implements
       var event:ScriptEvent = ScriptEvent.get(ADDED);
       ScriptEventDispatcher.callEvent(newCharacterSwap, event);
       event.finish();
-
-      #if FEATURE_DEBUG_FUNCTIONS
-      debugIconGroup.add(debugIcon);
-      debugIconGroup.add(debugIcon2);
-      #end
     }
+  }
+
+  function resetCharacter(char:String,
+    charType:CharacterType,
+    stageCharData:StageDataCharacter):Void
+  {
+    final originalCharacter = startingCharacters.get(char);
+    final currentCharacter = characters.get(char);
+
+    if (originalCharacter != null && currentCharacter != originalCharacter)
+    {
+      if (currentCharacter != null)
+      {
+        this.remove(currentCharacter);
+      }
+
+      addCharacter(originalCharacter, charType);
+      return;
+    }
+
+    if (currentCharacter == null)
+    {
+      log(' WARNING '.warning() + ' No $char character found while resetting stage.');
+      return;
+    }
+
+    currentCharacter.setScale(currentCharacter.getBaseScale() * stageCharData.scale);
+    currentCharacter.resetCharacter(true);
+
+    currentCharacter.cameraFocusPoint.x += stageCharData.cameraOffsets[0];
+    currentCharacter.cameraFocusPoint.y += stageCharData.cameraOffsets[1];
+  }
+
+  function clearCharacterSwapCache():Void
+  {
+    for (cachedCharacter in changeCharacterMap)
+    {
+      if (cachedCharacter == null) continue;
+
+      var isStartingCharacter = false;
+      for (startingCharacter in startingCharacters)
+      {
+        if (cachedCharacter == startingCharacter)
+        {
+          isStartingCharacter = true;
+          break;
+        }
+      }
+
+      var isStillActive = false;
+      for (activeCharacter in characters)
+      {
+        if (cachedCharacter == activeCharacter)
+        {
+          isStillActive = true;
+          break;
+        }
+      }
+
+      if (!isStartingCharacter && !isStillActive)
+      {
+        cachedCharacter.kill();
+        cachedCharacter.destroy();
+      }
+    }
+
+    changeCharacterMap.clear();
   }
 
   /**
@@ -1049,6 +1101,16 @@ class Stage extends FlxSpriteGroup implements IPlayStateScriptedClass implements
     }
   }
 
+  var charactersToDestroy:Array<BaseCharacter> = [];
+
+  function addCharacterForDestruction(character:BaseCharacter):Void
+  {
+    if (character != null && !charactersToDestroy.contains(character))
+    {
+      charactersToDestroy.push(character);
+    }
+  }
+
   /**
    * onDestroy gets called when the player is leaving the PlayState,
    * and is used to clean up any objects that need to be destroyed.
@@ -1070,16 +1132,31 @@ class Stage extends FlxSpriteGroup implements IPlayStateScriptedClass implements
     }
     namedProps.clear();
 
-    for (char in this.characters)
+    for (character in characters)
     {
-      if (char != null)
-      {
-        remove(char);
-        char.kill();
-        char.destroy();
-      }
+      addCharacterForDestruction(character);
     }
+
+    for (character in changeCharacterMap)
+    {
+      addCharacterForDestruction(character);
+    }
+
+    for (character in startingCharacters)
+    {
+      addCharacterForDestruction(character);
+    }
+
+    for (character in charactersToDestroy)
+    {
+      remove(character);
+      character.kill();
+      character.destroy();
+    }
+
     characters.clear();
+    changeCharacterMap.clear();
+    startingCharacters.clear();
 
     for (bopper in boppers)
     {

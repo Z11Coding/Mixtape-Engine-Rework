@@ -65,6 +65,12 @@ class SongEvent implements IPlayStateScriptedClass
   public var processOldEvents:Bool = false;
 
   /**
+   * If `false`, will act like a normal V-Slice event.
+   * If `true`, will broadcast to scripts via onEvent if no built-in handler is found.
+   */
+  public var isPsychEvent:Bool = false;
+
+  /**
    * If not `0`, the offset to apply to each timestamp, in milliseconds.
    * For example, `-1000` will activate `handleEvent()` 1 second earlier than it appears in the chart.
    */
@@ -83,6 +89,7 @@ class SongEvent implements IPlayStateScriptedClass
     this.processOldEvents = params?.processOldEvents ?? false;
     this.activationOffsetMs = params?.activationOffsetMs ?? 0.0;
     this.activationOffsetSteps = params?.activationOffsetSteps ?? 0.0;
+    this.isPsychEvent = false;
   }
 
   /**
