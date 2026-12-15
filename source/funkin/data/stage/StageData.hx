@@ -395,4 +395,11 @@ typedef StageDataCharacter =
    */
   @:optional @:default(0.0)
   var angle:Float;
+
+  /**
+   * Whether the position uses Psych's group-origin coordinate system
+   * instead of Mixtape's feet-position coordinate system.
+   */
+  @:optional @:default(false)
+  var positionIsTopLeft:Bool;
 };

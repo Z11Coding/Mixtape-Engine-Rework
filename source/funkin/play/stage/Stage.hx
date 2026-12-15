@@ -155,7 +155,7 @@ class Stage extends FlxSpriteGroup implements IPlayStateScriptedClass implements
 
     for (dataProp in _data.props)
     {
-      if (shouldShowPsychProp(dataProp)) appendAtlasData(dataProp.assetPath, dataProp.animType);
+      if (!shouldShowPsychProp(dataProp)) appendAtlasData(dataProp.assetPath, dataProp.animType);
     }
 
     return results;
@@ -203,6 +203,45 @@ class Stage extends FlxSpriteGroup implements IPlayStateScriptedClass implements
   {
   }
 
+  function applyCharacterStageData(character:BaseCharacter,
+    stageCharData:StageDataCharacter):Void
+  {
+    character.zIndex = stageCharData.zIndex;
+
+    final finalScale = character.getBaseScale() * stageCharData.scale;
+
+    if (stageCharData.positionIsTopLeft)
+    {
+      // Psych 1.0.4 positions characters relative to their group origin.
+      character.setScale(finalScale);
+
+      final offsets = character.getPositionOffsets();
+
+      character.x = stageCharData.position[0] + offsets[0];
+      character.y = stageCharData.position[1] + offsets[1];
+    }
+    else
+    {
+      // Native V-Slice stages position characters by their feet.
+      character.x = stageCharData.position[0] - character.characterOrigin.x;
+      character.y = stageCharData.position[1] - character.characterOrigin.y;
+
+      character.setScale(finalScale);
+    }
+
+    character.originalPosition.set(character.x, character.y);
+
+    character.resetCameraFocusPoint();
+
+    character.cameraFocusPoint.x += stageCharData.cameraOffsets[0];
+    character.cameraFocusPoint.y += stageCharData.cameraOffsets[1];
+
+    character.scrollFactor.set(stageCharData.scroll[0], stageCharData.scroll[1]);
+
+    character.alpha = stageCharData.alpha;
+    character.angle = stageCharData.angle;
+  }
+
   public function resetStage():Void
   {
     resetCharacter('bf', BF, _data.characters.bf);
@@ -246,7 +285,8 @@ class Stage extends FlxSpriteGroup implements IPlayStateScriptedClass implements
 
     for (dataProp in _data.props)
     {
-      if (shouldShowPsychProp(dataProp)) continue;
+      if (!shouldShowPsychProp(dataProp)) continue;
+
       log('Placing prop ${dataProp.name} (${dataProp.assetPath})');
 
       var isSolidColor = dataProp.assetPath.startsWith('#');
@@ -576,44 +616,7 @@ class Stage extends FlxSpriteGroup implements IPlayStateScriptedClass implements
     character.resetCharacter(true);
     character.vcamPoint = this.vcamPoint;
 
-    if (stageCharData != null)
-    {
-      character.zIndex = stageCharData.zIndex;
-
-      // Start with the per-stage character position.
-      // Subtracting the origin ensures characters are positioned relative to their feet.
-      // Subtracting the global offset allows positioning on a per-character basis.
-      // We previously applied the global offset here but that is now done elsewhere.
-      character.x = stageCharData.position[0] - character.characterOrigin.x;
-      character.y = stageCharData.position[1] - character.characterOrigin.y;
-
-      var finalScale = character.getBaseScale() * stageCharData.scale;
-      character.setScale(finalScale); // Don't use scale.set for characters!
-      character.originalPosition.set(character.x, character.y);
-
-      // Reset the camera focus point to be based on the new original position.
-      character.resetCameraFocusPoint();
-
-      character.cameraFocusPoint.x += stageCharData.cameraOffsets[0];
-      character.cameraFocusPoint.y += stageCharData.cameraOffsets[1];
-
-      character.scrollFactor.x = stageCharData.scroll[0];
-      character.scrollFactor.y = stageCharData.scroll[1];
-
-      character.alpha = stageCharData.alpha;
-      character.angle = stageCharData.angle;
-
-      #if FEATURE_DEBUG_FUNCTIONS
-      // Draw the debug icon at the character's feet.
-      if (charType == BF || charType == DAD)
-      {
-        debugIcon.x = stageCharData.position[0];
-        debugIcon.y = stageCharData.position[1];
-        debugIcon2.x = character.x;
-        debugIcon2.y = character.y;
-      }
-      #end
-    }
+    applyCharacterStageData(character, stageCharData);
 
     // Set the characters type
     character.characterType = charType;
@@ -696,32 +699,7 @@ class Stage extends FlxSpriteGroup implements IPlayStateScriptedClass implements
     newCharacter.resetCharacter(true);
     newCharacter.vcamPoint = this.vcamPoint;
 
-    if (stageCharData != null)
-    {
-      newCharacter.zIndex = stageCharData.zIndex;
-
-      // Start with the per-stage character position.
-      // Subtracting the origin ensures characters are positioned relative to their feet.
-      // Subtracting the global offset allows positioning on a per-character basis.
-      // We previously applied the global offset here but that is now done elsewhere.
-      newCharacter.x = stageCharData.position[0] - newCharacter.characterOrigin.x;
-      newCharacter.y = stageCharData.position[1] - newCharacter.characterOrigin.y;
-
-      var finalScale = newCharacter.getBaseScale() * stageCharData.scale;
-      newCharacter.setScale(finalScale); // Don't use scale.set for characters!
-      newCharacter.originalPosition.set(newCharacter.x, newCharacter.y);
-
-      // Reset the camera focus point to be based on the new original position.
-      newCharacter.resetCameraFocusPoint();
-
-      newCharacter.cameraFocusPoint.x += stageCharData.cameraOffsets[0];
-      newCharacter.cameraFocusPoint.y += stageCharData.cameraOffsets[1];
-
-      newCharacter.scrollFactor.x = stageCharData.scroll[0];
-      newCharacter.scrollFactor.y = stageCharData.scroll[1];
-
-      newCharacter.angle = stageCharData.angle;
-    }
+    applyCharacterStageData(character, stageCharData);
 
     newCharacter.alpha = 0.000001;
 
@@ -784,44 +762,7 @@ class Stage extends FlxSpriteGroup implements IPlayStateScriptedClass implements
     newCharacterSwap.resetCharacter(true);
     newCharacterSwap.vcamPoint = this.vcamPoint;
 
-    if (stageCharData != null)
-    {
-      newCharacterSwap.zIndex = stageCharData.zIndex;
-
-      // Start with the per-stage character position.
-      // Subtracting the origin ensures characters are positioned relative to their feet.
-      // Subtracting the global offset allows positioning on a per-character basis.
-      // We previously applied the global offset here but that is now done elsewhere.
-      newCharacterSwap.x = stageCharData.position[0] - newCharacterSwap.characterOrigin.x;
-      newCharacterSwap.y = stageCharData.position[1] - newCharacterSwap.characterOrigin.y;
-
-      var finalScale = newCharacterSwap.getBaseScale() * stageCharData.scale;
-      newCharacterSwap.setScale(finalScale); // Don't use scale.set for characters!
-      newCharacterSwap.originalPosition.set(newCharacterSwap.x, newCharacterSwap.y);
-
-      // Reset the camera focus point to be based on the new original position.
-      newCharacterSwap.resetCameraFocusPoint();
-
-      newCharacterSwap.cameraFocusPoint.x += stageCharData.cameraOffsets[0];
-      newCharacterSwap.cameraFocusPoint.y += stageCharData.cameraOffsets[1];
-
-      newCharacterSwap.scrollFactor.x = stageCharData.scroll[0];
-      newCharacterSwap.scrollFactor.y = stageCharData.scroll[1];
-
-      newCharacterSwap.alpha = stageCharData.alpha;
-      newCharacterSwap.angle = stageCharData.angle;
-
-      #if FEATURE_DEBUG_FUNCTIONS
-      // Draw the debug icon at the character's feet.
-      if (charType == BF || charType == DAD)
-      {
-        debugIcon.x = stageCharData.position[0];
-        debugIcon.y = stageCharData.position[1];
-        debugIcon2.x = newCharacterSwap.x;
-        debugIcon2.y = newCharacterSwap.y;
-      }
-      #end
-    }
+    applyCharacterStageData(character, stageCharData);
 
     // Set the characters type
     newCharacterSwap.characterType = charType;

@@ -252,12 +252,9 @@ class Assets implements ConsoleClass
       #end
       throw 'Bitmap file does not exist: ${assetPath.toString()}';
     }
-    // Fetch the asset synchronously.
-    // NOTE: This WILL cause stutters! Try to use `cacheBitmapData()` so we don't end up here.
-    var bitmapData:BitmapData = OpenFLAssets.getBitmapData(assetPath.toString(), false, !assetPath.needsPixelData, !assetPath.needsPixelData);
-    // Upload the texture to the GPU immediately so we don't have to do it later.
-    bitmapData.toGPU(false);
-    FunkinAssetCache.instance.setBitmapData(assetPath.toString(), bitmapData);
+    // Use the shared BitmapData loader.
+    // It already does what we need it to. No need to check it twice lol
+    var bitmapData:BitmapData = getBitmapData(assetPath);
     return FunkinAssetCache.instance.setFlxGraphic(assetPath.toString(), bitmapData);
     #end
   }

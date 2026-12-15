@@ -186,6 +186,11 @@ class BaseCharacter extends Bopper implements IRegistryEntry<CharacterData>
     return super.set_y(value);
   }
 
+  public inline function getPositionOffsets():Array<Float>
+  {
+    return _data.offsets;
+  }
+
   /**
    * Retrieve a list of all the asset paths required to load the character.
    *

@@ -641,19 +641,22 @@ class PsychModContentAdapter
           position: boyfriend,
           cameraOffsets: numberArray(Reflect.field(source, 'camera_boyfriend'), [0, 0]),
           alpha: !hasPsychObjectLayout || boyfriendZIndex != null ? 1 : 0},
+        positionIsTopLeft: true,
         dad: {
           zIndex: opponentZIndex ?? (hasPsychObjectLayout ? 0 : 1),
           scale: 1,
           position: opponent,
           cameraOffsets: numberArray(Reflect.field(source, 'camera_opponent'), [0, 0]),
           alpha: !hasPsychObjectLayout || opponentZIndex != null ? 1 : 0},
+        positionIsTopLeft: true,
         gf: {
           zIndex: girlfriendZIndex ?? 0,
           scale: 1,
           position: girlfriend,
           cameraOffsets: numberArray(Reflect.field(source, 'camera_girlfriend'), [0, 0]),
           scroll: [0.95, 0.95],
-          alpha: (!hideGirlfriend && (!hasPsychObjectLayout || girlfriendZIndex != null)) ? 1 : 0
+          alpha: (!hideGirlfriend && (!hasPsychObjectLayout || girlfriendZIndex != null)) ? 1 : 0,
+          positionIsTopLeft: true,
         }
       },
       cameraZoom: numberValue(Reflect.field(source, 'defaultZoom'), 0.9),
