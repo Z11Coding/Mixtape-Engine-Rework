@@ -185,16 +185,10 @@ jobs:
           haxelib run lime build ${{ matrix.target }} -v -release --times $BUILD_DEFINES
         timeout-minutes: 120
       - name: Save build artifact to Github Actions
-        if: ${{ github.event.inputs.save-artifact }}
         uses: actions/upload-artifact@v7
         with:
           name: Mixtape-Engine-${{ matrix.target }}
           path: export/release/${{matrix.target}}/bin/
-      - name: Upload build artifacts
-        uses: ./.github/actions/upload-itch
-        with:
-          butler-key: ${{ secrets.BUTLER_API_KEY}}
-          target: ${{ matrix.target }}
 
   build-game-in-container:
     needs: [gather-tags, docker-image]
@@ -281,13 +275,7 @@ jobs:
           haxelib run lime build ${{ matrix.target }} -v -release --times $BUILD_DEFINES
         timeout-minutes: 120
       - name: Save build artifact to Github Actions
-        if: ${{ github.event.inputs.save-artifact }}
         uses: actions/upload-artifact@v7
         with:
           name: build-${{ matrix.target }}
           path: export/release/${{matrix.target}}/bin/
-      - name: Upload build artifacts
-        uses: ./.github/actions/upload-itch
-        with:
-          butler-key: ${{ secrets.BUTLER_API_KEY}}
-          target: ${{ matrix.target }}
