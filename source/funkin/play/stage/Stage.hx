@@ -699,7 +699,7 @@ class Stage extends FlxSpriteGroup implements IPlayStateScriptedClass implements
     newCharacter.resetCharacter(true);
     newCharacter.vcamPoint = this.vcamPoint;
 
-    applyCharacterStageData(character, stageCharData);
+    applyCharacterStageData(newCharacter, stageCharData);
 
     newCharacter.alpha = 0.000001;
 
@@ -762,7 +762,7 @@ class Stage extends FlxSpriteGroup implements IPlayStateScriptedClass implements
     newCharacterSwap.resetCharacter(true);
     newCharacterSwap.vcamPoint = this.vcamPoint;
 
-    applyCharacterStageData(character, stageCharData);
+    applyCharacterStageData(newCharacterSwap, stageCharData);
 
     // Set the characters type
     newCharacterSwap.characterType = charType;

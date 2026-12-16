@@ -52,18 +52,27 @@ class Constants
   #if FEATURE_DEBUG_FUNCTIONS
   static function get_VERSION():String
   {
-    return 'v${Application.current.meta.get('version')} (${GIT_BRANCH} : ${GIT_HASH}${GIT_HAS_LOCAL_CHANGES ? ' : MODIFIED' : ''})' + VERSION_SUFFIX;
+    final version:Dynamic = Application.current?.meta?.get('version');
+    final versionString = version == null ? 'unknown' : Std.string(version);
+
+    return 'v${versionString} (${GIT_BRANCH} : ${GIT_HASH}${GIT_HAS_LOCAL_CHANGES ? ' : MODIFIED' : ''})' + VERSION_SUFFIX;
   }
   #else
   static function get_VERSION():String
   {
-    return 'v${Application.current.meta.get('version')}' + VERSION_SUFFIX;
+    final version:Dynamic = Application.current?.meta?.get('version');
+    final versionString = version == null ? 'unknown' : Std.string(version);
+
+    return 'v${versionString}' + VERSION_SUFFIX;
   }
   #end
 
   static function get_MVERSION():String
   {
-    return 'v${Application.current.meta.get('mversion')}' + VERSION_SUFFIX;
+    final version:Dynamic = Application.current?.meta?.get('mversion');
+    final versionString = version == null ? 'unknown' : Std.string(version);
+
+    return 'v${versionString}' + VERSION_SUFFIX;
   }
 
   /**

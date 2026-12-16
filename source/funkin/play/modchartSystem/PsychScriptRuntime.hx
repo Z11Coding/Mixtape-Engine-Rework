@@ -121,12 +121,6 @@ class PsychScriptRuntime
         call('noteMissPress', [Reflect.field(event, 'dir')]);
       case ScriptEventType.GAME_OVER:
         call('onGameOver');
-      case ScriptEventType.PSYCH_EVENT:
-        call('onEvent', [
-          Reflect.field(event, 'eventName'),
-          Reflect.field(event, 'value1'),
-          Reflect.field(event, 'value2')
-        ]);
       default:
         // Ignore events that don't map to Psych callbacks.
         return;
@@ -242,11 +236,42 @@ class PsychScriptRuntime
 
     final value:Dynamic = Reflect.field(eventData, 'value');
     final eventKind:Null<String> = cast Reflect.field(eventData, 'eventKind');
-    final eventName:Null<String> = eventKind == 'PsychEvent' ? cast Reflect.field(value, 'name') : eventKind;
-    final value1:Dynamic = value != null ? Reflect.field(value, 'value1') : null;
-    final value2:Dynamic = value != null ? Reflect.field(value, 'value2') : null;
 
-    call('onEvent', [eventName ?? '', value1 ?? '', value2 ?? '']);
+    var eventName:Null<String> = eventKind == 'PsychEvent' ? cast Reflect.field(value, 'name') : eventKind;
+
+    // Support both field formats used by Psych and Moonchart.
+    var value1:Dynamic = value != null ? Reflect.field(value, 'value1') : null;
+    var value2:Dynamic = value != null ? Reflect.field(value, 'value2') : null;
+
+    if (value != null)
+    {
+      if (value1 == null) value1 = Reflect.field(value, 'VALUE_1');
+      if (value2 == null) value2 = Reflect.field(value, 'VALUE_2');
+    }
+
+    // Moonchart also converts Play Animation into PlayAnimation.
+    if (eventKind == 'PlayAnimation' && value != null && Reflect.hasField(value, 'anim'))
+    {
+      eventName = 'Play Animation';
+      value1 = Reflect.field(value, 'anim');
+
+      final target:Dynamic = Reflect.field(value, 'target');
+      value2 = switch (Std.string(target).toLowerCase())
+      {
+        case 'boyfriend':
+          'bf';
+        case 'girlfriend':
+          'gf';
+        default:
+          target;
+      };
+    }
+
+    call('onEvent', [
+      eventName ?? '',
+      value1 == null ? '' : Std.string(value1),
+      value2 == null ? '' : Std.string(value2)
+    ]);
   }
 
   function callNoteEvent(functionName:String, event:ScriptEvent):Void

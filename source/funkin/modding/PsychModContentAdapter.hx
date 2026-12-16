@@ -640,15 +640,17 @@ class PsychModContentAdapter
           scale: 1,
           position: boyfriend,
           cameraOffsets: numberArray(Reflect.field(source, 'camera_boyfriend'), [0, 0]),
-          alpha: !hasPsychObjectLayout || boyfriendZIndex != null ? 1 : 0},
-        positionIsTopLeft: true,
+          alpha: !hasPsychObjectLayout || boyfriendZIndex != null ? 1 : 0,
+          positionIsTopLeft: true,
+        },
         dad: {
           zIndex: opponentZIndex ?? (hasPsychObjectLayout ? 0 : 1),
           scale: 1,
           position: opponent,
           cameraOffsets: numberArray(Reflect.field(source, 'camera_opponent'), [0, 0]),
-          alpha: !hasPsychObjectLayout || opponentZIndex != null ? 1 : 0},
-        positionIsTopLeft: true,
+          alpha: !hasPsychObjectLayout || opponentZIndex != null ? 1 : 0,
+          positionIsTopLeft: true,
+        },
         gf: {
           zIndex: girlfriendZIndex ?? 0,
           scale: 1,
@@ -758,9 +760,11 @@ class PsychModContentAdapter
         convertedCharts.push(MoonChartImporter.importPsychJson(Json.stringify(chart.document), chart.difficulty, id));
         convertedSources.push(chart);
       }
-      catch (e)
+      catch (e:Dynamic)
       {
-        trace(' ERROR '.error() + 'Failed to convert Psych chart "$id" (${chart.difficulty}): $e');
+        final stack = haxe.CallStack.toString(haxe.CallStack.exceptionStack());
+
+        trace(' ERROR '.error() + 'Failed to convert Psych chart "$id" (${chart.difficulty}): ' + Std.string(e) + '\n' + stack);
       }
     }
 
