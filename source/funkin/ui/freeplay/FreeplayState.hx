@@ -610,7 +610,7 @@ class FreeplayState extends MusicBeatSubState
             continue;
           }
 
-          songs.push(new FreeplaySongData(songName, level, this));
+          songs.push(new FreeplaySongData(songName, level, this, true));
         }
       }
     }
@@ -3846,6 +3846,12 @@ class FreeplaySongData
 
   var _levelId:Null<String>;
 
+  /**
+   * A check designed mostly for the icons to work properly
+   * Mostly because otherwise...well, let's not talk about it.
+   */
+  public var isPsychSong:Null<Bool>;
+
   public final songId:String;
 
   /**
@@ -3893,11 +3899,12 @@ class FreeplaySongData
   public var scoringRank(get, never):Null<ScoringRank>;
   public var instance:FreeplayState;
 
-  public function new(songId:String, levelData:Null<Level>, instance:FreeplayState)
+  public function new(songId:String, levelData:Null<Level>, instance:FreeplayState, ?isPsych:Bool = false)
   {
     this.songId = songId;
     _levelId = levelData?.id;
     this.instance = instance;
+    this.isPsychSong = isPsych;
   }
 
   /**

@@ -28,6 +28,7 @@ import funkin.util.TouchUtil;
 import funkin.util.SwipeUtil;
 import funkin.assets.Paths;
 import funkin.assets.Assets;
+import funkin.play.components.HealthIcon;
 
 using StringTools;
 
@@ -36,6 +37,7 @@ class SongMenuItem extends FlxSpriteGroup
   public var capsule:FlxSprite;
 
   var pixelIcon:PixelatedIcon;
+  var psychIcon:HealthIcon;
 
   /**
    * Modify this by calling `init()`
@@ -241,7 +243,12 @@ class SongMenuItem extends FlxSpriteGroup
     add(pixelIcon);
     grpHide.add(pixelIcon);
 
+    psychIcon = new HealthIcon(null, index);
+    add(psychIcon);
+    grpHide.add(psychIcon);
+
     favIconBlurred = new FlxSprite(380, 40);
+
     favIconBlurred.frames = Paths.getSparrowAtlas('ui/freeplay/interface/favorite');
     favIconBlurred.animation.addByPrefix('fav', 'favorite heart', 24, false);
     favIconBlurred.animation.play('fav');
@@ -316,6 +323,13 @@ class SongMenuItem extends FlxSpriteGroup
         if (Std.parseInt(previousChar) != null && Std.parseInt(currentChar) == null) levelIdClean += ' ';
 
         levelIdClean += currentChar;
+      }
+
+      // If it's a psych mod, rename it to just the week file name
+      if (levelIdClean.startsWith('psych'))
+      {
+        var properID = levelIdClean.split('::');
+        levelIdClean = properID[2];
       }
     }
 
@@ -486,6 +500,7 @@ class SongMenuItem extends FlxSpriteGroup
     {
       songText.text = 'Random';
       pixelIcon.visible = false;
+      psychIcon.visible = false;
       ranking.visible = false;
       favIcon.visible = false;
       favIconBlurred.visible = false;
@@ -494,8 +509,17 @@ class SongMenuItem extends FlxSpriteGroup
     else
     {
       songText.text = freeplayData.fullSongName;
-      if (freeplayData.songCharacter != null) pixelIcon.setCharacter(freeplayData.songCharacter);
-      if (pixelIcon.char != freeplayData.songCharacter) pixelIcon.visible = false;
+      if (!freeplayData.isPsychSong)
+      {
+        if (freeplayData.songCharacter != null) pixelIcon.setCharacter(freeplayData.songCharacter);
+        if (pixelIcon.char != freeplayData.songCharacter) pixelIcon.visible = false;
+      }
+      else
+      {
+        @:privateAccess
+        if (freeplayData.songCharacter != null) psychIcon.loadCharacter(freeplayData.songCharacter);
+        if (psychIcon.characterId != freeplayData.songCharacter) psychIcon.visible = false;
+      }
       updateBPM(Std.int(freeplayData.songStartingBpm) ?? 0);
       updateDifficultyRating(freeplayData.difficultyRating ?? 0);
       if (updateRank) updateScoringRank(freeplayData.scoringRank);
@@ -793,6 +817,10 @@ class SongMenuItem extends FlxSpriteGroup
     if (pixelIcon != null && pixelIcon.visible)
     {
       pixelIcon.animation.play('confirm');
+    }
+    if (psychIcon != null && psychIcon.visible)
+    {
+      psychIcon.animation.play('winning');
     }
   }
 

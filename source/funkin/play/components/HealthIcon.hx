@@ -288,6 +288,11 @@ class HealthIcon extends FunkinSprite
             PlayState.instance.healthBar.x
             + (PlayState.instance.healthBar.width * (FlxMath.remapToRange(PlayState.instance.healthBar.value, 0, 2, 100, 0) * 0.01))
             - (this.width - POSITION_OFFSET);
+        case 2: // Custom
+          // Update the animation to idle.
+          updateHealthIcon(0.5);
+          // Don't modify the position. The Icon must be positioned manually.
+          return;
       }
       // Keep the icon centered vertically on the health bar.
       this.y = PlayState.instance.healthBar.y - (this.height / 2); // - (PlayState.instance.healthBar.height / 2)

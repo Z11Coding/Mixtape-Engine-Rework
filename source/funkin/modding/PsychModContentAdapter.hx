@@ -881,7 +881,13 @@ class PsychModContentAdapter
           if (songId != null && !songIds.contains(songId)) songIds.push(songId);
         }
 
-        if (songIds.length == 0) continue;
+        if (songIds.length == 0)
+        {
+          final requestedSongs = arrayValue(Reflect.field(week, 'songs')).map((song) -> weekSongName(song) ?? '<unknown>');
+
+          trace(' [Psych Loader] '.info() + ' Skipping "$modId/$weekId": none of its songs matched imported charts.\nSongs: ${requestedSongs.join(", ")}');
+          continue;
+        }
 
         final storyId = storyLevelId(modId, weekId);
         final storyName = readString(week, ['storyName']) ?? weekId;
@@ -889,6 +895,7 @@ class PsychModContentAdapter
         addText(index, 'ui/story-mode/levels/$storyId.json', Json.stringify({
           version: Std.string(LevelRegistry.LEVEL_DATA_VERSION),
           name: storyName,
+          weekName: weekId,
           titleAsset: 'ui/story-mode/levels/$storyId',
           props: [],
           songs: songIds,
@@ -915,7 +922,10 @@ class PsychModContentAdapter
 
   static function storyLevelId(modId:String, weekId:String):String
   {
-    return '$weekId';
+    final safeModId = ~/[^a-z0-9_-]+/g.replace(modId.toLowerCase(), '-');
+    final safeWeekId = ~/[^a-z0-9_-]+/g.replace(weekId.toLowerCase(), '-');
+
+    return 'psych::$safeModId::$safeWeekId';
   }
 
   static function normalizePsychSongName(value:String):String
