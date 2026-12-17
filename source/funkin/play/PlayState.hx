@@ -655,6 +655,11 @@ class PlayState extends MusicBeatSubState
   public var camTransition:FunkinCamera;
 
   /**
+   * The camera which the lua errors are placed.
+   */
+  public var camLUAText:FunkinCamera;
+
+  /**
    * The combo popups. Includes the real-time combo counter and the rating.
    */
   public var comboPopUps:PopUpStuff;
@@ -819,8 +824,7 @@ class PlayState extends MusicBeatSubState
   }
 
   // If true, will enable the modchart logic. If false, the game should act identical to Vanilla.
-  var isModchartSong:Bool = true;
-
+  public var isModchartSong:Bool = true;
   // basic flxSprite that can be used by lua for AFT purposes.
   @:nullSafety(Off)
   public var luaAFT_sprite:HazardAFTSpriteTest;
@@ -1000,7 +1004,7 @@ class PlayState extends MusicBeatSubState
     {
       debugNotifs = new FlxTypedSpriteGroup<DebugNotification>();
       add(debugNotifs);
-      debugNotifs.cameras = [camHUD];
+      debugNotifs.cameras = [camLUAText];
     }
     trace("\n" + txtToShow);
 
@@ -1346,6 +1350,7 @@ class PlayState extends MusicBeatSubState
     camSubtitles = new FunkinCamera('playStateCamSubtitles');
     camPause = new FunkinCamera('playStateCamPause');
     camTransition = new FunkinCamera('playStateCamTransition');
+    camLUAText = new FunkinCamera('playStateLuaText');
 
     var currentChart = currentSong.getDifficulty(currentDifficulty, currentVariation);
     var noteStyleId:String = currentChart?.noteStyle ?? '';
@@ -2650,6 +2655,7 @@ class PlayState extends MusicBeatSubState
     if (Preferences.subtitles) camSubtitles.bgColor.alpha = 0; // Show the game scene behind the camera.
     camPause.bgColor.alpha = 0; // Show the game scene behind the camera.
     camTransition.bgColor.alpha = 0;
+    camLUAText.bgColor.alpha = 0;
 
     if (isModchartSong)
     {

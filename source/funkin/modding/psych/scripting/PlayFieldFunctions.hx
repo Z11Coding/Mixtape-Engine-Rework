@@ -912,16 +912,24 @@ class PlayFieldFunctions
 
     Lua_helper.add_callback(lua, "getValue", function(modName:String, player:Int)
     {
-      return switch (player)
+      if (PlayState.instance.isModchartSong)
       {
-        case 0:
-          PlayState.instance.opponentStrumline.mods.modifiers.get(modName).currentValue;
-        case 1:
-          PlayState.instance.playerStrumline.mods.modifiers.get(modName).currentValue;
-        case -1: // for this, just use whatever strumline is available first.
-          PlayState.instance.allStrumLines[0].mods.modifiers.get(modName).currentValue;
-        default:
-          PlayState.instance.customStrumLines[player].mods.modifiers.get(modName).currentValue;
+        return switch (player)
+        {
+          case 0:
+            PlayState.instance.opponentStrumline.mods.modifiers.get(modName).currentValue;
+          case 1:
+            PlayState.instance.playerStrumline.mods.modifiers.get(modName).currentValue;
+          case -1: // for this, just use whatever strumline is available first.
+            PlayState.instance.allStrumLines[0].mods.modifiers.get(modName).currentValue;
+          default:
+            PlayState.instance.customStrumLines[player].mods.modifiers.get(modName).currentValue;
+        }
+      }
+      else
+      {
+        // trace("Modcharts are not enabled!");
+        return 0;
       }
     });
 
