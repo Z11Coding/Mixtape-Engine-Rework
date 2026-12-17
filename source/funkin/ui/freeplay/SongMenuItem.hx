@@ -328,7 +328,7 @@ class SongMenuItem extends FlxSpriteGroup
       // If it's a psych mod, rename it to just the week file name
       if (levelIdClean.startsWith('psych'))
       {
-        var properID = levelIdClean.split('::');
+        var properID = levelIdClean.split('-');
         levelIdClean = properID[2];
       }
     }

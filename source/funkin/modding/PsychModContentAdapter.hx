@@ -925,7 +925,7 @@ class PsychModContentAdapter
     final safeModId = ~/[^a-z0-9_-]+/g.replace(modId.toLowerCase(), '-');
     final safeWeekId = ~/[^a-z0-9_-]+/g.replace(weekId.toLowerCase(), '-');
 
-    return 'psych::$safeModId::$safeWeekId';
+    return 'psych-$safeModId-$safeWeekId';
   }
 
   static function normalizePsychSongName(value:String):String
