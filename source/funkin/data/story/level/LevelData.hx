@@ -22,6 +22,12 @@ typedef LevelData =
   var name:String;
 
   /**
+   * The original week name from a Psych Engine week JSON.
+   */
+  @:optional
+  var weekName:Null<String>;
+
+  /**
    * Optional data for how a level title is labeled on a capsule.
    * Used when displaying songs in Freeplay.
    */

@@ -550,6 +550,7 @@ class Strumline extends FlxSpriteGroup
       var child:StrumlineNote = new StrumlineNote(noteStyle, defaultPlayerControl, Strumline.DIRECTIONS[i]);
       child.x = getXPos(Strumline.DIRECTIONS[i]);
       child.x += Strumline.INITIAL_OFFSET;
+      child.x += 1.5;
       child.y = 0;
       noteStyle.applyStrumlineOffsets(child);
       var strumlineOffsets = noteStyle.getStrumlineOffsets();
