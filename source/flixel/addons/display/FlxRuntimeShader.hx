@@ -5,7 +5,7 @@ package flixel.addons.display;
 		#error "FlxRuntimeShader isn't available with nme or flash."
 	#end
 #else
-import flixel.addons.system.macros.FlxRuntimeShaderMacro;
+import flixel.addons.display.FlxRuntimeShader;
 import flixel.graphics.tile.FlxGraphicsShader;
 import flixel.util.FlxStringUtil;
 import openfl.display.BitmapData;
