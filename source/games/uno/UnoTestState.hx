@@ -20,8 +20,6 @@ import games.uno.backend.UnoCPU.UnoDifficulty;
 import games.uno.backend.UnoCard.UnoCardType;
 import games.uno.backend.UnoCard.UnoColor;
 import games.uno.backend.UnoPlayer;
-import lime.media.openal.AL;
-import lime.media.openal.ALEffect;
 import objects.Alphabet;
 import openfl.Lib;
 import states.MainMenuState;

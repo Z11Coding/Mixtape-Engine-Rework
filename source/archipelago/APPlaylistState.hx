@@ -1,5 +1,4 @@
 package archipelago;
-import Random;
 import backend.Highscore;
 import backend.Song;
 import backend.WeekData;

@@ -9,9 +9,6 @@ import flixel.sound.FlxSound;
 import flixel.sound.FlxSoundGroup;
 import flixel.system.FlxAssets;
 import flixel.system.ui.FlxSoundTray;
-import lime.media.openal.AL;
-import lime.media.openal.ALAuxiliaryEffectSlot;
-import lime.media.openal.ALEffect;
 import openfl.Assets;
 import openfl.media.Sound;
 #if (openfl >= "8.0.0")

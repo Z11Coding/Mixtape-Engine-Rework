@@ -1,7 +1,7 @@
 package backend.modules;
 
-import flixel.system.FlxSound;
 import backend.FunkinSound;
+import flixel.sound.FlxSound;
 
 // Represents a single sound layer
 class SoundLayer {
@@ -111,12 +111,12 @@ class SoundGroup {
     public function addLayer(layer:SoundLayer):Void {
         var id:String = layer.id;
         var count:Int = 1;
-        
+
         while (layerExists(id)) {
             count++;
             id = layer.id + "-" + count;
         }
-        
+
         layer.id = id;
         layers.push(layer);
     }
@@ -134,7 +134,7 @@ class SoundGroup {
             addLayer(layer);
         }
     }
-    
+
     private function layerExists(id:String):Bool {
         for (layer in layers) {
             if (layer.id == id) {
@@ -218,14 +218,14 @@ class SoundGroup {
     public static function createGroupFromFiles(soundPaths:Map<String, String>):SoundGroup {
         var group:SoundGroup = new SoundGroup();
         var layerIDs:Map<String, Int> = new Map<String, Int>();
-        
+
         for (id in soundPaths.keys()) {
             var soundPath:String = soundPaths.get(id);
-            
+
             if (id == null || id == "") {
                 id = "unknown";
             }
-            
+
             if (layerIDs.exists(id)) {
                 var count:Int = layerIDs.get(id);
                 count++;
@@ -234,25 +234,25 @@ class SoundGroup {
             } else {
                 layerIDs.set(id, 1);
             }
-            
+
             var layer:SoundLayer = new SoundLayer(id, soundPath);
             group.addLayer(layer);
         }
-        
+
         return group;
     }
 
     public static function createGroupFromNameAndFiles(name:String, filePaths:Array<String>):SoundGroup {
         var group:SoundGroup = new SoundGroup();
         var counter:Int = 1;
-    
+
         for (filePath in filePaths) {
             var id:String = name + "-" + counter;
             var layer:SoundLayer = new SoundLayer(id, filePath);
             group.addLayer(layer);
             counter++;
         }
-    
+
         return group;
     }
 }

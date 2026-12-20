@@ -1,14 +1,14 @@
 package archipelago;
 
+import flash.display.BitmapData;
+import flixel.FlxG;
+import flixel.sound.FlxSound;
+import flixel.text.FlxText;
+import flixel.tweens.FlxEase;
+import flixel.util.FlxColor;
+import openfl.Lib;
 import openfl.events.Event;
 import openfl.geom.Matrix;
-import flash.display.BitmapData;
-import openfl.Lib;
-import flixel.tweens.FlxEase;
-import flixel.FlxG;
-import flixel.text.FlxText;
-import flixel.util.FlxColor;
-import flixel.system.FlxSound;
 
 class CountdownPopup extends openfl.display.Sprite {
     public var onFinish:Void->Void = null;

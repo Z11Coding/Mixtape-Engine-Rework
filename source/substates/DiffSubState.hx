@@ -1,22 +1,22 @@
 package substates;
 
+import backend.Highscore;
+import backend.Song;
+import flixel.FlxCamera;
 import flixel.FlxG;
 import flixel.FlxSprite;
 import flixel.FlxSubState;
 import flixel.addons.transition.FlxTransitionableState;
+import flixel.effects.FlxFlicker;
 import flixel.group.FlxGroup.FlxTypedGroup;
 import flixel.input.keyboard.FlxKey;
-import flixel.system.FlxSound;
+import flixel.sound.FlxSound;
 import flixel.text.FlxText;
 import flixel.tweens.FlxEase;
 import flixel.tweens.FlxTween;
 import flixel.util.FlxColor;
-import flixel.FlxCamera;
 import flixel.util.FlxStringUtil;
-import flixel.effects.FlxFlicker;
 import flixel.util.FlxTimer;
-import backend.Song;
-import backend.Highscore;
 
 class DiffSubState extends MusicBeatSubstate
 {

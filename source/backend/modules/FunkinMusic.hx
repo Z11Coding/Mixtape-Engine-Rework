@@ -1,7 +1,7 @@
 package backend.modules;
 
-import flixel.system.FlxSound;
 import backend.FunkinSound;
+import flixel.sound.FlxSound;
 
 class FunkinMusic extends SoundLayer {
     public var bpm:Float;
@@ -15,11 +15,11 @@ class FunkinMusic extends SoundLayer {
         this.sections = [];
         this.currentSectionIndex = 0;
         this.skipToNextSection = false;
-        
+
         // Calculate section start and end times based on bpm and assuming 4/4 time signature
         var sectionDuration:Float = 60.0 / bpm * 4; // Calculate duration of one section in seconds
         var totalDuration:Float = this.sound.length; // Get total duration of the sound in seconds
-        
+
         // Create sections based on the calculated start and end times
         for (i in 0...Std.int(totalDuration / sectionDuration)) {
             var start:Float = i * sectionDuration;
