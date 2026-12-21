@@ -1193,13 +1193,13 @@ class SustainNote extends ZSprite // doesn't use the correct base (ZSpriteProjec
     {
       var first = piece < segments ? piece * 2 : capFirst;
       var frame = piece < segments ? body : cap;
-      // FlxFrame.uv.width/height store right/bottom coordinates, not extents.
+      // Flxframe.uv.right/height store right/bottom coordinates, not extents.
       // Sample texel centers so linear filtering cannot borrow the adjacent
       // packed sprite and draw a horizontal seam at every body repeat.
       final insetX = antialiasing ? 0.5 / graphic.width : 0.0;
       final insetY = antialiasing ? 0.5 / graphic.height : 0.0;
-      final left = frame.uv.x + insetX, right = frame.uv.width - insetX;
-      final top = frame.uv.y + insetY, bottom = frame.uv.height - insetY;
+      final left = frame.uv.left + insetX, right = frame.uv.right - insetX;
+      final top = frame.uv.top + insetY, bottom = frame.uv.bottom - insetY;
       var uvTop:Float = piece < segments ? top : FlxMath.lerp(top, bottom, capTop);
       var uvBottom:Float = piece < segments ? bottom : FlxMath.lerp(top, bottom, capBottom);
       var start = Std.int(atlasVertexBuffer.length / 2);

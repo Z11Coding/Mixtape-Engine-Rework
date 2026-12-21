@@ -1,10 +1,10 @@
 package shaders;
 
+import flixel.FlxSprite;
+import flixel.graphics.frames.FlxFrame;
+import flixel.math.FlxAngle;
 import flixel.system.FlxAssets.FlxShader;
 import flixel.util.FlxColor;
-import flixel.FlxSprite;
-import flixel.math.FlxAngle;
-import flixel.graphics.frames.FlxFrame;
 import openfl.display.BitmapData;
 
 /*
@@ -226,7 +226,7 @@ class DropShadowShader extends FlxShader
   public function updateFrameInfo(frame:FlxFrame)
   {
     // NOTE: uv.width is actually the right pos and uv.height is the bottom pos
-    uFrameBounds.value = [frame.uv.x, frame.uv.y, frame.uv.width, frame.uv.height];
+    uFrameBounds.value = [frame.uv.left, frame.uv.top, frame.uv.right, frame.uv.bottom];
 
     // if a frame is rotated the shader will look completely wrong lol
     angOffset.value = [frame.angle * FlxAngle.TO_RAD];

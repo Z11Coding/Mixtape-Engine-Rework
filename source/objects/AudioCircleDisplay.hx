@@ -60,8 +60,7 @@ class AudioCircleDisplay extends FlxSpriteGroup
 		@:privateAccess
 		if (snd != null)
 		{
-			analyzer = new SpectralAnalyzer(snd._channel.__audioSource, Std.int(line * 1 + Math.abs(0.05 * (4 - ClientPrefs.data.audioDisplayQuality))), 1, 5);
-			analyzer.fftN = 256 * ClientPrefs.data.audioDisplayQuality;
+			addAnalyzer(snd);
 		}
 	}
 
@@ -76,6 +75,12 @@ class AudioCircleDisplay extends FlxSpriteGroup
 	{
 		if (stopUpdate)
 			return;
+
+		if (analyzer == null)
+		{
+			super.update(elapsed);
+			return;
+		}
 
 		if (saveTime < ClientPrefs.data.audioDisplayUpdate)
 		{
@@ -119,12 +124,22 @@ class AudioCircleDisplay extends FlxSpriteGroup
 
 	function addAnalyzer(snd:FlxSound)
 	{
+		if (snd == null || analyzer != null) return;
+
 		@:privateAccess
-		if (snd != null && analyzer == null)
-		{
-			analyzer = new SpectralAnalyzer(snd._channel.__audioSource, Std.int(line * 1 + Math.abs(0.05 * (4 - ClientPrefs.data.audioDisplayQuality))), 1, 5);
-			analyzer.fftN = 256 * ClientPrefs.data.audioDisplayQuality;
-		}
+		final audioSource = snd._source;
+
+		if (audioSource == null || audioSource.buffer == null)
+			return;
+
+		analyzer = new SpectralAnalyzer(
+			audioSource,
+			Std.int(line * 1 + Math.abs(0.05 * (4 - ClientPrefs.data.audioDisplayQuality))),
+			1,
+			5
+		);
+
+		analyzer.fftN = 256 * ClientPrefs.data.audioDisplayQuality;
 	}
 
 	var animFrame:Int = 0;

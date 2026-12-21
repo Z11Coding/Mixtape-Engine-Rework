@@ -2603,9 +2603,18 @@ class ChartCreatorMenuState extends MusicBeatState
 			// Method 4: Final fallback - direct path with different loading approaches
 			try {
 				var sound = new FlxSound();
-				sound.loadStream(filePath, false, false, null, function() {
-					trace("Stream loading completed, length: " + sound.length + "ms");
-				});
+				var openflSound = openfl.media.Sound.fromFile(filePath);
+
+				if (openflSound != null)
+				{
+					var sound = new FlxSound();
+					sound.loadEmbedded(openflSound, false);
+
+					if (sound.length > 0)
+						return sound;
+
+					sound.destroy();
+				}
 
 				// Give it a moment to load
 				if (sound != null) {

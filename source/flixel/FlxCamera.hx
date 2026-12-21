@@ -585,7 +585,17 @@ class FlxCamera extends FlxBasic
   {
     try {
       #if FLX_RENDER_TRIANGLE
-      return startTrianglesBatch(graphic, smooth, colored, blend);
+      return startTrianglesBatch(
+        graphic,
+        smooth,
+        colored,
+        blend,
+        hasColorOffsets,
+        shader,
+        null,
+        true,
+        blendTarget
+      );
       #else
       var itemToReturn = null;
 
@@ -596,7 +606,8 @@ class FlxCamera extends FlxBasic
         && _headTiles.hasColorOffsets == hasColorOffsets
         && _headTiles.blend == blend
         && _headTiles.antialiasing == smooth
-        && _headTiles.shader == shader)
+        && _headTiles.shader == shader
+        && _headTiles.blendTarget == blendTarget)
       {
         return _headTiles;
       }
@@ -622,6 +633,7 @@ class FlxCamera extends FlxBasic
       itemToReturn.hasColorOffsets = hasColorOffsets;
       itemToReturn.blend = blend;
       itemToReturn.shader = shader;
+      itemToReturn.blendTarget = blendTarget;
 
       itemToReturn.nextTyped = _headTiles;
       _headTiles = itemToReturn;
@@ -649,9 +661,21 @@ class FlxCamera extends FlxBasic
   }
 
   @:noCompletion
-  public function startTrianglesBatch(graphic:FlxGraphic, smoothing:Bool = false, isColored:Bool = false, ?blend:BlendMode, ?hasColorOffsets:Bool,
-      ?shader:FlxShader, ?cullMode:TriangleCulling, repeat:Bool = true, ?blendTarget:Context3DBlendTarget):FlxDrawTrianglesItem
+  public function startTrianglesBatch(
+    graphic:FlxGraphic,
+    smoothing:Bool = false,
+    isColored:Bool = false,
+    ?blend:BlendMode,
+    ?hasColorOffsets:Bool,
+    ?shader:FlxShader,
+    ?cullMode:TriangleCulling,
+    repeat:Bool = true,
+    ?blendTarget:Context3DBlendTarget
+  ):FlxDrawTrianglesItem
   {
+    if (blendTarget == null)
+      blendTarget = Context3DBlendTarget.BlendRenderTarget;
+
     if (_currentDrawItem != null
       && _currentDrawItem.type == FlxDrawItemType.TRIANGLES
       && _headTriangles.graphics == graphic
@@ -661,17 +685,28 @@ class FlxCamera extends FlxBasic
       && _headTriangles.repeat == repeat
       && _headTriangles.blend == blend
       && _headTriangles.hasColorOffsets == hasColorOffsets
-      && _headTriangles.shader == shader)
+      && _headTriangles.shader == shader
+      && _headTriangles.blendTarget == blendTarget)
     {
       return _headTriangles;
     }
 
-    return getNewDrawTrianglesItem(graphic, smoothing, isColored, blend, hasColorOffsets, shader, cullMode, repeat);
+    return getNewDrawTrianglesItem(
+      graphic,
+      smoothing,
+      isColored,
+      blend,
+      hasColorOffsets,
+      shader,
+      cullMode,
+      repeat,
+      blendTarget
+    );
   }
 
   @:noCompletion
   public function getNewDrawTrianglesItem(graphic:FlxGraphic, smoothing:Bool = false, isColored:Bool = false, ?blend:BlendMode, ?hasColorOffsets:Bool,
-      ?shader:FlxShader, ?cullMode:TriangleCulling, repeat:Bool = true):FlxDrawTrianglesItem
+      ?shader:FlxShader, ?cullMode:TriangleCulling, repeat:Bool = true, ?blendTarget:Context3DBlendTarget):FlxDrawTrianglesItem
   {
     var itemToReturn:FlxDrawTrianglesItem = null;
 
@@ -695,6 +730,7 @@ class FlxCamera extends FlxBasic
     itemToReturn.blend = blend;
     itemToReturn.hasColorOffsets = hasColorOffsets;
     itemToReturn.shader = shader;
+    itemToReturn.blendTarget = blendTarget;
 
     itemToReturn.nextTyped = _headTriangles;
     _headTriangles = itemToReturn;
@@ -783,9 +819,15 @@ class FlxCamera extends FlxBasic
       var hasColorOffsets:Bool = (transform != null && transform.hasRGBAOffsets());
 
       #if FLX_RENDER_TRIANGLE
-      final drawItem:FlxDrawTrianglesItem = startTrianglesBatch(frame.parent, smoothing, isColored, blend, hasColorOffsets, shader);
+      final drawItem:FlxDrawTrianglesItem = startTrianglesBatch(
+        frame.parent, smoothing, isColored, blend,
+        hasColorOffsets, shader, null, true, blendTarget
+      );
       #else
-      final drawItem:FlxDrawQuadsItem = startQuadBatch(frame.parent, isColored, hasColorOffsets, blend, smoothing, shader);
+      final drawItem:FlxDrawQuadsItem = startQuadBatch(
+        frame.parent, isColored, hasColorOffsets,
+        blend, smoothing, shader, blendTarget
+      );
       #end
       drawItem.addQuad(frame, matrix, transform);
     }
@@ -916,7 +958,17 @@ class FlxCamera extends FlxBasic
       final isColored = (colors != null && colors.length != 0) || (transform != null && transform.hasRGBMultipliers());
       final hasColorOffsets = (transform != null && transform.hasRGBAOffsets());
 
-      final drawItem = startTrianglesBatch(graphic, smoothing, isColored, blend, hasColorOffsets, shader, cullMode, repeat);
+      final drawItem = startTrianglesBatch(
+        graphic,
+        smoothing,
+        isColored,
+        blend,
+        hasColorOffsets,
+        shader,
+        cullMode,
+        repeat,
+        blendTarget
+      );
       drawItem.addTriangles(vertices, indices, uvtData, colors, position, cameraBounds, transform);
     }
   }

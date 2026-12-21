@@ -129,12 +129,21 @@ class ABotSpeaker extends FlxSpriteGroup
 	#if funkin.vis
 	public function initAnalyzer()
 	{
+		analyzer?.dispose();
+		analyzer = null;
+
+		if (snd == null)
+				return;
+
 		@:privateAccess
-		analyzer = new SpectralAnalyzer(snd._channel.__audioSource, 7, 0.1, 40);
+		final audioSource = snd._source;
+
+		if (audioSource == null || audioSource.buffer == null)
+				return;
+
+		analyzer = new SpectralAnalyzer(audioSource, 7, 0.1, 40);
 
 		#if !web
-		// On native it uses FFT stuff that isn't as optimized as the direct browser stuff we use on HTML5
-		// So we want to manually change it!
 		analyzer.fftN = 256;
 		#end
 	}

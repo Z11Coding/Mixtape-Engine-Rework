@@ -64,9 +64,9 @@ class FileDialogHandler extends FlxBasic
 		#end
 
 		removeEvents();
-		_currentEvent = onLoadComplete;
+		_currentEvent = onFileSelected;
 		_fileRef.addEventListener(#if desktop Event.SELECT #else Event.COMPLETE #end, _currentEvent);
-		_fileRef.openFile(defaultName, title, filter);
+		_fileRef.browseEx(OPEN, defaultName, title, filter);
 	}
 
 	public function openDirectory(?title:String = null, ?onComplete:Void->Void, ?onCancel:Void->Void, ?onError:Void->Void)
@@ -82,7 +82,26 @@ class FileDialogHandler extends FlxBasic
 		removeEvents();
 		_currentEvent = onLoadDirectoryComplete;
 		_fileRef.addEventListener(#if desktop Event.SELECT #else Event.COMPLETE #end, _currentEvent);
-		_fileRef.openDirectory(null, title);
+		lime.ui.FileDialog.openDirectory(
+			lime.app.Application.current.window,
+			title,
+			function(paths:Array<String>):Void
+			{
+				if (paths == null || paths.length == 0)
+				{
+					completed = true;
+					if (onCancel != null) onCancel();
+					return;
+				}
+
+				path = paths[0];
+				data = null;
+				completed = true;
+
+				if (onComplete != null)
+					onComplete();
+			}
+		);
 	}
 
 	public var data:String;
@@ -100,18 +119,19 @@ class FileDialogHandler extends FlxBasic
 		if(onComplete != null) onComplete();
 	}
 
-	function onLoadComplete(_)
+	function onLoadComplete(_):Void
 	{
 		@:privateAccess
 		this.path = _fileRef.__path;
-		_fileRef.load();
-		this.data = _fileRef.data.toString(); //TODO Test this File.getContent(this.path);
+
+		this.data = _fileRef.data.toString();
 		this.completed = true;
+
 		trace('Loaded file from: $path');
 
 		removeEvents();
-		this.completed = true;
-		if(onComplete != null)
+
+		if (onComplete != null)
 			onComplete();
 	}
 
@@ -131,8 +151,10 @@ class FileDialogHandler extends FlxBasic
 	function onCancelFn(_)
 	{
 		removeEvents();
-		this.completed = true;
-		if(onCancel != null) onError();
+		completed = true;
+
+		if (onCancel != null)
+			onCancel();
 	}
 
 	function onErrorFn(_)
@@ -153,14 +175,6 @@ class FileDialogHandler extends FlxBasic
 		this.path = null;
 	}
 
-	function removeEvents()
-	{
-		if(_currentEvent == null) return;
-
-		_fileRef.removeEventListener(#if desktop Event.SELECT #else Event.COMPLETE #end, _currentEvent);
-		_currentEvent = null;
-	}
-
 	override function destroy()
 	{
 		removeEvents();
@@ -173,6 +187,25 @@ class FileDialogHandler extends FlxBasic
 		path = null;
 		completed = true;
 		super.destroy();
+	}
+
+	function removeEvents()
+	{
+		if (_currentEvent == null) return;
+
+		_fileRef.removeEventListener(Event.SELECT, _currentEvent);
+		_fileRef.removeEventListener(Event.COMPLETE, _currentEvent);
+
+		_currentEvent = null;
+	}
+
+	function onFileSelected(_):Void
+	{
+		removeEvents();
+
+		_currentEvent = onLoadComplete;
+		_fileRef.addEventListener(Event.COMPLETE, _currentEvent);
+		_fileRef.load();
 	}
 }
 
@@ -193,53 +226,39 @@ class FileReferenceCustom extends FileReference
 		__path = null;
 
 		#if desktop
-		var filter = null;
+		var limeFilters:Array<lime.ui.FileDialogFilter> = null;
 
 		if (typeFilter != null)
 		{
-			var filters = [];
+			limeFilters = [];
 
 			for (type in typeFilter)
 			{
-				filters.push(StringTools.replace(StringTools.replace(type.extension, "*.", ""), ";", ","));
+				limeFilters.push(new lime.ui.FileDialogFilter(
+					type.description,
+					StringTools.replace(type.extension, "*.", "")
+				));
 			}
-
-			filter = filters.join(";");
 		}
 
-		var openFileDialog = new FileDialog();
-		openFileDialog.onCancel.add(openFileDialog_onCancel);
-		openFileDialog.onSelect.add(openFileDialog_onSelect);
-		openFileDialog.browse(browseType, filter, defaultName, title);
-		return true;
-		#elseif (js && html5)
-		var filter = null;
-		if (typeFilter != null)
-		{
-			var filters = [];
-			for (type in typeFilter)
+		lime.ui.FileDialog.openFile(
+			lime.app.Application.current.window,
+			title,
+			function(paths:Array<String>, activeFilter:lime.ui.FileDialogFilter):Void
 			{
-				filters.push(StringTools.replace(StringTools.replace(type.extension, "*.", "."), ";", ","));
-			}
-			filter = filters.join(",");
-		}
-		if (filter != null)
-		{
-			__inputControl.setAttribute("accept", filter);
-		}
-		__inputControl.onchange = function()
-		{
-			var file = __inputControl.files[0];
-			modificationDate = Date.fromTime(file.lastModified);
-			creationDate = modificationDate;
-			size = file.size;
-			type = "." + Path.extension(file.name);
-			name = Path.withoutDirectory(file.name);
-			__path = file.name;
-			dispatchEvent(new Event(Event.SELECT));
-		}
-		__inputControl.click();
+				if (paths != null && paths.length > 0)
+					openFileDialog_onSelect(paths[0]);
+				else
+					openFileDialog_onCancel();
+			},
+			limeFilters,
+			defaultName,
+			false
+		);
+
 		return true;
+		#else
+		return super.browse(typeFilter);
 		#end
 
 		return false;

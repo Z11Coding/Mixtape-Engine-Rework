@@ -270,7 +270,7 @@ class Achievements {
 		achievementsUnlocked = [];
 
 		// earrape prevention
-		var time:Int = openfl.Lib.getTimer();
+		var time:Float = openfl.Lib.getTimer();
 		if(Math.abs(time - _lastUnlock) >= 100) //If last unlocked happened in less than 100 ms (0.1s) ago, then don't play sound
 		{
 			FlxG.sound.play(Paths.sound('fnf_loss_sfx'), 0.5);

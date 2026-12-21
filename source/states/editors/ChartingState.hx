@@ -5336,7 +5336,10 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 			function doJsonStuff(filePath:String)
 			{
 				var qchart:Quaver = new Quaver().fromPack(filePath, Difficulty.list[PlayState.storyDifficulty]);
-				var fnfChart:FNFPsych = new FNFPsych().fromBasicFormat(cast qchart.data, Difficulty.list[PlayState.storyDifficulty]);
+				var fnfChart = new FNFPsych().fromBasicFormat(
+					cast qchart.data,
+					Difficulty.list[PlayState.storyDifficulty]
+				);
 				var reloadedChart:SwagSong = cast fnfChart.fromJson(fnfChart.stringify().data, fnfChart.stringify().meta);
 				reloadedChart.mania = 3;
 				reloadedChart.startMania = 3;

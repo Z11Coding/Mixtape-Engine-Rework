@@ -185,8 +185,8 @@ class SustainRegressionState extends FlxState
 			{
 				final frame = i>=hold.uvtData.length/2-4 ? cap : body;
 				final u=hold.uvtData[i*2],v=hold.uvtData[i*2+1];
-				if(!Math.isFinite(u) || !Math.isFinite(v) || u<frame.uv.x-.00001 || u>frame.uv.width+.00001
-					|| v<frame.uv.y-.00001 || v>frame.uv.height+.00001) throw name+': UV escaped hold frame';
+				if(!Math.isFinite(u) || !Math.isFinite(v) || u<frame.uv.left-.00001 || u>frame.uv.right+.00001
+					|| v<frame.uv.top-.00001 || v>frame.uv.bottom+.00001) throw name+': UV escaped hold frame';
 			}
 			for(value in hold.vertices) if(!Math.isFinite(value)) throw name+': nonfinite geometry';
 			if(!item.modded && tick>=40)

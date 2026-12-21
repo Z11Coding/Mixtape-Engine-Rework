@@ -311,7 +311,7 @@ class FlxDrawTrianglesItem extends FlxDrawBaseItem<FlxDrawTrianglesItem>
     final uvStart = prevNumberOfVertices * uvStride;
     for (corner in 0...4)
     {
-      // FlxFrame.uv.width/height are already the right/bottom UV edges.
+      // Flxframe.uv.right/height are already the right/bottom UV edges.
       uvtData[uvStart + corner * uvStride] = corner % 2 == 0 ? frame.uv.left : frame.uv.right;
       uvtData[uvStart + corner * uvStride + 1] = corner < 2 ? frame.uv.top : frame.uv.bottom;
       if (uvStride == 3) uvtData[uvStart + corner * uvStride + 2] = 1;

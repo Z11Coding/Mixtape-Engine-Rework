@@ -484,8 +484,8 @@ class ZSpriteProjected extends ZSprite
 
           // FlxFrame.uv stores right/bottom in width/height, NOT a normal rect.
           // Using .right/.bottom adds the atlas origin a second time.
-          uvX = FlxMath.remapToRange(uvX, 0, 1, frameData.uv.x, frameData.uv.width);
-          uvY = FlxMath.remapToRange(uvY, 0, 1, frameData.uv.y, frameData.uv.height);
+          uvX = FlxMath.remapToRange(uvX, 0, 1, frameData.uv.left, frameData.uv.right);
+          uvY = FlxMath.remapToRange(uvY, 0, 1, frameData.uv.top, frameData.uv.bottom);
 
           // todo: add repeat texture to here (using %) instead so that we can use frameBorderCut to determine if we repeat the entire atlas, or just the current frame
           // 2026 me here, idk if this is possible cuz will need a vert for every time the texture repeats. Would have to be handled via shader instead :(

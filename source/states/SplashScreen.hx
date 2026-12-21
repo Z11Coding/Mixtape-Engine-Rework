@@ -244,17 +244,18 @@ class SplashScreen extends MusicBeatState
                 try {
                     trace("Setting up onDropFile handler...");
                     if (!states.FirstCheckState.dropFileSetup) {
-                        lime.app.Application.current.window.onDropFile.add(function(path:String) {
-                            var path = path;
-                            trace("user dropped file with path: " + path);
-                            try {
-                                if (Std.is(FlxG.state, backend.MusicBeatState))
-                                    (cast FlxG.state : backend.MusicBeatState).handleFileDrop(path);
-                            } catch (e:Dynamic) {
-                                trace("Error: This state didn't handle the file properly: " + e + " ... " + e.getStack());
-                                trace("Current state: " + Type.getClassName(Type.getClass(FlxG.state)));
-                            }
-                        });
+                        lime.app.Application.current.window.onDropFile.add(
+                            function(file:lime.utils.DroppedFile, path:String, x:Float, y:Float) {
+                                var path = path;
+                                trace("user dropped file with path: " + path);
+                                try {
+                                    if (Std.is(FlxG.state, backend.MusicBeatState))
+                                        (cast FlxG.state : backend.MusicBeatState).handleFileDrop(path);
+                                } catch (e:Dynamic) {
+                                    trace("Error: This state didn't handle the file properly: " + e + " ... " + e.getStack());
+                                    trace("Current state: " + Type.getClassName(Type.getClass(FlxG.state)));
+                                }
+                            });
                         states.FirstCheckState.dropFileSetup = true;
                         trace("File drop handler set up successfully");
                     } else {

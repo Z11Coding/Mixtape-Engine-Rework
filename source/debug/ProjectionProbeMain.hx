@@ -2,33 +2,33 @@ package debug;
 
 #if projection_probe
 
-import flixel.FlxGame;
 import flixel.FlxG;
+import flixel.FlxGame;
 import flixel.FlxState;
 import flixel.math.FlxPoint;
 import flixel.text.FlxText;
 import haxe.CallStack;
 import haxe.Json;
 import haxe.Timer;
+import lime.graphics.Image;
+import lime.graphics.ImageBuffer;
+import lime.utils.UInt8Array;
 import managers.MegaManager;
 import managers.PlayfieldManager;
 import managers.ScriptManager;
+import objects.funkin.graphics.FieldProjection3D;
+import objects.funkin.graphics.ProjectionView3D;
+import objects.funkin.graphics.TexturedPlane3D;
+import objects.funkin.graphics.ZSpriteProjected;
 import objects.notes.Note;
 import objects.notes.PreloadNotes;
 import objects.notes.Strumline;
 import objects.notes.SustainNote;
-import objects.funkin.graphics.ProjectionView3D;
-import objects.funkin.graphics.TexturedPlane3D;
-import objects.funkin.graphics.ZSpriteProjected;
-import objects.funkin.graphics.FieldProjection3D;
 import openfl.Lib;
 import openfl.display.BitmapData;
 import openfl.display.PNGEncoderOptions;
 import openfl.events.UncaughtErrorEvent;
 import openfl.geom.Vector3D;
-import lime.graphics.Image;
-import lime.graphics.ImageBuffer;
-import lime.utils.UInt8Array;
 import sys.FileSystem;
 import sys.io.File;
 
@@ -471,8 +471,8 @@ class ProjectionProbeState extends FlxState
         {
           var u = r.uvtData[i * 3];
           var v = r.uvtData[i * 3 + 1];
-          if (u < r.frame.uv.x - 0.00001 || u > r.frame.uv.width + 0.00001
-            || v < r.frame.uv.y - 0.00001 || v > r.frame.uv.height + 0.00001)
+          if (u < r.frame.uv.left - 0.00001 || u > r.frame.uv.right + 0.00001
+            || v < r.frame.uv.top - 0.00001 || v > r.frame.uv.bottom + 0.00001)
             throw "Projected UV escaped its animation frame";
         }
       }

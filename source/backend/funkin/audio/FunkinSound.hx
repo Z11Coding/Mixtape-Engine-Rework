@@ -174,7 +174,6 @@ class FunkinSound extends FlxSound implements ICloneable<FunkinSound>
       this.active = true;
       this._shouldPlay = true;
       this.time = startTime;
-      this.endTime = endTime;
       return this;
     }
     else
@@ -188,7 +187,6 @@ class FunkinSound extends FlxSound implements ICloneable<FunkinSound>
         startSound(startTime);
       }
 
-      this.endTime = endTime;
       return this;
     }
   }
@@ -359,7 +357,7 @@ class FunkinSound extends FlxSound implements ICloneable<FunkinSound>
       persist:Bool = false, ?onComplete:Void->Void, ?onLoad:Void->Void, important:Bool = false):Null<FunkinSound>
   {
     @:privateAccess
-    if (SoundMixer.__soundChannels.length >= SoundMixer.MAX_ACTIVE_CHANNELS && !important)
+    if (!important)
     {
       FlxG.log.error('FunkinSound could not play sound, channels exhausted! Found ${SoundMixer.__soundChannels.length} active sound channels.');
       return null;

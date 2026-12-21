@@ -16,6 +16,7 @@ import openfl.display.BitmapData;
 import openfl.display.BlendMode;
 import openfl.display.OpenGLRenderer;
 import openfl.display.TriangleCulling;
+import openfl.display3D.Context3DBlendTarget;
 import shaders.RuntimeCustomBlendShader;
 
 using objects.funkin.graphics.framebuffer.BitmapDataUtil;
@@ -113,8 +114,16 @@ class FunkinCamera extends FlxCamera
     crossCameraBlending = false;
   }
 
-  override function drawPixels(?frame:FlxFrame, ?pixels:BitmapData, matrix:FlxMatrix, ?transform:ColorTransform, ?blend:BlendMode, ?smoothing:Bool = false,
-      ?shader:FlxShader):Void
+  override function drawPixels(
+    ?frame:FlxFrame,
+    ?pixels:BitmapData,
+    matrix:FlxMatrix,
+    ?transform:ColorTransform,
+    ?blend:BlendMode,
+    ?smoothing:Bool = false,
+    ?shader:FlxShader,
+    ?blendTarget:Context3DBlendTarget
+  ):Void
   {
     var shouldUseShader:Bool = true || SHADER_REQUIRED_BLEND_MODES.contains(blend);
 
@@ -195,17 +204,36 @@ class FunkinCamera extends FlxCamera
       _cameraMatrix.scale(1 / (this.scaleX * clampedScale), 1 / (this.scaleY * clampedScale));
       _cameraMatrix.translate(((width - width / this.scaleX) * 0.5), ((height - height / this.scaleY) * 0.5));
 
-      super.drawPixels(_backgroundRenderTexture.graphic.imageFrame.frame, null, _cameraMatrix, null, null, smoothing, null);
+      super.drawPixels(
+        _backgroundRenderTexture.graphic.imageFrame.frame,
+        null,
+        _cameraMatrix,
+        null,
+        null,
+        smoothing,
+        null,
+        blendTarget
+      );
     }
     else
     {
-      super.drawPixels(frame, pixels, matrix, transform, blend, smoothing, shader);
+      super.drawPixels(frame, pixels, matrix, transform, blend, smoothing, shader, blendTarget);
     }
   }
 
-  override function startQuadBatch(graphic:FlxGraphic, colored:Bool, hasColorOffsets:Bool = false, ?blend:BlendMode, smooth:Bool = false,
-      ?shader:FlxShader):FlxDrawQuadsItem
+  override function startQuadBatch(
+    graphic:FlxGraphic,
+    colored:Bool,
+    hasColorOffsets:Bool = false,
+    ?blend:BlendMode,
+    smooth:Bool = false,
+    ?shader:FlxShader,
+    ?blendTarget:Context3DBlendTarget
+  ):FlxDrawQuadsItem
   {
+    if (blendTarget == null)
+      blendTarget = Context3DBlendTarget.BlendRenderTarget;
+
     // Can't batch complex non-coherent blends, so always force a new batch
     if (!(false) && KHR_BLEND_MODES.contains(blend))
     {
@@ -233,6 +261,7 @@ class FunkinCamera extends FlxCamera
       itemToReturn.blend = blend;
       @:nullSafety(Off)
       itemToReturn.shader = shader;
+      itemToReturn.blendTarget = blendTarget;
 
       itemToReturn.nextTyped = _headTiles;
       _headTiles = itemToReturn;
@@ -252,13 +281,40 @@ class FunkinCamera extends FlxCamera
       return itemToReturn;
     }
 
-    return super.startQuadBatch(graphic, colored, hasColorOffsets, blend, smooth, shader);
+    return super.startQuadBatch(
+      graphic,
+      colored,
+      hasColorOffsets,
+      blend,
+      smooth,
+      shader,
+      blendTarget
+    );
   }
 
-  override function startTrianglesBatch(graphic:FlxGraphic, smoothing:Bool = false, isColored:Bool = false, ?blend:BlendMode, ?hasColorOffsets:Bool,
-      ?shader:FlxShader, ?cullMode:TriangleCulling, repeat:Bool = true):FlxDrawTrianglesItem
+  override function startTrianglesBatch(
+    graphic:FlxGraphic,
+    smoothing:Bool = false,
+    isColored:Bool = false,
+    ?blend:BlendMode,
+    ?hasColorOffsets:Bool,
+    ?shader:FlxShader,
+    ?cullMode:TriangleCulling,
+    repeat:Bool = true,
+    ?blendTarget:Context3DBlendTarget
+  ):FlxDrawTrianglesItem
   {
-    return super.startTrianglesBatch(graphic, smoothing, isColored, blend, hasColorOffsets, shader, cullMode, repeat);
+    return super.startTrianglesBatch(
+      graphic,
+      smoothing,
+      isColored,
+      blend,
+      hasColorOffsets,
+      shader,
+      cullMode,
+      repeat,
+      blendTarget
+    );
   }
 
   override function destroy():Void
