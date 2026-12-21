@@ -4,39 +4,39 @@ cd ..
 @echo on
 echo Installing dependencies...
 echo This might take a few moments depending on your internet speed.
-haxelib git FlxPartialSound https://github.com/FunkinCrew/FlxPartialSound cf4d3d37e309c4594813d7cc06aec5a800cdb090
+haxelib git FlxPartialSound https://github.com/FunkinCrew/FlxPartialSound e664e49e4dc86e44825040fdcdcc8e9c8972cccf
 haxelib git astc-compressor https://github.com/KarimAkra/astc-compressor 6c0fa6f46d3547ca58859b6ede87e659018a7ff5
-haxelib git extension-agesignals https://github.com/FunkinCrew/extension-agesignals 26a95f90c39db95d9fab59244f22e612b2295957
+haxelib git extension-agesignals https://github.com/FunkinCrew/extension-agesignals 02ae38ae64e72abc2654c6be70eec4988cb8c1ed
 haxelib install extension-androidtools 2.2.2
 haxelib install dox 1.6.0
 haxelib git extension-haptics https://github.com/LimeExtensions/extension-haptics 8978b34b437f943a0d164bd6b3d8b69bd0025081
 haxelib git extension-iapcore https://github.com/LimeExtensions/extension-iapcore fd22c391be8bb59ded6c0b3f5fcc5f6358dd8897
 haxelib git extension-iarcore https://github.com/LimeExtensions/extension-iarcore a78e49fe69feecef9abcdbcfd08ccc510ed00c6c
 haxelib git extension-webviewcore https://github.com/LimeExtensions/extension-webviewcore 82f84ca88261dbdeca9a5276c594dac5209886ca
-haxelib git flixel https://github.com/FunkinCrew/flixel fd2a112cd12a86b9f8e4b704571b9d0330aa51fc
-haxelib git flixel-addons https://github.com/FunkinCrew/flixel-addons 7df068dbecefa40328d60a1849126a8318b3c80e
-haxelib git flixel-animate https://github.com/FunkinCrew/flixel-animate 70ed0b989adfbdda57856157852e53735a943107
+haxelib git flixel https://github.com/FunkinCrew/flixel 85273538e0c9e9273d7830c232d62e78be8d7439
+haxelib git flixel-addons https://github.com/FunkinCrew/flixel-addons 922bcc04bb8eac7dd69fc208877d94c8dc239dd2
+haxelib git flixel-animate https://github.com/FunkinCrew/flixel-animate f3f211c82187c17d19492cc4ad1c287cbd05840e
 haxelib install format 3.8.0
 haxelib install svg 1.1.3
 haxelib git funkin.vis https://github.com/FunkinCrew/funkVis b6717304eb154f7b1201ca56b789c01b6a43439f
 haxelib install tink_core 1.26.0
 haxelib install hamcrest 3.0.0
 haxelib git haxe-concurrent https://github.com/FunkinCrew/haxe-concurrent 3624fbd33e315b0684696bf310798a56d524a8f5
-haxelib git haxeui-core https://github.com/FunkinCrew/haxeui-core 53c4aefe01a69fc36fbee1bf26b7885b7a87c7ad
-haxelib git haxeui-flixel https://github.com/FunkinCrew/haxeui-flixel 0cad69fb43adbf31978ea4f9f8580f83a9fe64bd
-haxelib git hxcpp https://github.com/FunkinCrew/hxcpp 9a5ef43df75c00296b64b8ed84289b9a4fce577e
+haxelib git haxeui-core https://github.com/FunkinCrew/haxeui-core 9488d7705f1123a2fde83b5009c7b24384839d5c
+haxelib git haxeui-flixel https://github.com/FunkinCrew/haxeui-flixel 00623c8b893f56bff6a70feff9ef9a435705678c
+haxelib git hxcpp https://github.com/FunkinCrew/hxcpp 16b6ad69cde1eb9d16eac29a319bc0ccb4dce925
 haxelib git hxcpp-debug-server https://github.com/FunkinCrew/hxcpp-debugger 7459934666a473a4cc4d066ba4a93ef92f1ce94c hxcpp-debug-server
 haxelib install hxdiscord_rpc 1.3.0
 haxelib git hxjsonast https://github.com/nadako/hxjsonast 20e72cc68c823496359775ac1f06500e67f189d5
 haxelib install hxgamemode 1.0.1
 haxelib install hxp 1.3.0
-haxelib install hxvlc 2.3.2
+haxelib install hxvlc 2.3.5
 haxelib git json2object https://github.com/FunkinCrew/json2object 316eaefbbe6ea4aad9726611662a75605c2f6b20
 haxelib install jsonpatch 1.1.0
 haxelib git jsonpath https://github.com/EliteMasterEric/jsonpath 23f5821ed0a5241c10afe2fa12bfb6ae4fb8f17f
-haxelib git lime https://github.com/FunkinCrew/lime 56915a5d6482c8756cd78527db580fc162c44756
-haxelib git openfl https://github.com/FunkinCrew/openfl 3e07f8b542fe1994a6f5dd4bd2d3aca04ce93951
-haxelib git polymod https://github.com/FunkinCrew/polymod 8f488e00a47d484010d64577aff3174cb7ac0cd8
+haxelib git lime https://github.com/FunkinCrew/lime c5f07ea9b548ccac51d73ade3f4e4c02def4f830
+haxelib git openfl https://github.com/FunkinCrew/openfl a9c473b10bc18af9d0101d9837aa96b8bfacc047
+haxelib git polymod https://github.com/FunkinCrew/polymod 0d9b5d69b0988437273f421ee9e59849ce53a260
 haxelib git thx.core https://github.com/fponticelli/thx.core 2bf2b992e06159510f595554e6b952e47922f128
 haxelib git thx.semver https://github.com/FunkinCrew/thx.semver d7ed6011c506130702ef4953a9ec8ecc86b32210
 haxelib install tjson 1.4.0
