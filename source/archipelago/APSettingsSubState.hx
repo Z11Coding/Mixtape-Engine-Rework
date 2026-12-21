@@ -631,28 +631,5 @@ class APSettingsSubState extends MusicBeatSubstate {
                     box.setSize(300, 480);
             }
         }
-
-        // Apply a lowpass filter to the music to make it sound muffled
-
-        if(FlxG.sound.music != null && FlxG.sound.music.playing)
-		{
-			@:privateAccess
-			{
-				var af = lime.media.openal.AL.createFilter(); // create AudioFilter
-				lime.media.openal.AL.filteri( af, lime.media.openal.AL.FILTER_TYPE, lime.media.openal.AL.FILTER_LOWPASS ); // set filter type
-				lime.media.openal.AL.filterf( af, lime.media.openal.AL.LOWPASS_GAIN, 1 ); // set gain
-				lime.media.openal.AL.filterf( af, lime.media.openal.AL.LOWPASS_GAINHF, APEntryState.lowFilterAmount ); // set gainhf
-				lime.media.openal.AL.sourcei( FlxG.sound.music._channel.__audioSource.__backend.handle, lime.media.openal.AL.DIRECT_FILTER, af ); // apply filter to source (handle)
-				//lime.media.openal.AL.sourcef(FlxG.sound.music._channel.__audioSource.__backend.handle, lime.media.openal.AL.HIGHPASS_GAIN, 0);
-			}
-		}
-        if (FlxG.keys.justPressed.ESCAPE)
-        {
-            trace(globalSongList);
-            onGenYaml();
-            FlxTween.num(0.0134, 1, 1, {ease: FlxEase.sineInOut}, function(t) {
-                APEntryState.lowFilterAmount = t;
-            });
-        }
     }
 }

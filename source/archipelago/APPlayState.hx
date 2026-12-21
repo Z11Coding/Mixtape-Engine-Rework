@@ -2439,7 +2439,7 @@ class APPlayState extends PlayState {
 				lime.media.openal.AL.filterf( af, lime.media.openal.AL.LOWPASS_GAIN, 1 ); // set gain
 				lime.media.openal.AL.filterf( af, lime.media.openal.AL.LOWPASS_GAINHF, vocalLowFilterAmount ); // set gainhf
 				lime.media.openal.AL.sourcei( gfVocals._channel.__audioSource.__backend.handle, lime.media.openal.AL.DIRECT_FILTER, af ); // apply filter to source (handle)
-				//lime.media.openal.AL.sourcef(FlxG.sound.music._channel.__audioSource.__backend.handle, lime.media.openal.AL.HIGHPASS_GAIN, 0);
+				//lime.media.openal.AL.sourcef(FlxG.sound.music._source.__backend.handle, lime.media.openal.AL.HIGHPASS_GAIN, 0);
 			}
 		}
 
@@ -2454,7 +2454,7 @@ class APPlayState extends PlayState {
 					lime.media.openal.AL.filterf( af, lime.media.openal.AL.LOWPASS_GAIN, 1 ); // set gain
 					lime.media.openal.AL.filterf( af, lime.media.openal.AL.LOWPASS_GAINHF, vocalLowFilterAmount ); // set gainhf
 					lime.media.openal.AL.sourcei( track._channel.__audioSource.__backend.handle, lime.media.openal.AL.DIRECT_FILTER, af ); // apply filter to source (handle)
-					//lime.media.openal.AL.sourcef(FlxG.sound.music._channel.__audioSource.__backend.handle, lime.media.openal.AL.HIGHPASS_GAIN, 0);
+					//lime.media.openal.AL.sourcef(FlxG.sound.music._source.__backend.handle, lime.media.openal.AL.HIGHPASS_GAIN, 0);
 				}
 			}
 		}*/

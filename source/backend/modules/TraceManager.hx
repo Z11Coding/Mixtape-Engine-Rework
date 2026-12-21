@@ -58,7 +58,7 @@ class TraceManager
     // Frame-based trace limiting system
     private static var traceQueue:Array<TraceEntry> = [];
     private static var currentFrameTraces:Int = 0;
-    private static var lastFrameCount:Int = 0;
+    private static var lastFrameCount:Float = 0;
     private static var maxTracesPerFrame:Int = 5;
 
     // Threading system

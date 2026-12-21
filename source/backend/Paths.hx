@@ -1721,9 +1721,12 @@ class Paths
 		return FunkinMemory.getCachedGraphic(path);
 	}
 
-	public inline static function getSoundChannel(sound:FlxSound){
+	public inline static function getSoundChannel(sound:FlxSound):Null<lime.media.AudioSource>
+	{
+		if (sound == null) return null;
+
 		@:privateAccess
-		return sound._channel.__audioSource;
+		return sound._source;
 	}
 
 	public static function stripLibrary(path:String):String

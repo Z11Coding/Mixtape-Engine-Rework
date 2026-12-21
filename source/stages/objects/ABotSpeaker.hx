@@ -1,6 +1,7 @@
 package stages.objects;
 
 #if funkin.vis
+import funkin.vis.dsp.Bar;
 import funkin.vis.dsp.SpectralAnalyzer;
 #end
 

@@ -22,6 +22,7 @@ import openfl.display.DisplayObject;
 import openfl.display.Graphics;
 import openfl.display.Sprite;
 import openfl.display.TriangleCulling;
+import openfl.display3D.Context3DBlendTarget;
 import openfl.filters.BitmapFilter;
 import openfl.geom.ColorTransform;
 import openfl.geom.Point;
@@ -363,6 +364,11 @@ class FlxCamera extends FlxBasic
   public var filtersEnabled:Bool = true;
 
   /**
+   * If enabled, this camera wil be marked as able to be removed.
+   */
+  public var removable:Bool = true;
+
+  /**
    * Internal, used in blit render mode in camera's `fill()` method for less garbage creation.
    * It represents the size of buffer `BitmapData`
    * (the area of camera's buffer which should be filled with `bgColor`).
@@ -575,7 +581,7 @@ class FlxCamera extends FlxBasic
   static var renderRect:FlxRect = FlxRect.get();
 
   @:noCompletion
-  public function startQuadBatch(graphic:FlxGraphic, colored:Bool, hasColorOffsets:Bool = false, ?blend:BlendMode, smooth:Bool = false, ?shader:FlxShader)
+  public function startQuadBatch(graphic:FlxGraphic, colored:Bool, hasColorOffsets:Bool = false, ?blend:BlendMode, smooth:Bool = false, ?shader:FlxShader, ?blendTarget:Context3DBlendTarget)
   {
     try {
       #if FLX_RENDER_TRIANGLE
@@ -644,7 +650,7 @@ class FlxCamera extends FlxBasic
 
   @:noCompletion
   public function startTrianglesBatch(graphic:FlxGraphic, smoothing:Bool = false, isColored:Bool = false, ?blend:BlendMode, ?hasColorOffsets:Bool,
-      ?shader:FlxShader, ?cullMode:TriangleCulling, repeat:Bool = true):FlxDrawTrianglesItem
+      ?shader:FlxShader, ?cullMode:TriangleCulling, repeat:Bool = true, ?blendTarget:Context3DBlendTarget):FlxDrawTrianglesItem
   {
     if (_currentDrawItem != null
       && _currentDrawItem.type == FlxDrawItemType.TRIANGLES
@@ -754,8 +760,7 @@ class FlxCamera extends FlxBasic
     }
   }
 
-  public function drawPixels(?frame:FlxFrame, ?pixels:BitmapData, matrix:FlxMatrix, ?transform:ColorTransform, ?blend:BlendMode, ?smoothing:Bool = false,
-      ?shader:FlxShader):Void
+  public function drawPixels(?frame:FlxFrame, ?pixels:BitmapData, matrix:FlxMatrix, ?transform:ColorTransform, ?blend:BlendMode, ?smoothing:Bool = false, ?shader:FlxShader, ?blendTarget:Context3DBlendTarget):Void
   {
     if (FlxG.renderBlit)
     {
@@ -787,7 +792,7 @@ class FlxCamera extends FlxBasic
   }
 
   public function copyPixels(?frame:FlxFrame, ?pixels:BitmapData, ?sourceRect:Rectangle, destPoint:Point, ?transform:ColorTransform, ?blend:BlendMode,
-      ?smoothing:Bool = false, ?shader:FlxShader):Void
+      ?smoothing:Bool = false, ?shader:FlxShader, ?blendTarget:Context3DBlendTarget):Void
   {
     if (FlxG.renderBlit)
     {
@@ -832,7 +837,7 @@ class FlxCamera extends FlxBasic
 
   public function drawTriangles(graphic:FlxGraphic, vertices:DrawData<Float>, indices:DrawData<Int>, uvtData:DrawData<Float>, ?colors:DrawData<Int>,
       ?position:FlxPoint, ?blend:BlendMode, repeat:Bool = false, smoothing:Bool = false, ?transform:ColorTransform, ?shader:FlxShader,
-      ?cullMode:TriangleCulling):Void
+      ?cullMode:TriangleCulling, ?blendTarget:Context3DBlendTarget):Void
   {
     final cameraBounds = _bounds.set(viewMarginLeft, viewMarginTop, viewWidth, viewHeight);
 

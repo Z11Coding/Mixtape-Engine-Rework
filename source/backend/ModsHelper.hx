@@ -32,9 +32,12 @@ class ModsHelper {
 		}
 		return Paths.currentTrackedAssets.get(path);
 	}
-	public inline static function getSoundChannel(sound:FlxSound){
+	public inline static function getSoundChannel(sound:FlxSound):Null<lime.media.AudioSource>
+	{
+		if (sound == null) return null;
+
 		@:privateAccess
-		return sound._channel.__audioSource;
+		return sound._source;
 	}
 	public inline static function setFiltersOnCam(camera:FlxCamera,value:Array<BitmapFilter>){
 		camera.filters = value;

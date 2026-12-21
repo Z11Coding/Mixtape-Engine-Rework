@@ -16,29 +16,14 @@ class WaveformDataParser
   {
     if (sound == null) return null;
 
-    // Method 1. This only works if the sound has been played before.
+    // FlxSound now owns a Lime AudioSource instead of an audio channel.
     @:privateAccess
-    var soundBuffer:Null<lime.media.AudioBuffer> = sound?._channel?.__audioSource?.buffer;
+    var soundBuffer:Null<lime.media.AudioBuffer> = sound._source?.buffer;
 
     if (soundBuffer == null)
     {
-      // Method 2. This works if the sound has not been played before.
-      @:privateAccess
-      soundBuffer = sound?._sound?.__buffer;
-
-      if (soundBuffer == null)
-      {
-        trace('[WAVEFORM] Failed to interpret FlxSound: ${sound}');
-        return null;
-      }
-      else
-      {
-        // trace('[WAVEFORM] Method 2 worked.');
-      }
-    }
-    else
-    {
-      // trace('[WAVEFORM] Method 1 worked.');
+      trace('[WAVEFORM] Failed to interpret FlxSound: ${sound}');
+      return null;
     }
 
     return interpretAudioBuffer(soundBuffer);

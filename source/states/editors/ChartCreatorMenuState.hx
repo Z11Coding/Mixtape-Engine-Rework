@@ -1342,7 +1342,7 @@ class ChartCreatorMenuState extends MusicBeatState
 					// Try stream loading as fallback
 					if (tempSound != null) tempSound.destroy();
 					tempSound = new FlxSound();
-					tempSound.loadStream(selectedInstPath, false);
+					tempSound.loadEmbedded(openfl.media.Sound.fromFile(selectedInstPath), false);
 					loaded = (tempSound != null && tempSound.length > 0);
 				}				if (loaded && tempSound.length > 0) {
 					var songLengthMs = tempSound.length;
@@ -2544,7 +2544,7 @@ class ChartCreatorMenuState extends MusicBeatState
 
 				// Create OpenFL Sound from bytes
 				var openflSound = new openfl.media.Sound();
-				openflSound.loadCompressedDataFromByteArray(audioBytes.getData(), audioBytes.length);
+				openflSound.loadCompressedDataFromByteArray(openfl.utils.ByteArray.fromBytes(audioBytes));
 
 				// Create FlxSound from OpenFL Sound
 				var sound = new FlxSound();

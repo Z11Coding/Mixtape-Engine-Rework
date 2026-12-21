@@ -21,7 +21,6 @@ import haxe.Exception;
 import haxe.Timer;
 import haxe.io.Bytes;
 import lime.app.Application;
-import states.editors.content.FileDialogHandler;
 import substates.Prompt;
 import substates.RankingSubstate;
 import yaml.Parser;
@@ -74,7 +73,6 @@ class APEntryState extends MusicBeatState // Z11, THIS NEEDS TO STAY FOR NOW, OT
 	var accReq:AccuracyRank;
 	var comReq:ComboRank;
 
-	var fileDialog:FileDialogHandler = new FileDialogHandler();
 	var bpmTxt:FlxText;
 
 	//So we have a general idea of what to put in the yaml
@@ -634,18 +632,6 @@ var uri = '${#if sys (_hostInput.text == "localhost" || _hostInput.text == "127.
 		}
 		super.update(elapsed);
 		yamlName = _slotInput.text;
-		if(FlxG.sound.music != null && FlxG.sound.music.playing)
-		{
-			@:privateAccess
-			{
-				var af = lime.media.openal.AL.createFilter(); // create AudioFilter
-				lime.media.openal.AL.filteri( af, lime.media.openal.AL.FILTER_TYPE, lime.media.openal.AL.FILTER_LOWPASS ); // set filter type
-				lime.media.openal.AL.filterf( af, lime.media.openal.AL.LOWPASS_GAIN, 1 ); // set gain
-				lime.media.openal.AL.filterf( af, lime.media.openal.AL.LOWPASS_GAINHF, lowFilterAmount ); // set gainhf
-				lime.media.openal.AL.sourcei( FlxG.sound.music._channel.__audioSource.__backend.handle, lime.media.openal.AL.DIRECT_FILTER, af ); // apply filter to source (handle)
-				//lime.media.openal.AL.sourcef(FlxG.sound.music._channel.__audioSource.__backend.handle, lime.media.openal.AL.HIGHPASS_GAIN, 0);
-			}
-		}
 
 
 		try {

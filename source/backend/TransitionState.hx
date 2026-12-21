@@ -222,7 +222,7 @@ class TransitionState {
                 slideScreen(0, FlxG.height, duration, targetState, onComplete, args);
             case "slideRandom":
                 var directions = ["slideLeft", "slideRight", "slideUp", "slideDown"];
-                var randomDirection = new FlxRandom().shuffleArray(directions, 1)[0];
+                var randomDirection = directions[FlxG.random.int(0, directions.length - 1)];
                 transitionState(targetState, { duration: duration, transitionType: randomDirection, onComplete: onComplete }, args);
                 return; // Prevent further execution in this call
             case "fallRandom":

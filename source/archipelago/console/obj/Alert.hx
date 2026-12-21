@@ -161,7 +161,7 @@ class Alert extends Sprite {
 		}
 
 		instance.addChild(trashedObjects.pop().create(title, message, onClick));
-		var time:Int = openfl.Lib.getTimer();
+		var time:Int = Std.int(openfl.Lib.getTimer());
 		if(Math.abs(time - _lastUnlock) >= 100) //If last unlocked happened in less than 100 ms (0.1s) ago, then don't play sound
 		{
 			FlxG.sound.play(Paths.sound('streamervschat/invuln'), 0.5);

@@ -3,6 +3,7 @@ package objects.funkin.graphics;
 import animate.FlxAnimate;
 import animate.FlxAnimateFrames.FilterQuality;
 import animate.FlxAnimateFrames.SpritemapInput;
+import animate.internal.AnimateDrawCommand;
 import animate.internal.RenderTexture;
 import animate.internal.SymbolItem;
 import animate.internal.elements.AtlasInstance;
@@ -121,6 +122,8 @@ class FunkinSprite extends FlxAnimate
    * The filters array to be applied to the sprite.
    */
   public var filters(default, set):Null<Array<BitmapFilter>> = null;
+
+  var timelineDrawCommand:AnimateDrawCommand = new AnimateDrawCommand();
 
   /**
    * @param x Starting X position
@@ -887,7 +890,12 @@ class FunkinSprite extends FlxAnimate
         _renderTexture.drawToCamera((camera, matrix) ->
         {
           matrix.translate(-bounds.x, -bounds.y);
-          timeline.draw(camera, matrix, null, null, antialiasing, null);
+          timelineDrawCommand.transform = null;
+          timelineDrawCommand.blend = null;
+          timelineDrawCommand.antialiasing = antialiasing;
+          timelineDrawCommand.shader = null;
+
+          timeline.draw(camera, matrix, timelineDrawCommand);
         });
         _renderTexture.render();
 
@@ -908,7 +916,12 @@ class FunkinSprite extends FlxAnimate
     else
     #end
     {
-      timeline.draw(camera, matrix, colorTransform, blend, antialiasing, shader);
+      timelineDrawCommand.transform = colorTransform;
+      timelineDrawCommand.blend = blend;
+      timelineDrawCommand.antialiasing = antialiasing;
+      timelineDrawCommand.shader = shader;
+
+      timeline.draw(camera, matrix, timelineDrawCommand);
     }
   }
 

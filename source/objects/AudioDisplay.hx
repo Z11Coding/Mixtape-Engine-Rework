@@ -34,14 +34,42 @@ class AudioDisplay extends FlxSpriteGroup
       @:privateAccess
       if (snd != null)
       {
-        try {
-          analyzer = new SpectralAnalyzer(snd._channel.__audioSource, Std.int(line * 1 + Math.abs(0.05 * (4 - ClientPrefs.data.audioDisplayQuality))), 1, 5);
-          analyzer.fftN = 256 * ClientPrefs.data.audioDisplayQuality;
-        } catch (e:Dynamic) {
+        try
+        {
+          analyzer = createAnalyzer(snd);
+        }
+        catch (e:Dynamic)
+        {
           analyzer = null;
           trace('Failed to create SpectralAnalyzer: $e');
         }
       }
+    }
+
+    function createAnalyzer(snd:Null<FlxSound>):Null<SpectralAnalyzer>
+    {
+      if (snd == null) return null;
+
+      // they moved it and now i need this BS just to get it working D:
+      @:privateAccess
+      var audioSource:Null<lime.media.AudioSource> = snd._source;
+
+      if (audioSource == null || audioSource.buffer == null)
+      {
+        trace('Cannot create SpectralAnalyzer: sound has no loaded audio source.');
+        return null;
+      }
+
+      var result = new SpectralAnalyzer(
+        audioSource,
+        Std.int(line * 1 + Math.abs(0.05 * (4 - ClientPrefs.data.audioDisplayQuality))),
+        1,
+        5
+      );
+
+      result.fftN = 256 * ClientPrefs.data.audioDisplayQuality;
+
+      return result;
     }
 
     public var stopUpdate:Bool = false;
@@ -68,12 +96,18 @@ class AudioDisplay extends FlxSpriteGroup
       super.update(elapsed);
     }
 
-    function addAnalyzer(snd:FlxSound) {
-      @:privateAccess
-      if (snd != null && analyzer == null)
+    function addAnalyzer(snd:FlxSound)
+    {
+      if (snd == null || analyzer != null) return;
+
+      try
       {
-        analyzer = new SpectralAnalyzer(snd._channel.__audioSource, Std.int(line * 1 + Math.abs(0.05 * (4 - ClientPrefs.data.audioDisplayQuality))), 1, 5);
-        analyzer.fftN = 256 * ClientPrefs.data.audioDisplayQuality;
+        analyzer = createAnalyzer(snd);
+      }
+      catch (e:Dynamic)
+      {
+        analyzer = null;
+        trace('Failed to create SpectralAnalyzer: $e');
       }
     }
 
@@ -106,8 +140,27 @@ class AudioDisplay extends FlxSpriteGroup
 
     public function changeAnalyzer(snd:FlxSound)
     {
-      @:privateAccess
-      analyzer.changeSnd(snd._channel.__audioSource);
+      analyzer?.dispose();
+      analyzer = null;
+      getValues = null;
+
+      if (snd != null)
+      {
+        @:privateAccess
+        final audioSource = snd._source;
+
+        if (audioSource != null && audioSource.buffer != null)
+        {
+          analyzer = new SpectralAnalyzer(
+            audioSource,
+            Std.int(line * 1 + Math.abs(0.05 * (4 - ClientPrefs.data.audioDisplayQuality))),
+            1,
+            5
+          );
+
+          analyzer.fftN = 256 * ClientPrefs.data.audioDisplayQuality;
+        }
+      }
 
       stopUpdate = false;
     }
@@ -118,5 +171,14 @@ class AudioDisplay extends FlxSpriteGroup
         members[i].scale.y = _height / 40;
         members[i].y = this.y -members[i].scale.y / 2;
       }
+    }
+
+    // Because APPARENTLY IT DOESN'T PROPERLY DO THIS ALREADY?????
+    override function destroy():Void
+    {
+      analyzer?.dispose();
+      analyzer = null;
+
+      super.destroy();
     }
 }

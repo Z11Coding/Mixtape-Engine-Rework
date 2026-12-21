@@ -29,8 +29,6 @@ class FlxDrawTrianglesItem extends FlxDrawBaseItem<FlxDrawTrianglesItem>
   static var point:FlxPoint = FlxPoint.get();
   static var rect:FlxRect = FlxRect.get();
 
-  public var shader:FlxShader;
-
   public var cullMode = TriangleCulling.NONE;
   public var repeat:Bool = true;
 
@@ -314,8 +312,8 @@ class FlxDrawTrianglesItem extends FlxDrawBaseItem<FlxDrawTrianglesItem>
     for (corner in 0...4)
     {
       // FlxFrame.uv.width/height are already the right/bottom UV edges.
-      uvtData[uvStart + corner * uvStride] = corner % 2 == 0 ? frame.uv.x : frame.uv.width;
-      uvtData[uvStart + corner * uvStride + 1] = corner < 2 ? frame.uv.y : frame.uv.height;
+      uvtData[uvStart + corner * uvStride] = corner % 2 == 0 ? frame.uv.left : frame.uv.right;
+      uvtData[uvStart + corner * uvStride + 1] = corner < 2 ? frame.uv.top : frame.uv.bottom;
       if (uvStride == 3) uvtData[uvStart + corner * uvStride + 2] = 1;
     }
 

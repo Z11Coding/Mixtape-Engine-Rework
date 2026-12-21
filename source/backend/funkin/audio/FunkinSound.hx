@@ -43,18 +43,25 @@ class FunkinSound extends FlxSound implements ICloneable<FunkinSound>
 
   function set_muted(value:Bool):Bool
   {
-    if (value == muted) return value;
     muted = value;
-    updateTransform();
+
+    // Reapply the current volume so the new mute state takes effect.
+    this.volume = this.volume;
+
     return value;
   }
 
+
   override function set_volume(value:Float):Float
   {
-    // Uncap the volume.
-    _volume = value.clamp(0.0, MAX_VOLUME);
-    updateTransform();
-    return _volume;
+    final result = super.set_volume(value);
+    if (muted)
+    {
+      @:privateAccess
+      if (_source != null)
+        _source.gain = 0;
+    }
+    return result;
   }
 
   public var paused(get, never):Bool;
@@ -113,11 +120,11 @@ class FunkinSound extends FlxSound implements ICloneable<FunkinSound>
   {
     if (!playing && !_shouldPlay) return;
 
-    if (_time < 0)
+    if (time < 0)
     {
       var elapsedMs = elapsedSec * Constants.MS_PER_SEC;
-      _time += elapsedMs;
-      if (_time >= 0)
+      time += elapsedMs;
+      if (time >= 0)
       {
         super.play();
         _shouldPlay = false;
@@ -127,12 +134,11 @@ class FunkinSound extends FlxSound implements ICloneable<FunkinSound>
     {
       super.update(elapsedSec);
 
-      @:privateAccess
+      if (muted)
       {
-        if (important && _channel != null && !SoundMixer.__soundChannels.contains(_channel))
-        {
-          SoundMixer.__soundChannels.push(_channel);
-        }
+        @:privateAccess
+        if (_source != null)
+          _source.gain = 0;
       }
     }
   }
@@ -150,7 +156,7 @@ class FunkinSound extends FlxSound implements ICloneable<FunkinSound>
     return this;
   }
 
-  override public function play(forceRestart:Bool = false, startTime:Float = 0, ?endTime:Float):FunkinSound
+  override public function play(forceRestart:Bool = false, startTime:Float = 0):FunkinSound
   {
     if (!exists) return this;
 
@@ -167,7 +173,7 @@ class FunkinSound extends FlxSound implements ICloneable<FunkinSound>
     {
       this.active = true;
       this._shouldPlay = true;
-      this._time = startTime;
+      this.time = startTime;
       this.endTime = endTime;
       return this;
     }
@@ -206,7 +212,7 @@ class FunkinSound extends FlxSound implements ICloneable<FunkinSound>
 
   override public function resume():FunkinSound
   {
-    if (this._time < 0)
+    if (this.time < 0)
     {
       // Sound with negative timestamp, restart the timer.
       _shouldPlay = true;
@@ -218,24 +224,6 @@ class FunkinSound extends FlxSound implements ICloneable<FunkinSound>
       super.resume();
     }
     return this;
-  }
-
-  /**
-   * Call after adjusting the volume to update the sound channel's settings.
-   */
-  @:allow(flixel.sound.FlxSoundGroup)
-  override function updateTransform():Void
-  {
-    if (_transform != null)
-    {
-      _transform.volume = #if FLX_SOUND_SYSTEM ((FlxG.sound.muted || this.muted) ? 0 : 1) * FlxG.sound.volume * #end
-        (group != null ? group.volume : 1) * _volume * _volumeAdjust;
-    }
-
-    if (_channel != null)
-    {
-      _channel.soundTransform = _transform;
-    }
   }
 
   public function clone():FunkinSound
@@ -469,39 +457,6 @@ class FunkinSound extends FlxSound implements ICloneable<FunkinSound>
     FlxTween.cancelTweensOf(this);
     this._label = 'unknown';
     this._waveformData = null;
-  }
-
-  @:access(openfl.media.Sound) @:access(openfl.media.SoundChannel) @:access(openfl.media.SoundMixer)
-  override function startSound(startTime:Float)
-  {
-    if (!important)
-    {
-      super.startSound(startTime);
-      return;
-    }
-
-    _time = startTime;
-    _paused = false;
-
-    if (_sound == null) return;
-
-    // Create a channel manually if the sound is considered important.
-    var pan:Float = (SoundMixer.__soundTransform.pan + _transform.pan).clamp(-1, 1);
-    var volume:Float = (SoundMixer.__soundTransform.volume * _transform.volume).clamp(0, MAX_VOLUME);
-
-    var audioSource:AudioSource = new AudioSource(_sound.__buffer);
-    audioSource.offset = Std.int(startTime);
-    audioSource.gain = volume;
-
-    var position:lime.math.Vector4 = audioSource.position;
-    position.x = pan;
-    position.z = -1 * Math.sqrt(1 - Math.pow(pan, 2));
-    audioSource.position = position;
-
-    _channel = new SoundChannel(_sound, audioSource, _transform);
-    _channel.addEventListener(Event.SOUND_COMPLETE, stopped);
-    pitch = _pitch;
-    active = true;
   }
 
   /**

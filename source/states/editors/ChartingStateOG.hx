@@ -3298,7 +3298,12 @@ class ChartingStateOG extends backend.MusicBeatChartingState
 
 		if (sound != null && sound._sound != null && sound._sound.__buffer != null)
 		{
-			var bytes:Bytes = sound._sound.__buffer.data.toBytes();
+			var audioView = sound._sound.__buffer.data;
+
+			var bytes:Bytes = cast audioView.buffer.slice(
+				audioView.byteOffset,
+				audioView.byteOffset + audioView.byteLength
+			);
 			wavData = waveformData(sound._sound.__buffer, bytes, st, et, 1, wavData, Std.int(gridBG.height));
 		}
 

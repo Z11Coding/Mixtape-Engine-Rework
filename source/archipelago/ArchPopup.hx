@@ -181,7 +181,7 @@ class ArchPopup extends openfl.display.Sprite {
 	public static function get_showingPopups()
 		return _popups.length > 0;
 
-	static var _lastUnlock:Int = -999;
+	static var _lastUnlock:Float = -999;
 	public static function startPopupSong(daSong:{song:String, mod:String}, image:String, ?endFunc:Void->Void = null) {
 		for (popup in _popups)
 		{
@@ -223,7 +223,7 @@ class ArchPopup extends openfl.display.Sprite {
 		var newPop:ArchPopup = new ArchPopup(massage, desc, null, image, endFunc);
 		_popups.push(newPop);
 
-		var time:Int = openfl.Lib.getTimer();
+		var time:Float = openfl.Lib.getTimer();
 		if(Math.abs(time - _lastUnlock) >= 100) //If last unlocked happened in less than 100 ms (0.1s) ago, then don't play sound
 		{
 			FlxG.sound.play(Paths.sound('streamervschat/invuln'), 0.5);

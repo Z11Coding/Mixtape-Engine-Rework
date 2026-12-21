@@ -19,6 +19,8 @@ import flixel.FlxG;
 import flixel.FlxSprite;
 import flixel.effects.FlxFlicker;
 // import flixel.group.FlxTypedGroup;
+import flixel.sound.filters.FlxSoundFilter;
+import flixel.sound.filters.FlxSoundFilterType;
 import flixel.text.FlxText;
 import flixel.tweens.FlxEase;
 import flixel.tweens.FlxTween;
@@ -33,6 +35,7 @@ import yutautil.GenericProgressSubstate;
 import yutautil.modules.SyncUtils;
 
 using yutautil.CollectionUtils;
+
 #if sys
 import sys.FileSystem;
 import sys.io.File;
@@ -105,6 +108,8 @@ class APStyledEntryState extends MusicBeatState {
     // Connection state
     var connectionElements:Array<FlxSprite> = [];
 
+    var musicFilter:FlxSoundFilter;
+
     // Static references from original APInfo
     public static var lowFilterAmount:Float = 1;
     public static var deathLink:Bool = false;
@@ -133,6 +138,11 @@ class APStyledEntryState extends MusicBeatState {
 
         // Setup particle system
         setupParticles();
+
+        musicFilter = new FlxSoundFilter();
+        musicFilter.filterType = FlxSoundFilterType.LOWPASS;
+        musicFilter.gainHF = lowFilterAmount;
+        add(musicFilter);
     }
 
     function setupBackground() {
@@ -665,14 +675,10 @@ class APStyledEntryState extends MusicBeatState {
         titleText.color = FlxColor.fromHSL(((a / 2) / 300 * 360) % 360, 1.0, 0.5*1.0);
 
         // Audio filter effect
-        if(FlxG.sound.music != null && FlxG.sound.music.playing) {
-            @:privateAccess {
-                var af = lime.media.openal.AL.createFilter();
-                lime.media.openal.AL.filteri(af, lime.media.openal.AL.FILTER_TYPE, lime.media.openal.AL.FILTER_LOWPASS);
-                lime.media.openal.AL.filterf(af, lime.media.openal.AL.LOWPASS_GAIN, 1);
-                lime.media.openal.AL.filterf(af, lime.media.openal.AL.LOWPASS_GAINHF, lowFilterAmount);
-                lime.media.openal.AL.sourcei(FlxG.sound.music._channel.__audioSource.__backend.handle, lime.media.openal.AL.DIRECT_FILTER, af);
-            }
+        if (FlxG.sound.music != null && FlxG.sound.music.playing)
+        {
+            musicFilter.gainHF = lowFilterAmount;
+            musicFilter.applyFilter(FlxG.sound.music);
         }
     }
 

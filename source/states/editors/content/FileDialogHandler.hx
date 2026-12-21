@@ -1,18 +1,16 @@
 package states.editors.content;
 
+import flash.net.FileFilter;
+import flixel.FlxBasic;
+import haxe.Exception;
 import haxe.io.Path;
-import openfl.net.FileReference;
+import lime.ui.*;
 import openfl.events.Event;
 import openfl.events.IOErrorEvent;
-import flash.net.FileFilter;
-
-import haxe.Exception;
+import openfl.net.FileReference;
 #if sys
 import sys.io.File;
 #end
-import lime.ui.*;
-
-import flixel.FlxBasic;
 
 //Currently only supports OPEN and SAVE, might change that in the future, who knows
 class FileDialogHandler extends FlxBasic
@@ -68,7 +66,7 @@ class FileDialogHandler extends FlxBasic
 		removeEvents();
 		_currentEvent = onLoadComplete;
 		_fileRef.addEventListener(#if desktop Event.SELECT #else Event.COMPLETE #end, _currentEvent);
-		_fileRef.browseEx(OPEN, defaultName, title, filter);
+		_fileRef.openFile(defaultName, title, filter);
 	}
 
 	public function openDirectory(?title:String = null, ?onComplete:Void->Void, ?onCancel:Void->Void, ?onError:Void->Void)
@@ -84,7 +82,7 @@ class FileDialogHandler extends FlxBasic
 		removeEvents();
 		_currentEvent = onLoadDirectoryComplete;
 		_fileRef.addEventListener(#if desktop Event.SELECT #else Event.COMPLETE #end, _currentEvent);
-		_fileRef.browseEx(OPEN_DIRECTORY, null, title);
+		_fileRef.openDirectory(null, title);
 	}
 
 	public var data:String;
@@ -158,7 +156,7 @@ class FileDialogHandler extends FlxBasic
 	function removeEvents()
 	{
 		if(_currentEvent == null) return;
-		
+
 		_fileRef.removeEventListener(#if desktop Event.SELECT #else Event.COMPLETE #end, _currentEvent);
 		_currentEvent = null;
 	}
@@ -188,7 +186,7 @@ class FileReferenceCustom extends FileReference
 		_trackSavedPath = path;
 		super.saveFileDialog_onSelect(path);
 	}
-	
+
 	public function browseEx(browseType:FileDialogType = OPEN, ?defaultName:String, ?title:String = null, ?typeFilter:Array<FileFilter> = null):Bool
 	{
 		__data = null;

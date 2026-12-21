@@ -62,9 +62,9 @@ class FPSCounter extends TextField
 	@:noCompletion private var currentTime:Float;
 	@:noCompletion private var times:Array<Float>;
 	@:noCompletion private var framesCount:Int;
-	@:noCompletion private var updateTime:Int;
+	@:noCompletion private var updateTime:Float;
 	@:noCompletion private var lastFramerateUpdateTime:Float;
-	@:noCompletion private var prevTime:Int;
+	@:noCompletion private var prevTime:Float;
 
 	public function new(x:Float = 10, y:Float = 10, color:Int = 0x000000)
 	{

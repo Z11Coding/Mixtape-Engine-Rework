@@ -1,7 +1,7 @@
 package objects;
 
 import flixel.sound.FlxSound;
-import funkin.vis.dsp.SpectralAnalyzer.Bar;
+import funkin.vis.dsp.Bar;
 import funkin.vis.dsp.SpectralAnalyzer;
 import shapeEx.Rect;
 
@@ -190,8 +190,27 @@ class AudioCircleDisplay extends FlxSpriteGroup
 
 	public function changeAnalyzer(snd:FlxSound)
 	{
-		@:privateAccess
-		analyzer.changeSnd(snd._channel.__audioSource);
+		analyzer?.dispose();
+		analyzer = null;
+		getValues = null;
+
+		if (snd != null)
+		{
+			@:privateAccess
+			final audioSource = snd._source;
+
+			if (audioSource != null && audioSource.buffer != null)
+			{
+				analyzer = new SpectralAnalyzer(
+					audioSource,
+					Std.int(line * 1 + Math.abs(0.05 * (4 - ClientPrefs.data.audioDisplayQuality))),
+					1,
+					5
+				);
+
+				analyzer.fftN = 256 * ClientPrefs.data.audioDisplayQuality;
+			}
+		}
 
 		stopUpdate = false;
 	}

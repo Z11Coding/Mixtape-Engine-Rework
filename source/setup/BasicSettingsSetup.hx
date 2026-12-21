@@ -419,7 +419,8 @@ class BasicSettingsSetup extends SetupBaseState {
         #end
     }
 
-    function onFileDropped(path:String) {
+    function onFileDropped(file:lime.utils.DroppedFile, path:String, x:Float, y:Float):Void
+    {
         if (currentStepData != null && currentStepData.action == "mods") {
             trace('File dropped: $path');
             installModFromPath(path);
@@ -430,19 +431,30 @@ class BasicSettingsSetup extends SetupBaseState {
         var modChoiceDialog = new ModInstallChoiceSubstate(
             function() {
                 // Choose folder
-                var dialog = new FileDialog();
-                dialog.onSelect.add(function(path:String) {
-                    installModFromPath(path);
-                });
-                dialog.browse(lime.ui.FileDialogType.OPEN_DIRECTORY, null, null, "Select Mod Folder");
+                lime.ui.FileDialog.openDirectory(
+                    lime.app.Application.current.window,
+                    "Select Mod Folder",
+                    function(paths:Array<String>)
+                    {
+                        if (paths != null && paths.length > 0)
+                            installModFromPath(paths[0]);
+                    }
+                );
             },
             function() {
                 // Choose zip file
-                var dialog = new FileDialog();
-                dialog.onSelect.add(function(path:String) {
-                    installModFromPath(path);
-                });
-                dialog.browse(lime.ui.FileDialogType.OPEN, "Zip Files (*.zip)", null, "Select Mod ZIP");
+                lime.ui.FileDialog.openFile(
+                    lime.app.Application.current.window,
+                    "Select Mod ZIP",
+                    function(paths:Array<String>, filter:lime.ui.FileDialogFilter)
+                    {
+                        if (paths != null && paths.length > 0)
+                            installModFromPath(paths[0]);
+                    },
+                    [new lime.ui.FileDialogFilter("Zip Files", "zip")],
+                    null,
+                    false
+                );
             }
         );
         openSubState(modChoiceDialog);
