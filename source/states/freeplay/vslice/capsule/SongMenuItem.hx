@@ -352,14 +352,12 @@ class SongMenuItem extends FlxSpriteGroup
 		impactThing.updateHitbox();
 
 		impactThing.alpha = 0;
-		impactThing.zIndex = capsule.zIndex - 3;
 		add(impactThing);
 		FlxTween.tween(impactThing.scale, {x: 2.5, y: 2.5}, 0.5);
 		// FlxTween.tween(impactThing, {alpha: 0}, 0.5);
 
 		evilTrail = new FlxTrail(impactThing, null, 15, 2, 0.01, 0.069);
 		evilTrail.blend = BlendMode.ADD;
-		evilTrail.zIndex = capsule.zIndex - 5;
 		FlxTween.tween(evilTrail, {alpha: 0}, 0.6, {
 			ease: FlxEase.quadOut,
 			onComplete: function(_)
