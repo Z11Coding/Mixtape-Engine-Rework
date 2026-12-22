@@ -1,7 +1,5 @@
 package backend;
 
-import backend.NativeFileSystem;
-
 /**
  * Provides Paths-like methods for a specific mod without changing currentModDirectory.
  *
@@ -96,7 +94,7 @@ class ModContext {
 	 */
 	public function fileExists(path:String):Bool {
 		#if sys
-		return NativeFileSystem.exists(file(path));
+		return Paths.exists(file(path));
 		#else
 		return false;
 		#end
@@ -111,7 +109,7 @@ class ModContext {
 	public function loadFile(path:String):String {
 		#if sys
 		var fullPath = file(path);
-		if (NativeFileSystem.exists(fullPath)) {
+		if (Paths.exists(fullPath)) {
 			try {
 				return sys.io.File.getContent(fullPath);
 			} catch (e:Dynamic) {

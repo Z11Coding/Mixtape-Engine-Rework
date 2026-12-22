@@ -305,8 +305,8 @@ class Mods
 		#if MODS_ALLOWED
 		return Mods.parseList().enabled.filter(s ->{
 			var mod_path = Paths.mods(s)+'/registry/players';
-			return NativeFileSystem.exists(mod_path) &&
-				NativeFileSystem.readDirectory(mod_path).filter(s -> s.endsWith(".json")).length > 0;
+			return Paths.exists(mod_path) &&
+				Paths.readDirectory(mod_path).filter(s -> s.endsWith(".json")).length > 0;
 		});
 		#else
 		return [];

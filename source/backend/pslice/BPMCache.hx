@@ -39,18 +39,18 @@ class BPMCache {
       }
 
       bpmMap[sngDataPath] = 0;
-      if(!NativeFileSystem.exists(sngDataPath)) {
+      if(!Paths.exists(sngDataPath)) {
         trace('Missing data folder for $fileSngName in $sngDataPath for BPM scrapping!!'); //TODO
         return 0;
       }
 
-      var chartFiles = NativeFileSystem.readDirectory(sngDataPath);
+      var chartFiles = Paths.readDirectory(sngDataPath);
 
       chartFiles = chartFiles.filter(s -> s.toLowerCase().startsWith(fileSngName) && s.endsWith(".json"));
       var chosenChartToScrap = sngDataPath+"/"+chartFiles[0];
 
-      if(NativeFileSystem.exists(chosenChartToScrap)){
-        var cleanChart = chartClean.replace(NativeFileSystem.getContent(chosenChartToScrap),"");
+      if(Paths.exists(chosenChartToScrap)){
+        var cleanChart = chartClean.replace(Paths.getContent(chosenChartToScrap),"");
         if(bpmFinder.match(cleanChart)){
           bpmMap[sngDataPath] = Std.parseInt(bpmFinder.matched(1));
         }

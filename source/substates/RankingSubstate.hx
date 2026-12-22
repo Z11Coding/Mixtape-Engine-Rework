@@ -362,7 +362,7 @@ class RankingSubstate extends MusicBeatSubstate
 										if (json.trim().toLowerCase().replace(" ", "-") == songPath.trim().toLowerCase().replace(" ", "-"))
 										{
 											trace("Match found for JSON file: " + json);
-											songJson = Song.parseJSON(NativeFileSystem.getContent(json));
+											songJson = Song.parseJSON(Paths.getContent(json));
 											if (songJson != null)
 											{
 												trace("Parsed JSON successfully for song: " + songJson.song);

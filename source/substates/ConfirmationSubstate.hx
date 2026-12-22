@@ -1,13 +1,13 @@
 package substates;
 
+import backend.Paths;
 import flixel.FlxG;
 import flixel.FlxSprite;
 import flixel.FlxSubState;
-import flixel.text.FlxText;
-import flixel.util.FlxColor;
 import flixel.addons.ui.FlxUI;
-import flixel.addons.ui.FlxUIButton;
-import backend.Paths;
+import flixel.text.FlxText;
+import flixel.ui.FlxButton;
+import flixel.util.FlxColor;
 
 class ConfirmationSubstate extends FlxSubState
 {
@@ -18,8 +18,8 @@ class ConfirmationSubstate extends FlxSubState
     var bg:FlxSprite;
     var dialogBox:FlxSprite;
     var messageText:FlxText;
-    var yesButton:FlxUIButton;
-    var noButton:FlxUIButton;
+    var yesButton:FlxButton;
+    var noButton:FlxButton;
 
     public function new(message:String, onYes:Void->Void, ?onNo:Void->Void)
     {
@@ -49,12 +49,12 @@ class ConfirmationSubstate extends FlxSubState
         add(messageText);
 
         // Yes button
-        yesButton = new FlxUIButton(dialogBox.x + 80, dialogBox.y + dialogBox.height - 60, "Yes", clickYes);
+        yesButton = new FlxButton(dialogBox.x + 80, dialogBox.y + dialogBox.height - 60, "Yes", clickYes);
         yesButton.resize(80, 30);
         add(yesButton);
 
         // No button
-        noButton = new FlxUIButton(dialogBox.x + 240, dialogBox.y + dialogBox.height - 60, "No", clickNo);
+        noButton = new FlxButton(dialogBox.x + 240, dialogBox.y + dialogBox.height - 60, "No", clickNo);
         noButton.resize(80, 30);
         add(noButton);
 

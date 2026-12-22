@@ -1,34 +1,74 @@
 {
   "dependencies": [
     {
-      "name": "lime",
-      "type": "git",
-      "ref": "268dacfb2609766e14bef9ea5b669e91501852d2",
-      "url": "https://github.com/FunkinCrew/lime"
+      "name": "actuate",
+      "type": "haxelib",
+      "version": "1.9.0"
     },
     {
-      "name": "openfl",
+      "name": "deflatex",
+      "type": "haxelib",
+      "version": "1.0.0"
+    },
+    {
+      "name": "faxe",
       "type": "git",
-      "ref": "74a51908a116d6df74be1083e219abb9fa057636",
-      "url": "https://github.com/FunkinCrew/openfl"
+      "dir": null,
+      "ref": "859487a05041e55d2b29810e12f21dfb051cfd2a",
+      "url": "https://github.com/EnigmaEngine/faxe"
     },
     {
       "name": "flixel",
       "type": "git",
       "dir": null,
-      "ref": "141f23c400c0508c76d5a09a143f5ce6790f8122",
+      "ref": "fd2a112cd12a86b9f8e4b704571b9d0330aa51fc",
       "url": "https://github.com/FunkinCrew/flixel"
     },
     {
       "name": "flixel-addons",
       "type": "git",
       "dir": null,
-      "ref": "7628435364c4a45440d1e5db656741b66a8cd2ec",
+      "ref": "7df068dbecefa40328d60a1849126a8318b3c80e",
       "url": "https://github.com/FunkinCrew/flixel-addons"
     },
-    { "name": "flixel-ui", "type": "haxelib", "version": "2.6.2" },
-    { "name": "tjson", "type": "haxelib", "version": "1.4.0" },
-    { "name": "noisehx", "type": "haxelib", "version": "0.0.1" },
+    {
+      "name": "flixel-animate",
+      "type": "git",
+      "dir": null,
+      "ref": "70ed0b989adfbdda57856157852e53735a943107",
+      "url": "https://github.com/FunkinCrew/flixel-animate"
+    },
+    {
+      "name": "flixel-ui",
+      "type": "haxelib",
+      "version": "2.6.2"
+    },
+    {
+      "name": "flxrhythmconductor",
+      "type": "haxelib",
+      "version": "0.2.0"
+    },
+    {
+      "name": "flxsoundfilters",
+      "type": "git",
+      "dir": null,
+      "ref": "a89bb537684111a6ff85737981f4b2d8ef4b4f68",
+      "url": "https://github.com/TheZoroForce240/FlxSoundFilters"
+    },
+    {
+      "name": "funkin.vis",
+      "type": "git",
+      "dir": null,
+      "ref": "b6717304eb154f7b1201ca56b789c01b6a43439f",
+      "url": "https://github.com/FunkinCrew/funkVis"
+    },
+    {
+      "name": "haxe-concurrent",
+      "type": "git",
+      "dir": null,
+      "ref": "3624fbd33e315b0684696bf310798a56d524a8f5",
+      "url": "https://github.com/FunkinCrew/haxe-concurrent"
+    },
     {
       "name": "haxeui-core",
       "type": "git",
@@ -40,73 +80,110 @@
       "name": "haxeui-flixel",
       "type": "git",
       "dir": null,
-      "ref": "100f2c96beab619cfe72c567a058c41c71e3e998",
-      "url": "https://github.com/haxeui/haxeui-flixel"
-    },
-    { "name": "random", "type": "haxelib", "version": "1.4.1" },
-    { "name": "flxrhythmconductor", "type": "haxelib", "version": "0.2.0" },
-    { "name": "hscript-iris", "type": "haxelib", "version": "1.1.3" },
-    { "name": "hxvlc", "type": "haxelib", "version": "2.3.0" },
-    { "name": "hxdiscord_rpc", "type": "haxelib", "version": "1.3.0" },
-    { "name": "hxpy", "type": "haxelib", "version": "2.0.0" },
-    { "name": "moonchart", "type": "haxelib", "version": "0.5.1" },
-    { "name": "helder.set", "type": "haxelib", "version": "0.3.1" },
-    { "name": "yaml", "type": "haxelib", "version": "2.0.1" },
-    { "name": "haxe-concurrent", "type": "haxelib", "version": "5.1.3" },
-    { "name": "actuate", "type": "haxelib", "version": "1.9.0" },
-    { "name": "deflatex", "type": "haxelib", "version": "1.0.0" },
-    {
-      "name": "json2object",
-      "type": "git",
-      "dir": null,
-      "ref": "dc945d58c1239a6ab6e37e0a6c128387193c9af5",
-      "url": "https://github.com/FunkinCrew/json2object"
+      "ref": "0cad69fb43adbf31978ea4f9f8580f83a9fe64bd",
+      "url": "https://github.com/FunkinCrew/haxeui-flixel"
     },
     {
-      "name": "flixel-animate",
-      "type": "git",
-      "url": "https://github.com/MaybeMaru/flixel-animate",
-      "ref": "c5e3393c70b71a191f20fa902114cea92042e486"
+      "name": "helder.set",
+      "type": "haxelib",
+      "version": "0.3.1"
     },
     {
-      "name": "flxsoundfilters",
-      "type": "git",
-      "url": "https://github.com/TheZoroForce240/FlxSoundFilters"
+      "name": "hscript-iris",
+      "type": "haxelib",
+      "version": "1.1.3"
     },
     {
       "name": "hxWebSockets",
       "type": "git",
+      "dir": null,
+      "ref": "264e1a630b15c8f28f3407dbded16c8dc20db796",
       "url": "https://github.com/ianharrigan/hxWebSockets"
+    },
+    {
+      "name": "hxcpp",
+      "type": "git",
+      "dir": null,
+      "ref": "9a5ef43df75c00296b64b8ed84289b9a4fce577e",
+      "url": "https://github.com/FunkinCrew/hxcpp"
+    },
+    {
+      "name": "hxdiscord_rpc",
+      "type": "haxelib",
+      "version": "1.3.0"
+    },
+    {
+      "name": "hxpy",
+      "type": "git",
+      "dir": null,
+      "ref": "d025a9a97d2ba97cf25162fa990594066495734d",
+      "url": "https://github.com/Mark-bitde/hxpy"
+    },
+    {
+      "name": "hxvlc",
+      "type": "haxelib",
+      "version": "2.3.5"
+    },
+    {
+      "name": "json2object",
+      "type": "git",
+      "dir": null,
+      "ref": "316eaefbbe6ea4aad9726611662a75605c2f6b20",
+      "url": "https://github.com/FunkinCrew/json2object"
+    },
+    {
+      "name": "lime",
+      "type": "git",
+      "dir": null,
+      "ref": "56915a5d6482c8756cd78527db580fc162c44756",
+      "url": "https://github.com/FunkinCrew/lime"
     },
     {
       "name": "linc_dialogs",
       "type": "git",
+      "dir": null,
+      "ref": "b41039d882b3aa9d077fcc98b9db1201c6b3157e",
       "url": "https://github.com/ceramic-engine/linc_dialogs.git"
-    },
-    {
-      "name": "flxanimate",
-      "type": "git",
-      "url": "https://github.com/Dot-Stuff/flxanimate",
-      "ref": "768740a56b26aa0c072720e0d1236b94afe68e3e"
     },
     {
       "name": "linc_luajit",
       "type": "git",
       "dir": null,
-      "ref": "1906c4a96f6bb6df66562b3f24c62f4c5bba14a7",
-      "url": "https://github.com/superpowers04/linc_luajit"
+      "ref": "bc8cb0bd3fa76d07dbd05a9c613fa7a2141bf548",
+      "url": "https://github.com/Psych-Slice/linc_luajit-mobile"
     },
     {
-      "name": "funkin.vis",
+      "name": "moonchart-prism",
       "type": "git",
-      "url": "https://github.com/Z11Coding/funkVis-FrequencyFixed"
+      "dir": null,
+      "ref": "f4f5e824b9685c811a83ba440290a1fbe66f68a3",
+      "url": "https://github.com/bananaTiko/moonchart-prism"
     },
     {
-      "name": "grig.audio",
+      "name": "noisehx",
+      "type": "haxelib",
+      "version": "0.0.1"
+    },
+    {
+      "name": "openfl",
       "type": "git",
-      "dir": "src",
-      "ref": "6409f3c6d1b4c52176813d3ede86c0d34e8af2c1",
-      "url": "https://github.com/FunkinCrew/grig.audio"
+      "dir": null,
+      "ref": "3e07f8b542fe1994a6f5dd4bd2d3aca04ce93951",
+      "url": "https://github.com/FunkinCrew/openfl"
+    },
+    {
+      "name": "systools",
+      "type": "git",
+      "dir": null,
+      "ref": "2055163b700afeaf8f566c32442148cdbc429e44",
+      "url": "https://github.com/haya3218/retools"
+    },
+    {
+      "name": "tentools",
+      "type": "git",
+      "dir": null,
+      "ref": "6a8077182dfb949ed64e11075cda641687231379",
+      "url": "https://github.com/TentaRJ/tentools"
     },
     {
       "name": "thx.core",
@@ -119,8 +196,8 @@
       "name": "thx.semver",
       "type": "git",
       "dir": null,
-      "ref": "bdb191fe7cf745c02a980749906dbf22719e200b",
-      "url": "https://github.com/fponticelli/thx.semver"
+      "ref": "d7ed6011c506130702ef4953a9ec8ecc86b32210",
+      "url": "https://github.com/FunkinCrew/thx.semver"
     },
     {
       "name": "tink_core",
@@ -128,30 +205,14 @@
       "version": "1.26.0"
     },
     {
-      "name": "flixel-text-input",
-      "type": "git",
-      "url": "https://github.com/FunkinCrew/flixel-text-input",
-      "ref": "951a0103a17bfa55eed86703ce50b4fb0d7590bc"
+      "name": "tjson",
+      "type": "haxelib",
+      "version": "1.4.0"
     },
     {
-      "name": "hxcpp",
-      "type": "git",
-      "dir": null,
-      "ref": "0376e9b19af9a4d91f9d9afc131a358467856a10",
-      "url": "https://github.com/FunkinCrew/hxcpp"
-    },
-    {
-      "name": "tentools",
-      "type": "git",
-      "url": "https://github.com/TentaRJ/tentools.git"
-    },
-    {
-      "name": "systools",
-      "type": "git",
-      "url": "https://github.com/haya3218/systools"
-    },
-    { "name": "crypto", "type": "haxelib", "version": "1.0.4" },
-    { "name": "openflCamera", "type": "haxelib", "version": "1.0.7" },
-    { "name": "openflMicrophone", "type": "haxelib", "version": "1.0.1" }
+      "name": "yaml",
+      "type": "haxelib",
+      "version": "2.0.1"
+    }
   ]
 }

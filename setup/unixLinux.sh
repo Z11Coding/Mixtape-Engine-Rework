@@ -8,47 +8,56 @@ echo Makking the main haxelib and setuping folder in same time..
 mkdir ~/haxelib && haxelib setup ~/haxelib
 echo Installing dependencies...
 echo This might take a few moments depending on your internet speed.
-haxelib git lime https://github.com/FunkinCrew/lime 268dacfb2609766e14bef9ea5b669e91501852d2
-haxelib git openfl https://github.com/FunkinCrew/openfl 74a51908a116d6df74be1083e219abb9fa057636
-haxelib git flixel https://github.com/FunkinCrew/flixel 141f23c400c0508c76d5a09a143f5ce6790f8122
-haxelib git flixel-addons https://github.com/FunkinCrew/flixel-addons 7628435364c4a45440d1e5db656741b66a8cd2ec
-haxelib install flixel-ui 2.6.2
-haxelib install tjson 1.4.0
-haxelib install noisehx 0.0.1
-haxelib git haxeui-core https://github.com/FunkinCrew/haxeui-core 998534fb830450ca1e60c47a9524af5730431145
-haxelib git haxeui-flixel https://github.com/haxeui/haxeui-flixel 100f2c96beab619cfe72c567a058c41c71e3e998
-haxelib install random 1.4.1
-haxelib install flxrhythmconductor 0.2.0
-haxelib install hxvlc 2.3.0 --skip-dependencies
+haxelib git FlxPartialSound https://github.com/FunkinCrew/FlxPartialSound e664e49e4dc86e44825040fdcdcc8e9c8972cccf
+haxelib git astc-compressor https://github.com/KarimAkra/astc-compressor 6c0fa6f46d3547ca58859b6ede87e659018a7ff5
+haxelib git extension-agesignals https://github.com/FunkinCrew/extension-agesignals 02ae38ae64e72abc2654c6be70eec4988cb8c1ed
+haxelib install extension-androidtools 2.2.2
+haxelib install dox 1.6.0
+haxelib git extension-haptics https://github.com/LimeExtensions/extension-haptics 8978b34b437f943a0d164bd6b3d8b69bd0025081
+haxelib git extension-iapcore https://github.com/LimeExtensions/extension-iapcore fd22c391be8bb59ded6c0b3f5fcc5f6358dd8897
+haxelib git extension-iarcore https://github.com/LimeExtensions/extension-iarcore a78e49fe69feecef9abcdbcfd08ccc510ed00c6c
+haxelib git extension-webviewcore https://github.com/LimeExtensions/extension-webviewcore 82f84ca88261dbdeca9a5276c594dac5209886ca
+haxelib git flixel https://github.com/FunkinCrew/flixel 85273538e0c9e9273d7830c232d62e78be8d7439
+haxelib git flixel-addons https://github.com/FunkinCrew/flixel-addons 922bcc04bb8eac7dd69fc208877d94c8dc239dd2
+haxelib git flixel-animate https://github.com/FunkinCrew/flixel-animate f3f211c82187c17d19492cc4ad1c287cbd05840e
+haxelib install format 3.8.0
+haxelib install svg 1.1.3
+haxelib git funkin.vis https://github.com/FunkinCrew/funkVis b6717304eb154f7b1201ca56b789c01b6a43439f
+haxelib install tink_core 1.26.0
+haxelib install hamcrest 3.0.0
+haxelib git haxe-concurrent https://github.com/FunkinCrew/haxe-concurrent 3624fbd33e315b0684696bf310798a56d524a8f5
+haxelib git haxeui-core https://github.com/FunkinCrew/haxeui-core 9488d7705f1123a2fde83b5009c7b24384839d5c
+haxelib git haxeui-flixel https://github.com/FunkinCrew/haxeui-flixel 00623c8b893f56bff6a70feff9ef9a435705678c
+haxelib git hxcpp https://github.com/FunkinCrew/hxcpp 16b6ad69cde1eb9d16eac29a319bc0ccb4dce925
+haxelib git hxcpp-debug-server https://github.com/FunkinCrew/hxcpp-debugger 7459934666a473a4cc4d066ba4a93ef92f1ce94c hxcpp-debug-server
 haxelib install hxdiscord_rpc 1.3.0
-haxelib install hxpy 2.0.0
-haxelib install moonchart 0.5.1
+haxelib git hxjsonast https://github.com/nadako/hxjsonast 20e72cc68c823496359775ac1f06500e67f189d5
+haxelib install hxgamemode 1.0.1
+haxelib install hxp 1.3.0
+haxelib install hxvlc 2.3.5
+haxelib git json2object https://github.com/FunkinCrew/json2object 316eaefbbe6ea4aad9726611662a75605c2f6b20
+haxelib install jsonpatch 1.1.0
+haxelib git jsonpath https://github.com/EliteMasterEric/jsonpath 23f5821ed0a5241c10afe2fa12bfb6ae4fb8f17f
+haxelib git lime https://github.com/FunkinCrew/lime c5f07ea9b548ccac51d73ade3f4e4c02def4f830
+haxelib git openfl https://github.com/FunkinCrew/openfl a9c473b10bc18af9d0101d9837aa96b8bfacc047
+haxelib git polymod https://github.com/FunkinCrew/polymod 0d9b5d69b0988437273f421ee9e59849ce53a260
+haxelib git thx.core https://github.com/fponticelli/thx.core 2bf2b992e06159510f595554e6b952e47922f128
+haxelib git thx.semver https://github.com/FunkinCrew/thx.semver d7ed6011c506130702ef4953a9ec8ecc86b32210
+haxelib install tjson 1.4.0
+haxelib git hxnoise https://github.com/whuop/hxNoise 80eee9f6ff8c6aa3e1fa51b12827d34916730abb
+haxelib git linc_luajit https://github.com/Psych-Slice/linc_luajit-mobile bc8cb0bd3fa76d07dbd05a9c613fa7a2141bf548
+haxelib git hscript-iris https://github.com/Psych-Plus-Haxelib/hscript-iris 072a78e6caf0501f58385121c60ad5a2079c8244
+haxelib install hscript 2.7.0
+haxelib git hxpy https://github.com/Mark-bitde/hxpy d025a9a97d2ba97cf25162fa990594066495734d
+haxelib git moonchart-prism https://github.com/bananaTiko/moonchart-prism f4f5e824b9685c811a83ba440290a1fbe66f68a3
 haxelib install helder.set 0.3.1
 haxelib install yaml 2.0.1
-haxelib install haxe-concurrent 5.1.3
+haxelib install hxWebSockets 1.4.0
 haxelib install actuate 1.9.0
+haxelib git tentools https://github.com/TentaRJ/tentools 6a8077182dfb949ed64e11075cda641687231379
+haxelib git systools https://github.com/haya3218/retools 2055163b700afeaf8f566c32442148cdbc429e44
+haxelib run lime rebuild systools windows
 haxelib install deflatex 1.0.0
-haxelib git json2object https://github.com/FunkinCrew/json2object dc945d58c1239a6ab6e37e0a6c128387193c9af5
-haxelib git flixel-animate https://github.com/MaybeMaru/flixel-animate c5e3393c70b71a191f20fa902114cea92042e486
-haxelib git flxsoundfilters https://github.com/TheZoroForce240/FlxSoundFilters
-haxelib git hxWebSockets https://github.com/ianharrigan/hxWebSockets
-haxelib git linc_dialogs https://github.com/ceramic-engine/linc_dialogs.git
-haxelib git flxanimate https://github.com/Dot-Stuff/flxanimate 768740a56b26aa0c072720e0d1236b94afe68e3e
-haxelib git linc_luajit https://github.com/superpowers04/linc_luajit 1906c4a96f6bb6df66562b3f24c62f4c5bba14a7
-haxelib git funkin.vis https://github.com/Z11Coding/funkVis-FrequencyFixed
-haxelib git grig.audio https://gitlab.com/haxe-grig/grig.audio.git cbf91e2180fd2e374924fe74844086aab7891666 src
-haxelib git thx.core https://github.com/fponticelli/thx.core 2bf2b992e06159510f595554e6b952e47922f128
-haxelib git thx.semver https://github.com/fponticelli/thx.semver bdb191fe7cf745c02a980749906dbf22719e200b
-haxelib install tink_core 1.26.0
-haxelib git flixel-text-input https://github.com/FunkinCrew/flixel-text-input 951a0103a17bfa55eed86703ce50b4fb0d7590bc
-haxelib git hxcpp https://github.com/FunkinCrew/hxcpp 0376e9b19af9a4d91f9d9afc131a358467856a10
-haxelib git tentools https://github.com/TentaRJ/tentools.git
-haxelib git systools https://github.com/haya3218/systools
-haxelib run lime rebuild systools linux
-haxelib install crypto 1.0.4
-haxelib install openflCamera 1.0.7
-haxelib install openflMicrophone 1.0.1
-haxelib install hscript-iris 1.1.3
-haxelib install hscript 2.5.0
-haxelib git moonchart https://github.com/MaybeMaru/moonchart
+haxelib git faxe https://github.com/EnigmaEngine/faxe 859487a05041e55d2b29810e12f21dfb051cfd2a
+haxelib git flxsoundfilters https://github.com/TheZoroForce240/FlxSoundFilters a89bb537684111a6ff85737981f4b2d8ef4b4f68
 echo Finished!

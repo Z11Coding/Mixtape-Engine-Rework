@@ -1,6 +1,5 @@
 package backend;
 
-import backend.NativeFileSystem;
 import flash.media.Sound;
 import flixel.addons.display.FlxRuntimeShader;
 import flixel.animation.FlxAnimationController;
@@ -580,8 +579,8 @@ class Paths
 			if (parentfolder != null) customFile = '$parentfolder/$file';
 
 			var modded:String = modFolders(customFile, parentfolder, useAlt);
-		  //trace('Modded Path: $modded\nOriginal Path: $customFile\nExists: ${NativeFileSystem.exists(modded)}');
-			if (NativeFileSystem.exists(modded)) return modded;
+		  //trace('Modded Path: $modded\nOriginal Path: $customFile\nExists: ${Paths.exists(modded)}');
+			if (Paths.exists(modded)) return modded;
 		}
 		#end
 
@@ -591,7 +590,7 @@ class Paths
 		if (currentLevel != null && currentLevel != 'shared')
 		{
 			var levelPath = getFolderPath(file, currentLevel);
-			if (NativeFileSystem.exists(levelPath))
+			if (Paths.exists(levelPath))
 				return levelPath;
 		}
 		return getSharedPath(file);
@@ -1534,14 +1533,14 @@ class Paths
 		if ((useAlt ? Mods.currentModDirectoryAlt : Mods.currentModDirectory) != null && (useAlt ? Mods.currentModDirectoryAlt : Mods.currentModDirectory).length > 0)
 		{
 			var fileToCheck:String = checkNamedModPath(key, (useAlt ? Mods.currentModDirectoryAlt : Mods.currentModDirectory));
-			if (NativeFileSystem.exists(fileToCheck))
+			if (Paths.exists(fileToCheck))
 				return fileToCheck;
 		}
 
 		for (mod in Mods.getGlobalMods())
 		{
 			var fileToCheck:String = checkNamedModPath(key, mod);
-			if (NativeFileSystem.exists(fileToCheck))
+			if (Paths.exists(fileToCheck))
 				return fileToCheck;
 		}
 		return checkNamedModPath(key, modFolder);
@@ -1554,17 +1553,17 @@ class Paths
 		if (currentLevel != null && currentLevel != 'shared')
 		{
 			var levelPath = mods(basePath + key);
-			if (NativeFileSystem.exists(levelPath))
+			if (Paths.exists(levelPath))
 				return levelPath;
 		}
 		var directPath = mods('$modName/$key');
-		if (NativeFileSystem.exists(directPath))
+		if (Paths.exists(directPath))
 			return directPath;
 
 		// Funkin's Polymod mods mirror the game's assets/shared directory.
 		// Keep the existing direct lookup first so Psych mods retain priority.
 		var sharedPath = mods('$modName/shared/$key');
-		if (NativeFileSystem.exists(sharedPath))
+		if (Paths.exists(sharedPath))
 			return sharedPath;
 
 		return directPath;

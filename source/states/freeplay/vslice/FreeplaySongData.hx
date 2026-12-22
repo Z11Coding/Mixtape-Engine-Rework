@@ -1,7 +1,6 @@
 package states.freeplay.vslice;
 
 import backend.Highscore;
-import backend.NativeFileSystem;
 import backend.WeekData;
 import backend.pslice.BPMCache;
 import backend.pslice.Scoring.ScoringRank;
@@ -54,7 +53,7 @@ class FreeplaySongData extends SngCapsuleData
 
 		#if MODS_ALLOWED
 		var mod_path = Paths.modFolders("data/" + fileSngName);
-		if (NativeFileSystem.exists(mod_path))
+		if (Paths.exists(mod_path))
 			sngDataPath = mod_path;
 		#end
 
@@ -62,9 +61,9 @@ class FreeplaySongData extends SngCapsuleData
 
 		if (this.songDifficulties.length == 0)
 		{
-			if (NativeFileSystem.exists(sngDataPath))
+			if (Paths.exists(sngDataPath))
 			{
-				var chartFiles = NativeFileSystem.readDirectory(sngDataPath).filter(s -> s.toLowerCase().startsWith(fileSngName)
+				var chartFiles = Paths.readDirectory(sngDataPath).filter(s -> s.toLowerCase().startsWith(fileSngName)
 					&& s.endsWith(".json"));
 
 				var diffNames = chartFiles.map(s -> s.substring(fileSngName.length + 1, s.length - 5));
@@ -167,6 +166,6 @@ class FreeplaySongData extends SngCapsuleData
   {
     var fileSngName = Paths.formatToSongPath(songId+"-erect");
     var sngDataPath = Paths.getPath("data/" + fileSngName);
-    return NativeFileSystem.exists(sngDataPath);
+    return Paths.exists(sngDataPath);
   }
 }

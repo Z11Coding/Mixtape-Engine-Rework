@@ -1,6 +1,5 @@
 package states.freeplay.vslice;
 
-import backend.NativeFileSystem;
 import haxe.Json;
 import states.freeplay.vslice.PlayerData;
 

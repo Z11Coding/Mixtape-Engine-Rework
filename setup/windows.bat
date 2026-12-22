@@ -48,7 +48,7 @@ haxelib git hxpy https://github.com/Mark-bitde/hxpy d025a9a97d2ba97cf25162fa9905
 haxelib git moonchart-prism https://github.com/bananaTiko/moonchart-prism f4f5e824b9685c811a83ba440290a1fbe66f68a3
 haxelib install helder.set 0.3.1
 haxelib install yaml 2.0.1
-haxelib install hxWebSockets 1.4.0
+haxelib git hxWebSockets https://github.com/ianharrigan/hxWebSockets 264e1a630b15c8f28f3407dbded16c8dc20db796
 haxelib install actuate 1.9.0
 haxelib git tentools https://github.com/TentaRJ/tentools 6a8077182dfb949ed64e11075cda641687231379
 haxelib git systools https://github.com/haya3218/retools 2055163b700afeaf8f566c32442148cdbc429e44
@@ -56,5 +56,8 @@ haxelib run lime rebuild systools windows
 haxelib install deflatex 1.0.0
 haxelib git faxe https://github.com/EnigmaEngine/faxe 859487a05041e55d2b29810e12f21dfb051cfd2a
 haxelib git flxsoundfilters https://github.com/TheZoroForce240/FlxSoundFilters a89bb537684111a6ff85737981f4b2d8ef4b4f68
+haxelib git linc_dialogs https://github.com/ceramic-engine/linc_dialogs.git b41039d882b3aa9d077fcc98b9db1201c6b3157e
+haxelib install openflCamera 1.0.7
+haxelib install openflMicrophone 1.0.1
 echo Finished!
 pause

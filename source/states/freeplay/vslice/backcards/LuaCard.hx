@@ -1,7 +1,6 @@
 package states.freeplay.vslice.backcards;
 
 #if HSCRIPT_ALLOWED
-import backend.NativeFileSystem;
 import crowplexus.hscript.Expr.Error as IrisError;
 import crowplexus.hscript.Printer;
 import crowplexus.iris.Iris;
@@ -28,7 +27,7 @@ class LuaCard extends BackingCard
 		if (Mods.currentModDirectory != null && Mods.currentModDirectory.trim().length > 0)
 		{
 			var scriptPath:String = Paths.getPath('registry/cards/$charId.hx',TEXT);//'mods/${Mods.currentModDirectory}/registry/cards/$charId.hx'; // mods/My-Mod/data/LoadingScreen.hx
-			if (NativeFileSystem.exists(scriptPath))
+			if (Paths.exists(scriptPath))
 			{
 				try
 				{

@@ -227,7 +227,7 @@ class FirstCheckState extends MusicBeatState
 
 		super.create();
 
-		NativeFileSystem.openFlAssets = Assets.list();
+		Paths.openFlAssets = Assets.list();
 		openfl.utils.Assets.cache.enabled = false;
 		//FunkinMemory.initialCache();
 		FlxG.scaleMode = new MobileScaleMode(ClientPrefs.data.wideScreen);

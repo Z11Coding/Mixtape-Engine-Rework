@@ -120,7 +120,7 @@ class FreeplayHelpers
 		var songLowercase:String = Paths.formatToSongPath(cap.getNativeSongId());
 		var poop:String = Highscore.formatSong(songLowercase, diffId); // TODO //currentDifficulty);
 		/*#if MODS_ALLOWED
-			if(!NativeFileSystem.exists(Paths.modsJson(songLowercase + '/' + poop)) && !NativeFileSystem.exists(Paths.json(songLowercase + '/' + poop))) {
+			if(!Paths.exists(Paths.modsJson(songLowercase + '/' + poop)) && !Paths.exists(Paths.json(songLowercase + '/' + poop))) {
 			#else
 			if(!OpenFlAssets.exists(Paths.json(songLowercase + '/' + poop))) {
 			#end

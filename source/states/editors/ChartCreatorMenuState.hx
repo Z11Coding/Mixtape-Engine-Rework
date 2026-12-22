@@ -7,16 +7,15 @@ import backend.Paths;
 import backend.Song;
 import flixel.FlxG;
 import flixel.FlxSprite;
-import flixel.addons.ui.FlxInputText;
-import flixel.addons.ui.FlxInputText;
-import flixel.addons.ui.FlxUIButton;
 import flixel.addons.ui.FlxUICheckBox;
 import flixel.addons.ui.FlxUIDropDownMenu;
 import flixel.addons.ui.FlxUINumericStepper;
 import flixel.group.FlxGroup.FlxTypedGroup;
 import flixel.group.FlxGroup;
 import flixel.sound.FlxSound;
+import flixel.text.FlxInputText;
 import flixel.text.FlxText;
+import flixel.ui.FlxButton;
 import flixel.util.FlxColor;
 import flixel.util.FlxTimer;
 import haxe.Json;
@@ -54,23 +53,23 @@ class ChartCreatorMenuState extends MusicBeatState
 	private var timeSignatureDenominatorDropDown:FlxUIDropDownMenu;
 	private var chartEditorDropDown:FlxUIDropDownMenu;
 	private var bpmStepper:FlxUINumericStepper;
-	private var metronomeButton:FlxUIButton;
-	private var stopMetronomeButton:FlxUIButton;
-	private var tapTempoButton:FlxUIButton;
+	private var metronomeButton:FlxButton;
+	private var stopMetronomeButton:FlxButton;
+	private var tapTempoButton:FlxButton;
 
 	// Buttons
-	private var instBrowseButton:FlxUIButton;
-	private var addVocalsButton:FlxUIButton;
-	private var createButton:FlxUIButton;
-	private var backButton:FlxUIButton;
-	private var loadCurrentSongButton:FlxUIButton;
-	private var loadChartButton:FlxUIButton;
-	private var loadAutosaveButton:FlxUIButton;
-	private var previewButton:FlxUIButton;
-	private var stopPreviewButton:FlxUIButton;
-	private var songGoButton:FlxUIButton;
-	private var difficultyGoButton:FlxUIButton;
-	private var convertChart:FlxUIButton;
+	private var instBrowseButton:FlxButton;
+	private var addVocalsButton:FlxButton;
+	private var createButton:FlxButton;
+	private var backButton:FlxButton;
+	private var loadCurrentSongButton:FlxButton;
+	private var loadChartButton:FlxButton;
+	private var loadAutosaveButton:FlxButton;
+	private var previewButton:FlxButton;
+	private var stopPreviewButton:FlxButton;
+	private var songGoButton:FlxButton;
+	private var difficultyGoButton:FlxButton;
+	private var convertChart:FlxButton;
 
 	// File paths
 	private var selectedInstPath:String = "";
@@ -80,7 +79,7 @@ class ChartCreatorMenuState extends MusicBeatState
 	// Vocals UI management
 	private var vocalsGroup:FlxTypedGroup<FlxSprite>;
 	private var vocalsTexts:Array<FlxText> = [];
-	private var vocalsRemoveButtons:Array<FlxUIButton> = [];
+	private var vocalsRemoveButtons:Array<FlxButton> = [];
 	private var vocalsInputs:Array<FlxInputText> = []; // Added missing variable
 	private var vocalsScrollBg:FlxSprite;
 	private var vocalsScrollY:Float;
@@ -129,8 +128,8 @@ class ChartCreatorMenuState extends MusicBeatState
 	private var dialogBox:FlxSprite;
 	private var border:FlxSprite;
 	private var messageText:FlxText;
-	private var yesButton:FlxUIButton;
-	private var noButton:FlxUIButton;
+	private var yesButton:FlxButton;
+	private var noButton:FlxButton;
 
 	override function create()
 	{
@@ -190,7 +189,7 @@ class ChartCreatorMenuState extends MusicBeatState
 		add(songNameInput);
 
 		// Song GO Button (initially hidden)
-		songGoButton = new FlxUIButton(leftColumnX + 310, yPos - 3, "GO", onSongGo);
+		songGoButton = new FlxButton(leftColumnX + 310, yPos - 3, "GO", onSongGo);
 		songGoButton.resize(40, 20);
 		songGoButton.visible = false;
 		add(songGoButton);
@@ -207,7 +206,7 @@ class ChartCreatorMenuState extends MusicBeatState
 		add(difficultyInput);
 
 		// Difficulty GO Button (initially hidden)
-		difficultyGoButton = new FlxUIButton(leftColumnX + 230, yPos - 3, "GO", onDifficultyGo);
+		difficultyGoButton = new FlxButton(leftColumnX + 230, yPos - 3, "GO", onDifficultyGo);
 		difficultyGoButton.resize(40, 20);
 		difficultyGoButton.visible = false;
 		add(difficultyGoButton);
@@ -223,7 +222,7 @@ class ChartCreatorMenuState extends MusicBeatState
 		instFileText.setFormat(Paths.font("vcr.ttf"), 12, FlxColor.GRAY, LEFT, OUTLINE, FlxColor.BLACK);
 		add(instFileText);
 
-		instBrowseButton = new FlxUIButton(leftColumnX + 285, yPos - 3, "Browse", onInstBrowse);
+		instBrowseButton = new FlxButton(leftColumnX + 285, yPos - 3, "Browse", onInstBrowse);
 		instBrowseButton.resize(60, 20);
 		add(instBrowseButton);
 
@@ -364,17 +363,17 @@ class ChartCreatorMenuState extends MusicBeatState
 		add(bpmStepper);
 
 		// Compact metronome controls
-		metronomeButton = new FlxUIButton(180, yPos - 3, "Metronome", onMetronome);
+		metronomeButton = new FlxButton(180, yPos - 3, "Metronome", onMetronome);
 		metronomeButton.resize(80, 20);
 		add(metronomeButton);
 
-		stopMetronomeButton = new FlxUIButton(180, yPos - 3, "Stop Metro", onStopMetronome);
+		stopMetronomeButton = new FlxButton(180, yPos - 3, "Stop Metro", onStopMetronome);
 		stopMetronomeButton.resize(80, 20);
 		stopMetronomeButton.visible = false;
 		add(stopMetronomeButton);
 
 		// Compact tap tempo
-		tapTempoButton = new FlxUIButton(270, yPos - 3, "Tap", onTapTempo);
+		tapTempoButton = new FlxButton(270, yPos - 3, "Tap", onTapTempo);
 		tapTempoButton.resize(40, 20);
 		add(tapTempoButton);
 	}
@@ -382,31 +381,31 @@ class ChartCreatorMenuState extends MusicBeatState
 	function createButtons()
 	{
 		// Create Chart Button
-		createButton = new FlxUIButton(FlxG.width - 200, FlxG.height - 80, "Create Chart", onCreate);
+		createButton = new FlxButton(FlxG.width - 200, FlxG.height - 80, "Create Chart", onCreate);
 		createButton.resize(150, 50);
 		add(createButton);
 
 		// Load Chart Button
-		loadChartButton = new FlxUIButton(FlxG.width - 370, FlxG.height - 140, "Load Chart", onLoadChart);
+		loadChartButton = new FlxButton(FlxG.width - 370, FlxG.height - 140, "Load Chart", onLoadChart);
 		loadChartButton.resize(150, 50);
 		add(loadChartButton);
 
 		// Load Chart Button
-		convertChart = new FlxUIButton(FlxG.width - 370, FlxG.height - 180, "Convert Chart", onConvertChart);
+		convertChart = new FlxButton(FlxG.width - 370, FlxG.height - 180, "Convert Chart", onConvertChart);
 		convertChart.resize(150, 50);
 		add(convertChart);
 
 		// Load Current Song Button (if PlayfieldManager.SONG exists)
 		if (PlayfieldManager.SONG != null) {
-			loadCurrentSongButton = new FlxUIButton(FlxG.width - 370, FlxG.height - 80, "Load Current Song", onLoadCurrentSong);
+			loadCurrentSongButton = new FlxButton(FlxG.width - 370, FlxG.height - 80, "Load Current Song", onLoadCurrentSong);
 			loadCurrentSongButton.resize(160, 50);
 			add(loadCurrentSongButton);
 
 			// Position Load Autosave to the left of Load Current Song
-			loadAutosaveButton = new FlxUIButton(FlxG.width - 540, FlxG.height - 80, "Load Autosave", onLoadAutosave);
+			loadAutosaveButton = new FlxButton(FlxG.width - 540, FlxG.height - 80, "Load Autosave", onLoadAutosave);
 		} else {
 			// Position Load Autosave normally when Load Current Song is not visible
-			loadAutosaveButton = new FlxUIButton(FlxG.width - 370, FlxG.height - 85, "Load Autosave", onLoadAutosave);
+			loadAutosaveButton = new FlxButton(FlxG.width - 370, FlxG.height - 85, "Load Autosave", onLoadAutosave);
 		}
 
 		loadAutosaveButton.resize(150, 30);
@@ -414,7 +413,7 @@ class ChartCreatorMenuState extends MusicBeatState
 		updateAutosaveButton();
 
 		// Back Button - positioned above Create Chart
-		backButton = new FlxUIButton(FlxG.width - 200, FlxG.height - 140, "Back", onBack);
+		backButton = new FlxButton(FlxG.width - 200, FlxG.height - 140, "Back", onBack);
 		backButton.resize(150, 50);
 		add(backButton);
 	}
@@ -834,7 +833,7 @@ class ChartCreatorMenuState extends MusicBeatState
 		vocalsScrollMaxHeight = 90;
 
 		// Add vocals button in header area
-		var addVocalsBtn = new FlxUIButton(x + 200, y - 25, "+ Add", onAddVocals);
+		var addVocalsBtn = new FlxButton(x + 200, y - 25, "+ Add", onAddVocals);
 		addVocalsBtn.resize(60, 20);
 		add(addVocalsBtn);
 
@@ -866,7 +865,7 @@ class ChartCreatorMenuState extends MusicBeatState
 		vocalsTexts.push(filenameText);
 
 		// Create compact remove button
-		var removeButton = new FlxUIButton(itemX + 200, itemY, "X", function() {
+		var removeButton = new FlxButton(itemX + 200, itemY, "X", function() {
 			removeVocalsFromList(index);
 		});
 		removeButton.resize(18, 16);
@@ -925,17 +924,17 @@ class ChartCreatorMenuState extends MusicBeatState
 		add(titleText);
 
 		// Play/Pause button (compact)
-		previewButton = new FlxUIButton(x + 10, y + 20, "Play", onPreview);
+		previewButton = new FlxButton(x + 10, y + 20, "Play", onPreview);
 		previewButton.resize(35, 25);
 		add(previewButton);
 
-		stopPreviewButton = new FlxUIButton(x + 10, y + 20, "Pause", onStopPreview);
+		stopPreviewButton = new FlxButton(x + 10, y + 20, "Pause", onStopPreview);
 		stopPreviewButton.resize(35, 25);
 		stopPreviewButton.visible = false;
 		add(stopPreviewButton);
 
 		// Stop button (compact)
-		var stopButton = new FlxUIButton(x + 50, y + 20, "Stop", onFullStop);
+		var stopButton = new FlxButton(x + 50, y + 20, "Stop", onFullStop);
 		stopButton.resize(35, 25);
 		add(stopButton);
 
@@ -1785,7 +1784,7 @@ class ChartCreatorMenuState extends MusicBeatState
 		messageText.setFormat(Paths.font("vcr.ttf"), 14, FlxColor.WHITE, CENTER, OUTLINE, FlxColor.BLACK);
 		add(messageText);
 
-		yesButton = new FlxUIButton(dialogBox.x + 50, dialogBox.y + 150, "Yes", function() {
+		yesButton = new FlxButton(dialogBox.x + 50, dialogBox.y + 150, "Yes", function() {
 			remove(dialogBg);
 			remove(border);
 			remove(dialogBox);
@@ -1797,7 +1796,7 @@ class ChartCreatorMenuState extends MusicBeatState
 		yesButton.resize(80, 30);
 		add(yesButton);
 
-		noButton = new FlxUIButton(dialogBox.x + 270, dialogBox.y + 150, "No", function() {
+		noButton = new FlxButton(dialogBox.x + 270, dialogBox.y + 150, "No", function() {
 			remove(dialogBg);
 			remove(border);
 			remove(dialogBox);
@@ -2164,15 +2163,15 @@ class ChartCreatorMenuState extends MusicBeatState
 		var currentPage = 0;
 		var totalPages = Math.ceil(backupFiles.length / maxVisible);
 		var listHeight = Math.min(maxVisible, backupFiles.length);
-		var buttons:Array<FlxUIButton> = [];
+		var buttons:Array<FlxButton> = [];
 		var selectedIndex = 0;
 
-		var loadButton:FlxUIButton;
-		var cancelButton:FlxUIButton;
+		var loadButton:FlxButton;
+		var cancelButton:FlxButton;
 
 		// Page navigation variables
-		var prevButton:FlxUIButton = null;
-		var nextButton:FlxUIButton = null;
+		var prevButton:FlxButton = null;
+		var nextButton:FlxButton = null;
 		var pageText:FlxText = null;
 
 		// Define updatePageDisplay function first
@@ -2189,7 +2188,7 @@ class ChartCreatorMenuState extends MusicBeatState
 
 			for (i in 0...(endIndex - startIndex).toNum()) {
 				var fileIndex = startIndex + i;
-				var fileButton = new FlxUIButton(selectionBox.x + 20, selectionBox.y + 60 + (i * 30), backupFiles[fileIndex], function() {
+				var fileButton = new FlxButton(selectionBox.x + 20, selectionBox.y + 60 + (i * 30), backupFiles[fileIndex], function() {
 					selectedIndex = fileIndex;
 					// Update button colors
 					for (j in 0...buttons.length) {
@@ -2211,7 +2210,7 @@ class ChartCreatorMenuState extends MusicBeatState
 		// Page navigation setup (if multiple pages)
 
 		if (totalPages > 1) {
-			prevButton = new FlxUIButton(selectionBox.x + 20, selectionBox.y + dialogHeight - 120, "<", function() {
+			prevButton = new FlxButton(selectionBox.x + 20, selectionBox.y + dialogHeight - 120, "<", function() {
 				if (currentPage > 0) {
 					currentPage--;
 					updatePageDisplay();
@@ -2220,7 +2219,7 @@ class ChartCreatorMenuState extends MusicBeatState
 			prevButton.resize(30, 25);
 			add(prevButton);
 
-			nextButton = new FlxUIButton(selectionBox.x + dialogWidth - 50, selectionBox.y + dialogHeight - 120, ">", function() {
+			nextButton = new FlxButton(selectionBox.x + dialogWidth - 50, selectionBox.y + dialogHeight - 120, ">", function() {
 				if (currentPage < totalPages - 1) {
 					currentPage++;
 					updatePageDisplay();
@@ -2238,7 +2237,7 @@ class ChartCreatorMenuState extends MusicBeatState
 		updatePageDisplay();
 
 		// Load button (moved down to avoid overlap)
-		loadButton = new FlxUIButton(selectionBox.x + 50, selectionBox.y + dialogHeight - 50, "Load", function() {
+		loadButton = new FlxButton(selectionBox.x + 50, selectionBox.y + dialogHeight - 50, "Load", function() {
 			var selectedFile = "backups/" + backupFiles[selectedIndex];
 
 			// Clean up dialog
@@ -2260,7 +2259,7 @@ class ChartCreatorMenuState extends MusicBeatState
 		add(loadButton);
 
 		// Cancel button (moved down to avoid overlap)
-		cancelButton = new FlxUIButton(selectionBox.x + dialogWidth - 150, selectionBox.y + dialogHeight - 50, "Cancel", function() {
+		cancelButton = new FlxButton(selectionBox.x + dialogWidth - 150, selectionBox.y + dialogHeight - 50, "Cancel", function() {
 			// Clean up dialog
 			remove(selectionBg);
 			remove(selectionBorder);
@@ -2765,7 +2764,7 @@ class FileTypeSelectionSubState extends MusicBeatSubstate
 	private var filename:String;
 	private var onComplete:String->Void;
 	private var bg:FlxSprite;
-	private var buttons:Array<FlxUIButton> = [];
+	private var buttons:Array<FlxButton> = [];
 	private var titleText:FlxText;
 
 	public function new(filename:String, onComplete:String->Void)
@@ -2800,7 +2799,7 @@ class FileTypeSelectionSubState extends MusicBeatSubstate
 		var buttonTypes = ["Instrumental", "Player", "Opponent", "GF", "Custom", "Cancel"];
 
 		for (i in 0...buttonLabels.length) {
-			var button = new FlxUIButton(dialogBox.x + 50, dialogBox.y + 80 + (i * 40), buttonLabels[i], function() {
+			var button = new FlxButton(dialogBox.x + 50, dialogBox.y + 80 + (i * 40), buttonLabels[i], function() {
 				var selectedType = buttonTypes[i];
 				if (onComplete != null) onComplete(selectedType);
 			});
@@ -2825,8 +2824,8 @@ class CustomVocalInputSubState extends MusicBeatSubstate
 	private var onComplete:String->Void;
 	private var bg:FlxSprite;
 	private var input:FlxInputText;
-	private var okButton:FlxUIButton;
-	private var cancelButton:FlxUIButton;
+	private var okButton:FlxButton;
+	private var cancelButton:FlxButton;
 	private var titleText:FlxText;
 
 	public function new(onComplete:String->Void)
@@ -2861,14 +2860,14 @@ class CustomVocalInputSubState extends MusicBeatSubstate
 		add(input);
 
 		// OK Button
-		okButton = new FlxUIButton(dialogBox.x + 80, dialogBox.y + 130, "OK", function() {
+		okButton = new FlxButton(dialogBox.x + 80, dialogBox.y + 130, "OK", function() {
 			if (onComplete != null) onComplete(input.text);
 		});
 		okButton.resize(100, 30);
 		add(okButton);
 
 		// Cancel Button
-		cancelButton = new FlxUIButton(dialogBox.x + 270, dialogBox.y + 130, "Cancel", function() {
+		cancelButton = new FlxButton(dialogBox.x + 270, dialogBox.y + 130, "Cancel", function() {
 			if (onComplete != null) onComplete(null);
 		});
 		cancelButton.resize(100, 30);

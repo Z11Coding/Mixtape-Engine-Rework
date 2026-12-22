@@ -265,7 +265,7 @@ class FunkinSound extends FlxSound implements ICloneable<FunkinSound>
 				#if MODS_ALLOWED
 				var modsInstPath = Paths.modFolders('songs/${Paths.formatToSongPath(key)}/Inst.${Paths.SOUND_EXT}');
 				//trace('Modded Song Path: $modsInstPath');
-				var real_modSngPath = NativeFileSystem.getPathLike(modsInstPath);
+				var real_modSngPath = Paths.getPathLike(modsInstPath);
 				//trace('Real Modded Song Path: $real_modSngPath');
 				#if mac
 				if(real_modSngPath != null) instPath = haxe.io.Path.join([StorageUtil.getStorageDirectory(),real_modSngPath]);
