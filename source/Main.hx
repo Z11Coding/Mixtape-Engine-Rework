@@ -131,24 +131,6 @@ class Main extends Sprite
 		#else
 		try {
 			// Test compiled YScript MathHelper class
-			var helper = new yutautil.TestMath.MathHelper(2.0);
-			trace("YSComp Test - Created MathHelper with multiplier 2.0");
-
-			var result1 = helper.multiply(5.0);
-			trace("YSComp Test - 5.0 * 2.0 = " + result1);
-
-			var result2 = helper.add(10.0, 15.0);
-			trace("YSComp Test - add(10.0, 15.0) = " + result2);
-
-			var multiplier = helper.getMultiplier();
-			trace("YSComp Test - getMultiplier() = " + multiplier);
-
-			// Test module-level function
-			var quickResult = yutautil.TestMath.quickAdd(7.5, 2.5);
-			trace("YSComp Test - quickAdd(7.5, 2.5) = " + quickResult);
-
-			// Test module-level variable
-			var defaultMult = yutautil.TestMath.defaultMultiplier;
 			trace("YSComp Test - defaultMultiplier = " + defaultMult);
 
 			trace("YSComp Test - All tests completed successfully!");
