@@ -650,7 +650,7 @@ class APPlayState extends PlayState {
                         playSound = 'banana';
                         playSoundVol = 0.5;
                         errorMessage.scale.x = errorMessage.scale.y = 0.5;
-                    #if windows
+                    #if (windows && VIDEOS_ALLOWED && hxvlc)
                     case 6:
                         videoGames = new VideoSprite(Paths.video('streamervschat/mark'), true, false);
                         videoGames.videoSprite.scale.set(378, 362);
@@ -721,7 +721,7 @@ class APPlayState extends PlayState {
                         videoGames.videoSprite.blend = ADD;
                         playSound = 'wheel';
                     #end
-                    case #if windows 14 #else 9 #end:
+                    case #if (windows && VIDEOS_ALLOWED && hxvlc) 14 #else 9 #end:
                         var transitions = ["fadeOut", "fadeColor", "slideLeft", "slideRight", "slideUp", "slideDown", "slideRandom", "fallRandom", "fallSequential"];
                         var transition = transitions[FlxG.random.int(0, transitions.length - 1)];
                         var duration = FlxG.random.float(0.5, 2);
@@ -741,11 +741,13 @@ class APPlayState extends PlayState {
                                 errorMessages.add(errorMessage);
                             }
 
-                            if (videoGames != null && videoGames.videoSprite != null) {
+                            #if (VIDEOS_ALLOWED && hxvlc)
+if (videoGames != null && videoGames.videoSprite != null) {
                                 videoGames.videoSprite.x = (FlxG.width - FlxG.width / 4) - videoGames.videoSprite.width / 2;
                                 videoGames.videoSprite.screenCenter(Y);
                                 aliveVideos.add(videoGames);
                             }
+#end
                         case 1:
                             if (errorMessage != null) {
                                 errorMessage.x = (FlxG.width - FlxG.width / 4) - errorMessage.width / 2;
@@ -753,11 +755,13 @@ class APPlayState extends PlayState {
                                 errorMessages.add(errorMessage);
                             }
 
-                            if (videoGames != null && videoGames.videoSprite != null) {
+                            #if (VIDEOS_ALLOWED && hxvlc)
+if (videoGames != null && videoGames.videoSprite != null) {
                                 videoGames.videoSprite.x = (FlxG.width - FlxG.width / 4) - videoGames.videoSprite.width / 2;
                                 videoGames.videoSprite.y = (effectiveDownScroll ? FlxG.height - videoGames.videoSprite.height : 0);
                                 aliveVideos.add(videoGames);
                             }
+#end
                         case 2:
                             if (errorMessage != null) {
                                 errorMessage.x = (FlxG.width - FlxG.width / 4) - errorMessage.width / 2;
@@ -765,11 +769,13 @@ class APPlayState extends PlayState {
                                 errorMessages.add(errorMessage);
                             }
 
-                            if (videoGames != null && videoGames.videoSprite != null) {
+                            #if (VIDEOS_ALLOWED && hxvlc)
+if (videoGames != null && videoGames.videoSprite != null) {
                                 videoGames.videoSprite.x = (FlxG.width - FlxG.width / 4) - videoGames.videoSprite.width / 2;
                                 videoGames.videoSprite.y = (effectiveDownScroll ? 0 : FlxG.height - videoGames.videoSprite.height);
                                 aliveVideos.add(videoGames);
                             }
+#end
 
                         case 3:
                             if (errorMessage != null) {
@@ -777,10 +783,12 @@ class APPlayState extends PlayState {
                                 errorMessages.add(errorMessage);
                             }
 
-                            if (videoGames != null && videoGames.videoSprite != null) {
+                            #if (VIDEOS_ALLOWED && hxvlc)
+if (videoGames != null && videoGames.videoSprite != null) {
                                 videoGames.videoSprite.screenCenter(XY);
                                 aliveVideos.add(videoGames);
                             }
+#end
                         case 4:
                             if (errorMessage != null) {
                                 errorMessage.x = 0;
@@ -794,7 +802,8 @@ class APPlayState extends PlayState {
                                     });
                             }
 
-                            if (videoGames != null && videoGames.videoSprite != null) {
+                            #if (VIDEOS_ALLOWED && hxvlc)
+if (videoGames != null && videoGames.videoSprite != null) {
                                 videoGames.videoSprite.x = 0;
                                 videoGames.videoSprite.y = 0;
                                 FlxTween.circularMotion(videoGames.videoSprite, FlxG.width / 2 - videoGames.videoSprite.width / 2, FlxG.height / 2 - videoGames.videoSprite.height / 2,
@@ -805,6 +814,7 @@ class APPlayState extends PlayState {
                                         type: LOOPING
                                     });
                             }
+#end
                     }
                 }
 
