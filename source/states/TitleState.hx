@@ -84,7 +84,6 @@ class TitleState extends MusicBeatState
 		DiscordClient.changePresence("Chilling on the Title Screen", null);
 		#end
 
-		trace(new test.TestYScript(0, 0).getStatus()); // Just to make sure YScript is compiled properly
 
 		MusicBeatState.allowNuke = false; // COMMENCE THE MEMORY CLEARAGE
 		// ticker.update(0);
