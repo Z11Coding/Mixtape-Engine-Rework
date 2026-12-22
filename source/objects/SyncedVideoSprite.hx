@@ -200,5 +200,12 @@ class SyncedVideoSprite extends FlxSpriteGroup {
 	public function play():Void {
 		startVideo();
 	}
+	#else
+	// Keep script-facing methods available when video playback is disabled.
+	// This allows Lua/HScript callbacks to compile on targets without hxvlc.
+	public function pause():Void {}
+	public function resume():Void {}
+	public function stop():Void {}
+	public function play():Void {}
 	#end
 }
