@@ -776,14 +776,16 @@ abstract Temp<T>(TempIMPL<T>) {
     @:to
     public inline function toValue():T {
         var v:T = cast this.value;
-        this = null; // Null the value after access
+        // TempIMPL.value already marks the underlying instance as consumed.
+
         return v;
     }
 
     @:to
     public inline function toDynamic():Dynamic {
         var v:Dynamic = cast this.value;
-        this = null; // Null the value after access
+        // TempIMPL.value already marks the underlying instance as consumed.
+
         return v;
     }
 
@@ -795,8 +797,8 @@ abstract Temp<T>(TempIMPL<T>) {
     @:op(a.b)
     public inline function opFieldAccessGet(field:String):Dynamic {
         var v = this.value;
-        this = null;
-        return new Fields(v)[field];
+        // TempIMPL.value already marks the underlying instance as consumed.
+return new Fields(v)[field];
     }
 
     // Field access (set)
@@ -804,8 +806,8 @@ abstract Temp<T>(TempIMPL<T>) {
     public inline function opFieldAccessSet(field:String, value:Dynamic):Dynamic {
         var v = this.value;
         var fields:Fields = new Fields(v);
-        this = null;
-        fields[field] = value;
+        // TempIMPL.value already marks the underlying instance as consumed.
+fields[field] = value;
         return fields;
     }
 
@@ -813,8 +815,8 @@ abstract Temp<T>(TempIMPL<T>) {
     @:op(a())
     public inline function opCall(args:haxe.extern.Rest<Dynamic>):Dynamic {
         var fn:Dynamic = this.value;
-        this = null;
-        try {
+        // TempIMPL.value already marks the underlying instance as consumed.
+try {
             return Reflect.callMethod(null, fn, args);
         } catch (e:Dynamic) {
             return fn;
@@ -825,8 +827,8 @@ abstract Temp<T>(TempIMPL<T>) {
     @:op(a < b)
     public inline function opLt(b:Dynamic):Bool {
         var v:Float = cast this.value;
-        this = null;
-        try {
+        // TempIMPL.value already marks the underlying instance as consumed.
+try {
             return untyped v < (b:Float);
         } catch (e:Dynamic) {
             return false;
@@ -837,8 +839,8 @@ abstract Temp<T>(TempIMPL<T>) {
     @:op(a > b)
     public inline function opGt(b:Dynamic):Bool {
         var v:Float = cast this.value;
-        this = null;
-        try {
+        // TempIMPL.value already marks the underlying instance as consumed.
+try {
             return untyped v > (b:Float);
         } catch (e:Dynamic) {
             return false;
@@ -849,8 +851,8 @@ abstract Temp<T>(TempIMPL<T>) {
     @:op(a <= b)
     public inline function opLte(b:Dynamic):Bool {
         var v:Float = cast this.value;
-        this = null;
-        try {
+        // TempIMPL.value already marks the underlying instance as consumed.
+try {
             return untyped v <= (b:Float);
         } catch (e:Dynamic) {
             return false;
@@ -861,8 +863,8 @@ abstract Temp<T>(TempIMPL<T>) {
     @:op(a >= b)
     public inline function opGte(b:Dynamic):Bool {
         var v:Float = cast this.value;
-        this = null;
-        try {
+        // TempIMPL.value already marks the underlying instance as consumed.
+try {
             return untyped v >= (b:Float);
         } catch (e:Dynamic) {
             return false;
@@ -872,8 +874,8 @@ abstract Temp<T>(TempIMPL<T>) {
     @:op(a == b)
     public inline function opEq(b:Dynamic):Bool {
         var v:Dynamic = this.value;
-        this = null;
-        try {
+        // TempIMPL.value already marks the underlying instance as consumed.
+try {
             return untyped v == b;
         } catch (e:Dynamic) {
             return false;
@@ -883,8 +885,8 @@ abstract Temp<T>(TempIMPL<T>) {
     @:op(a != b)
     public inline function opNeq(b:Dynamic):Bool {
         var v:Dynamic = this.value;
-        this = null;
-        try {
+        // TempIMPL.value already marks the underlying instance as consumed.
+try {
             return untyped v != b;
         } catch (e:Dynamic) {
             return true; // If an error occurs, consider it not equal
@@ -892,10 +894,10 @@ abstract Temp<T>(TempIMPL<T>) {
     }
 
     @:op(a + b)
-    public inline function opAdd(b:Dynamic):Dynamic {
+    public function opAdd(b:Dynamic):Dynamic {
         var v:Dynamic = this.value;
-        this = null;
-        try {
+        // TempIMPL.value already marks the underlying instance as consumed.
+try {
             return untyped v + b;
         } catch (e:Dynamic) {
             return null; // If an error occurs, return null
@@ -903,10 +905,10 @@ abstract Temp<T>(TempIMPL<T>) {
     }
 
     @:op(a - b)
-    public inline function opSub(b:Dynamic):Dynamic {
+    public function opSub(b:Dynamic):Dynamic {
         var v:Dynamic = this.value;
-        this = null;
-        try {
+        // TempIMPL.value already marks the underlying instance as consumed.
+try {
             return untyped v - b;
         } catch (e:Dynamic) {
             return null; // If an error occurs, return null
@@ -915,8 +917,8 @@ abstract Temp<T>(TempIMPL<T>) {
     @:op(a * b)
     public inline function opMul(b:Dynamic):Dynamic {
         var v:Dynamic = this.value;
-        this = null;
-        try {
+        // TempIMPL.value already marks the underlying instance as consumed.
+try {
             return untyped v * b;
         } catch (e:Dynamic) {
             return null; // If an error occurs, return null
@@ -925,8 +927,8 @@ abstract Temp<T>(TempIMPL<T>) {
     @:op(a / b)
     public inline function opDiv(b:Dynamic):Dynamic {
         var v:Dynamic = this.value;
-        this = null;
-        try {
+        // TempIMPL.value already marks the underlying instance as consumed.
+try {
             return untyped v / b;
         } catch (e:Dynamic) {
             return null; // If an error occurs, return null
@@ -935,8 +937,8 @@ abstract Temp<T>(TempIMPL<T>) {
     @:op(a % b)
     public inline function opMod(b:Dynamic):Dynamic {
         var v:Dynamic = this.value;
-        this = null;
-        try {
+        // TempIMPL.value already marks the underlying instance as consumed.
+try {
             return untyped v % b;
         } catch (e:Dynamic) {
             return null; // If an error occurs, return null
@@ -946,8 +948,8 @@ abstract Temp<T>(TempIMPL<T>) {
     @:op(a & b)
     public inline function opAnd(b:Dynamic):Dynamic {
         var v:Dynamic = this.value;
-        this = null;
-        try {
+        // TempIMPL.value already marks the underlying instance as consumed.
+try {
             return untyped v & b;
         } catch (e:Dynamic) {
             return null; // If an error occurs, return null
@@ -956,8 +958,8 @@ abstract Temp<T>(TempIMPL<T>) {
     @:op(a | b)
     public inline function opOr(b:Dynamic):Dynamic {
         var v:Dynamic = this.value;
-        this = null;
-        try {
+        // TempIMPL.value already marks the underlying instance as consumed.
+try {
             return untyped v | b;
         } catch (e:Dynamic) {
             return null; // If an error occurs, return null
@@ -966,8 +968,8 @@ abstract Temp<T>(TempIMPL<T>) {
     @:op(a ^ b)
     public inline function opXor(b:Dynamic):Dynamic {
         var v:Dynamic = this.value;
-        this = null;
-        try {
+        // TempIMPL.value already marks the underlying instance as consumed.
+try {
             return untyped v ^ b;
         } catch (e:Dynamic) {
             return null; // If an error occurs, return null
@@ -976,8 +978,8 @@ abstract Temp<T>(TempIMPL<T>) {
     @:op(~a)
     public inline function opNot():Dynamic {
         var v:Dynamic = this.value;
-        this = null;
-        try {
+        // TempIMPL.value already marks the underlying instance as consumed.
+try {
             return untyped ~v;
         } catch (e:Dynamic) {
             return null; // If an error occurs, return null
@@ -986,8 +988,8 @@ abstract Temp<T>(TempIMPL<T>) {
     @:op(a << b)
     public inline function opShl(b:Dynamic):Dynamic {
         var v:Dynamic = this.value;
-        this = null;
-        try {
+        // TempIMPL.value already marks the underlying instance as consumed.
+try {
             return untyped v << b;
         } catch (e:Dynamic) {
             return null; // If an error occurs, return null
@@ -996,8 +998,8 @@ abstract Temp<T>(TempIMPL<T>) {
     @:op(a >> b)
     public inline function opShr(b:Dynamic):Dynamic {
         var v:Dynamic = this.value;
-        this = null;
-        try {
+        // TempIMPL.value already marks the underlying instance as consumed.
+try {
             return untyped v >> b;
         } catch (e:Dynamic) {
             return null; // If an error occurs, return null
@@ -1006,8 +1008,8 @@ abstract Temp<T>(TempIMPL<T>) {
     @:op(a >>> b)
     public inline function opUShr(b:Dynamic):Dynamic {
         var v:Dynamic = this.value;
-        this = null;
-        try {
+        // TempIMPL.value already marks the underlying instance as consumed.
+try {
             return untyped v >>> b;
         } catch (e:Dynamic) {
             return null; // If an error occurs, return null
@@ -1016,8 +1018,8 @@ abstract Temp<T>(TempIMPL<T>) {
     @:op(a++)
     public inline function opInc():Dynamic {
         var v:Dynamic = this.value;
-        this = null;
-        try {
+        // TempIMPL.value already marks the underlying instance as consumed.
+try {
             return untyped v++;
         } catch (e:Dynamic) {
             return null; // If an error occurs, return null
@@ -1026,8 +1028,8 @@ abstract Temp<T>(TempIMPL<T>) {
     @:op(a--)
     public inline function opDec():Dynamic {
         var v:Dynamic = this.value;
-        this = null;
-        try {
+        // TempIMPL.value already marks the underlying instance as consumed.
+try {
             return untyped v--;
         } catch (e:Dynamic) {
             return null; // If an error occurs, return null
@@ -1036,8 +1038,8 @@ abstract Temp<T>(TempIMPL<T>) {
     @:op(--a)
     public inline function opPreDec():Dynamic {
         var v:Dynamic = this.value;
-        this = null;
-        try {
+        // TempIMPL.value already marks the underlying instance as consumed.
+try {
             return untyped --v;
         } catch (e:Dynamic) {
             return null; // If an error occurs, return null
@@ -1046,8 +1048,8 @@ abstract Temp<T>(TempIMPL<T>) {
     @:op(++a)
     public inline function opPreInc():Dynamic {
         var v:Dynamic = this.value;
-        this = null;
-        try {
+        // TempIMPL.value already marks the underlying instance as consumed.
+try {
             return untyped ++v;
         } catch (e:Dynamic) {
             return null; // If an error occurs, return null
@@ -1056,8 +1058,8 @@ abstract Temp<T>(TempIMPL<T>) {
     @:op(a)
     public inline function opRef():Dynamic {
         var v:Dynamic = this.value;
-        this = null;
-        try {
+        // TempIMPL.value already marks the underlying instance as consumed.
+try {
             return untyped v;
         } catch (e:Dynamic) {
             return null; // If an error occurs, return null
@@ -1089,8 +1091,8 @@ abstract Temp<T>(TempIMPL<T>) {
     public inline function arrayRead(idx:Dynamic):Dynamic {
         var arr:Dynamic = this.value;
         var v = arr[idx];
-        this = null;
-        return v;
+        // TempIMPL.value already marks the underlying instance as consumed.
+return v;
     }
 
     // Array access (set)
@@ -1098,8 +1100,8 @@ abstract Temp<T>(TempIMPL<T>) {
     public inline function arrayWrite(idx:Dynamic, value:Dynamic):Dynamic {
         var arr:Dynamic = this.value;
         arr[idx] = value;
-        this = null;
-        return value;
+        // TempIMPL.value already marks the underlying instance as consumed.
+return value;
     }
 }
 #if cpp
