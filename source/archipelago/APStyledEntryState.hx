@@ -991,14 +991,12 @@ class APStyledEntryState extends MusicBeatState {
     }
 
     function importYAML() {
-        var stuff = null;
-        var tasks = [
-            GenericProgressSubstate.createTask("Opening file dialog", function(results:Array<Dynamic>) {
-                var yamlContent = yutautil.ImprovedFileHandling.loadFile("Import YAML", [{ext: "yaml", desc: "FNF AP YAML File"}], Text);
-                if (yamlContent == null) {
-                    throw new Exception("No file selected or file could not be loaded");
-                }
-                return yamlContent;
+        FileDialogHandler.openText("Import YAML", [new FileFilter("FNF AP YAML File", "*.yaml")], function(fileResult:Dynamic) {
+            if (fileResult == null || fileResult.data == null) return;
+            var importedContent:String = fileResult.data;
+            var tasks = [
+            GenericProgressSubstate.createTask("Reading selected YAML", function(results:Array<Dynamic>) {
+                return importedContent;
             }),
             GenericProgressSubstate.createTask("Parsing YAML structure", function(results:Array<Dynamic>) {
                 var content:String = results[0];
@@ -1067,6 +1065,7 @@ class APStyledEntryState extends MusicBeatState {
         );
 
         openSubState(progressSubstate);
+        });
     }
 
     #if sys
@@ -1132,20 +1131,14 @@ class APStyledEntryState extends MusicBeatState {
     }
 
     function refreshYAML() {
-        // Import a YAML using the same method as importYAML, but then force export to original location
-        var stuff = null;
-        var yamlPathToExportTo:String = null;
-
-        var tasks = [
-            GenericProgressSubstate.createTask("Opening file dialog", function(results:Array<Dynamic>) {
-                // Use loadFile to get content and then access lastPath for the file path
-                var yamlContent = yutautil.ImprovedFileHandling.loadFile("Select YAML to Refresh", [{ext: "yaml", desc: "FNF AP YAML File"}, {ext: "yml", desc: "FNF AP YAML File"}], yutautil.ReadType.Text);
-                if (yamlContent == null) {
-                    throw new Exception("No file selected");
-                }
-                // Get the path from lastPath after loading
-                yamlPathToExportTo = yutautil.ImprovedFileHandling.lastPath;
-                return yamlContent;
+        // Import a YAML using the same method as importYAML, but then force export to original location.
+        FileDialogHandler.openText("Select YAML to Refresh", [new FileFilter("FNF AP YAML File", "*.yaml"), new FileFilter("FNF AP YAML File", "*.yml")], function(fileResult:Dynamic) {
+            if (fileResult == null || fileResult.data == null) return;
+            var yamlPathToExportTo:String = fileResult.path;
+            var importedContent:String = fileResult.data;
+            var tasks = [
+            GenericProgressSubstate.createTask("Reading selected YAML", function(results:Array<Dynamic>) {
+                return importedContent;
             }),
             GenericProgressSubstate.createTask("Parsing YAML structure", function(results:Array<Dynamic>) {
                 var content:String = results[0];
@@ -1218,6 +1211,7 @@ class APStyledEntryState extends MusicBeatState {
         );
 
         openSubState(progressSubstate);
+        });
     }
 
     function exportAPWorld() {
@@ -1235,69 +1229,26 @@ class APStyledEntryState extends MusicBeatState {
     }
 
     function performAPWorldExportNamed() {
-        var savedPath:String = null;
+        var apworldData:haxe.io.Bytes = haxe.Resource.getBytes("apworld");
+        if (apworldData == null) {
+            openSubState(new InfoPanelSubstate("Export Error", "APWorld data not found in embedded resources", FlxColor.RED));
+            return;
+        }
 
-        // Show progress while exporting APWorld
-        var tasks = [
-            GenericProgressSubstate.createTask("Retrieving embedded APWorld data", function(results:Array<Dynamic>) {
-                try {
-                    var apworldData = haxe.Resource.getBytes("apworld");
-                    if (apworldData == null) {
-                        throw new Exception("APWorld data not found in embedded resources");
-                    }
-                    return apworldData;
-                } catch (e:Exception) {
-                    throw e;
-                }
-            }),
-            GenericProgressSubstate.createTask("Saving APWorld to chosen location", function(results:Array<Dynamic>) {
-                try {
-                    var apworldData = results[0];
-                    var success = yutautil.ImprovedFileHandling.saveOperationNamed("Export APWorld", {ext: "apworld", desc: "Archipelago World File"}, yutautil.ImprovedFileHandling.ReadType.ByteData, apworldData, "fridaynightfunkin.apworld");
-                    if (!success) {
-                        throw new Exception("No file selected or file could not be saved");
-                    }
-                    savedPath = yutautil.ImprovedFileHandling.lastPath;
-                    return "APWorld file saved";
-                } catch (e:Exception) {
-                    throw e;
-                }
-            }),
-            GenericProgressSubstate.createTask("Verifying export", function(results:Array<Dynamic>) {
-                try {
-                    if (savedPath != null && FileSystem.exists(savedPath)) {
-                        var fileSize = FileSystem.stat(savedPath).size;
-                        return 'Export verified - ${fileSize} bytes written';
-                    } else {
-                        throw new Exception("Exported file not found at target path");
-                    }
-                } catch (e:Exception) {
-                    throw e;
-                }
-            })
-        ];
-
-        var progressSubstate = new GenericProgressSubstate(
-            "Exporting APWorld...",
-            tasks,
-            function(results:Array<Dynamic>) {
-                // On success
+        FileDialogHandler.saveData("fridaynightfunkin.apworld", apworldData, function(savedPath:String) {
+            if (savedPath != null && FileSystem.exists(savedPath)) {
+                var fileSize = FileSystem.stat(savedPath).size;
                 openSubState(new InfoPanelSubstate("Export Complete",
-                    "APWorld file exported successfully to:\n" + savedPath,
+                    "APWorld file exported successfully to:\n" + savedPath + "\n\n" + fileSize + " bytes written",
                     FlxColor.GREEN));
-            },
-            function(error:String, shouldThrow:Bool) {
-                // On error
-                openSubState(new InfoPanelSubstate("Export Error",
-                    "Failed to export APWorld:\n" + error,
-                    FlxColor.RED));
-            },
-            function() {
-                // On cancel - do nothing
+            } else {
+                openSubState(new InfoPanelSubstate("Export Error", "The APWorld file could not be verified after saving.", FlxColor.RED));
             }
-        );
-
-        openSubState(progressSubstate);
+        }, function() {
+            // The user cancelled the save dialog.
+        }, function() {
+            openSubState(new InfoPanelSubstate("Export Error", "Failed to save the APWorld file.", FlxColor.RED));
+        });
     }
 
     function performAPWorldExport(targetPath:String) {
@@ -1415,9 +1366,9 @@ class APStyledEntryState extends MusicBeatState {
         FlxG.sound.play(Paths.sound('confirmMenu'));
 
         var before = archipelago.APInfo.currentAPLocation;
-        archipelago.APInfo.currentAPLocation = yutautil.ImprovedFileHandling.selectFolder("Select Archipelago Folder", true);
-
-        if (archipelago.APInfo.currentAPLocation != null && archipelago.APInfo.currentAPLocation.trim() != "") {
+        FileDialogHandler.openFolder("Select Archipelago Folder", function(selectedFolder:String) {
+        if (selectedFolder != null && selectedFolder.trim() != "") {
+            archipelago.APInfo.currentAPLocation = selectedFolder;
             var save = new yutautil.save.MixSaveWrapper(null, "save/apLocation.json", true);
             save.addItem("apLocation", archipelago.APInfo.currentAPLocation);
 
@@ -1442,6 +1393,9 @@ class APStyledEntryState extends MusicBeatState {
             );
             openSubState(cancelPanel);
         }
+        }, function() {
+            archipelago.APInfo.currentAPLocation = before;
+        });
     }
     }
     #end

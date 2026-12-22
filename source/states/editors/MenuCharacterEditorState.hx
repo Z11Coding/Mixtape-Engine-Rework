@@ -264,42 +264,34 @@ class MenuCharacterEditorState extends MusicBeatState implements PsychUIEventHan
 	}
 
 	function loadCharacter() {
-		var jsonFile = ImprovedFileHandling.openFile("", [{ext: "json", desc: "JSON File"}]);
-		var jsonPath = ImprovedFileHandling.lastPath;
-		#if sys
-		var fullPath:String = null;
-		@:privateAccess
-		if(jsonPath != null) fullPath = jsonPath;
+        FileDialogHandler.openText("Load Menu Character", [new FileFilter("JSON File", "*.json")], function(result:Dynamic) {
+            #if sys
+            if (result == null || result.data == null) return;
+            try {
+                var loadedChar:MenuCharacterFile = cast Json.parse(result.data);
+                if (loadedChar.idle_anim != null && loadedChar.confirm_anim != null) {
+                    characterFile = loadedChar;
+                    reloadSelectedCharacter();
+                    imageInputText.text = characterFile.image;
+                    idleInputText.text = characterFile.image;
+                    confirmInputText.text = characterFile.image;
+                    scaleStepper.value = characterFile.scale;
+                    updateOffset();
+                } else trace("Selected file is not a valid menu character.");
+            } catch (e:Dynamic) trace("Failed to load menu character: " + e);
+            #else
+            trace("File loading is only supported on desktop.");
+            #end
+        });
+    }
 
-		if(fullPath != null) {
-			var rawJson:String = File.getContent(jsonFile);
-			if(rawJson != null) {
-				var loadedChar:MenuCharacterFile = cast Json.parse(jsonFile);
-				if(loadedChar.idle_anim != null && loadedChar.confirm_anim != null) //Make sure it's really a character
-				{
-					characterFile = loadedChar;
-					reloadSelectedCharacter();
-					imageInputText.text = characterFile.image;
-					idleInputText.text = characterFile.image;
-					confirmInputText.text = characterFile.image;
-					scaleStepper.value = characterFile.scale;
-					updateOffset();
-					return;
-				}
-			}
-		}
-		#else
-		trace("File couldn't be loaded! You aren't on Desktop, are you?");
-		#end
-	}
-
-	function saveCharacter() {
+    function saveCharacter() {
 		var data:String = PsychJsonPrinter.print(characterFile, ['position']);
 		if (data.length > 0)
 		{
 			var splittedImage:Array<String> = imageInputText.text.trim().split('_');
 			var characterName:String = splittedImage[splittedImage.length-1].toLowerCase().replace(' ', '');
-			ImprovedFileHandling.saveOperation(characterName + ".json", {ext: "json", desc: "JSON File"}, Text, data);
+			FileDialogHandler.saveData(characterName + ".json", data, function(path:String) trace("Saved menu character to: " + path));
 		}
 	}
 }

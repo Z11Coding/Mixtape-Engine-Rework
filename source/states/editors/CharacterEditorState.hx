@@ -1313,10 +1313,9 @@ class CharacterEditorState extends MusicBeatState implements PsychUIEventHandler
 		} else {
 			if (data.length > 0)
 			{
-				if (ImprovedFileHandling.saveOperation('$_char.json', {ext: "json", desc: "JSON File"}, Text, data))
-					showOutput('Character saved successfully!');
-				else
-					showOutput('Character couldn\'t be saved!');
+				FileDialogHandler.saveData('$_char.json', data, function(path:String) {
+                    showOutput('Character saved successfully!');
+                }, null, function() showOutput('Character couldn\'t be saved!'));
 			}
 		}
 	}

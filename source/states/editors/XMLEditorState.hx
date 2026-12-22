@@ -67,31 +67,25 @@ class XMLEditorState extends MusicBeatState
     // Function for loading an XML file using OpenFL's FileReference
     private function onLoadXML():Void
     {
-        var fileRef = ImprovedFileHandling.loadFile("", [{ext: "xml", desc: "XML File"}], Text);
-        try
+        FileDialogHandler.openText("Open XML File", [new FileFilter("XML File", "*.xml")], function(result:Dynamic)
         {
-            var fileContent:String = fileRef.toString();
-            xmlData = Parser.parse(fileContent);
-
-            // Update UI with loaded XML data
-            filePathDisplay.text = "Loaded: " + fileRef.name;
-            saveButton.visible = true;
-
-            // Parse and display XML structure here (build tree view)
-            buildXMLTreeView(xmlData.firstElement());
-
-        }
-        catch (e:Dynamic)
-        {
-            trace("Error parsing XML: " + e);
-        }
+            try
+            {
+                var fileContent:String = result.data;
+                xmlData = Parser.parse(fileContent);
+                filePathDisplay.text = "Loaded: " + haxe.io.Path.withoutDirectory(result.path);
+                saveButton.visible = true;
+                buildXMLTreeView(xmlData.firstElement());
+            }
+            catch (e:Dynamic) trace("Error parsing XML: " + e);
+        });
     }
 
     // Save the modified XML back to disk
     private function onSaveXML():Void
     {
         if (xmlData != null)
-            ImprovedFileHandling.saveOperation("modified_file.xml", {ext: "xml", desc: "XML File"}, Text, xmlData.toString());
+            FileDialogHandler.saveData("modified_file.xml", xmlData.toString(), function(path:String) trace("Saved XML to: " + path));
     }
 
     // Build the XML tree view and display nodes/attributes

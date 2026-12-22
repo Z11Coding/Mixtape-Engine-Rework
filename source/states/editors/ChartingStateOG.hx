@@ -4382,7 +4382,7 @@ class ChartingStateOG extends backend.MusicBeatChartingState
 		var data:String = haxe.Json.stringify(json, "\t");
 
 		if ((data != null) && (data.length > 0))
-			ImprovedFileHandling.saveOperation(Paths.formatToSongPath(_song.song) + ".json", {ext: "json", desc: "JSON File"}, Text, data.trim());
+			FileDialogHandler.saveData(Paths.formatToSongPath(_song.song) + ".json", data.trim(), function(path:String) trace('Chart saved to: ' + path));
 	}
 
 	function sortByTime(Obj1:Array<Dynamic>, Obj2:Array<Dynamic>):Int
@@ -4441,7 +4441,7 @@ class ChartingStateOG extends backend.MusicBeatChartingState
 		var data:String = haxe.Json.stringify(json, "\t");
 
 		if ((data != null) && (data.length > 0))
-			ImprovedFileHandling.saveOperation("events.json", {ext: "json", desc: "JSON File"}, Text, data.trim());
+			FileDialogHandler.saveData("events.json", data.trim(), function(path:String) trace('Events saved to: ' + path));
 	}
 
 	function getSectionBeats(?section:Null<Int> = null)

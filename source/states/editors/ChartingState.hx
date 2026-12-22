@@ -4597,12 +4597,11 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		{
 			upperBox.isMinimized = true;
 			upperBox.bg.visible = false;
-			function doJsonStuff(fileDialog:Dynamic):Dynamic
+			function doJsonStuff(fileDialog:String, selectedPath:String):Dynamic
 			{
 				try
 				{
-					var filePath:String = ImprovedFileHandling.lastPath.replace('\\', '/');
-					var jsonFile:Dynamic = Json.parse(fileDialog);
+					var filePath:String = selectedPath.replace('\\', '/');
 					var loadedChart:SwagSong = Song.parseJSON(fileDialog, filePath.substr(filePath.lastIndexOf('/')));
 					if(loadedChart == null || !Reflect.hasField(loadedChart, 'song')) //Check if chart is ACTUALLY a chart and valid
 					{
@@ -4630,7 +4629,9 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 				}
 				return false;
 			}
-			doJsonStuff(ImprovedFileHandling.loadFile("Select the chart to load", [{ext: "json", desc: "JSON File"}], Text));
+			FileDialogHandler.openText("Select the chart to load", [new FileFilter("JSON File", "*.json")], function(result:Dynamic) {
+                if (result != null) doJsonStuff(result.data, result.path);
+            });
 		}, btnWid);
 		btn.text.alignment = LEFT;
 		tab_group.add(btn);
@@ -4732,12 +4733,11 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 				upperBox.isMinimized = true;
 				upperBox.bg.visible = false;
 
-				function doJsonStuff(fileDialog:String):Dynamic
+				function doJsonStuff(fileDialog:String, selectedPath:String):Dynamic
 				{
 					try
 					{
-						var filePath:String = ImprovedFileHandling.lastPath.replace('\\', '/');
-						var jsonFile:Dynamic = Json.parse(fileDialog);
+						var filePath:String = selectedPath.replace('\\', '/');
 						var eventsFile:SwagSong = Song.parseJSON(fileDialog, filePath.substr(filePath.lastIndexOf('/')));
 						if(eventsFile == null || Reflect.hasField(eventsFile, 'scrollSpeed') || eventsFile.events == null)
 						{
@@ -4815,7 +4815,9 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 					}
 					return false;
 				}
-				doJsonStuff(ImprovedFileHandling.loadFile("Select the event to load...", [{ext: "json", desc: "JSON File"}], Text));
+				FileDialogHandler.openText("Select the event to load...", [new FileFilter("JSON File", "*.json")], function(result:Dynamic) {
+                    if (result != null) doJsonStuff(result.data, result.path);
+                });
 			}, btnWid);
 			btn.text.alignment = LEFT;
 			tab_group.add(btn);
@@ -4850,10 +4852,9 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 			upperBox.isMinimized = true;
 			upperBox.bg.visible = false;
 
-			if (ImprovedFileHandling.saveOperation('Save Metadata (meta.json)', {ext: "json", desc: "JSON File"}, Text, PsychJsonPrinter.print(mixtapeMetadata)))
-				showOutput('Metadata saved successfully!');
-			else
-				showOutput('Error on saving metadata!', true);
+			FileDialogHandler.saveData("meta.json", PsychJsonPrinter.print(mixtapeMetadata), function(path:String) {
+                showOutput('Metadata saved successfully!');
+            }, null, function() showOutput('Error on saving metadata!', true));
 		},btnWid);
 		btn.text.alignment = LEFT;
 		tab_group.add(btn);
@@ -4867,10 +4868,9 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 
 				updateChartData();
 
-				if (ImprovedFileHandling.saveOperation('Save Events (events.json)', {ext: "json", desc: "JSON File"}, Text, PsychJsonPrinter.print({events: PlayfieldManager.SONG.events, format: 'psych_v1'}, ['events'])))
-					showOutput('Events saved successfully!');
-				else
-					showOutput('Error on saving events!', true);
+				FileDialogHandler.saveData("events.json", PsychJsonPrinter.print({events: PlayfieldManager.SONG.events, format: 'psych_v1'}, ['events']), function(path:String) {
+                    showOutput('Events saved successfully!');
+                }, null, function() showOutput('Error on saving events!', true));
 			}, btnWid);
 			btn.text.alignment = LEFT;
 			tab_group.add(btn);
@@ -4999,7 +4999,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 				}
 				return false;
 			}
-			doJsonStuff(ImprovedFileHandling.selectFolder('Save V-Slice Chart/Metadata JSONs'));
+			FileDialogHandler.openFolder('Save V-Slice Chart/Metadata JSONs', function(folderPath:String) doJsonStuff(folderPath));
 		},btnWid);
 		btn.text.alignment = LEFT;
 		tab_group.add(btn);
@@ -5106,7 +5106,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 											});
 										});
 									}
-									doFolderStuff(ImprovedFileHandling.selectFolder('Save V-Slice Chart/Metadata JSONs'));
+									FileDialogHandler.openFolder('Save V-Slice Chart/Metadata JSONs', function(folderPath:String) doFolderStuff(folderPath));
 								}
 								else showOutput('Error: You need atleast one difficulty to export.', true);
 								return false;
@@ -5171,7 +5171,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 				));
 				return false;
 			}
-			doJsonStuff(ImprovedFileHandling.openFile('Open a Psych Engine Chart JSON', [{ext: "json", desc: "JSON File"}]));
+			FileDialogHandler.openPath('Open a Psych Engine Chart JSON', [new FileFilter("JSON File", "*.json")], function(path:String) doJsonStuff(path));
 		},btnWid);
 		btn.text.alignment = LEFT;
 		tab_group.add(btn);
@@ -5244,7 +5244,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 								overwriteSavedSomething = false;
 								nextChart();
 							}
-							doJsonStuffPart3(ImprovedFileHandling.selectFolder('Save Converted Psych JSONs'));
+							FileDialogHandler.openFolder('Save Converted Psych JSONs', function(folderPath:String) doJsonStuffPart3(folderPath));
 						}
 						else showOutput('Error: No difficulties found.');
 					}
@@ -5254,9 +5254,9 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 						trace(e.stack);
 					}
 				}
-				doJsonStuffPart2(ImprovedFileHandling.openFile('Open a V-Slice Metadata file', [{ext: "json", desc: "JSON File"}]));
+				FileDialogHandler.openPath('Open a V-Slice Metadata file', [new FileFilter("JSON File", "*.json")], function(path:String) doJsonStuffPart2(path));
 			}
-			doJsonStuff(ImprovedFileHandling.openFile('Open a V-Slice Chart file', [{ext: "json", desc: "JSON File"}]));
+			FileDialogHandler.openPath('Open a V-Slice Chart file', [new FileFilter("JSON File", "*.json")], function(path:String) doJsonStuff(path));
 		},btnWid);
 		btn.text.alignment = LEFT;
 		tab_group.add(btn);
@@ -5275,7 +5275,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 				reloadNotesDropdowns();
 				prepareReload();
 			}
-			doJsonStuff(ImprovedFileHandling.openFile('Open an Old Psych Chart file', [{ext: "json", desc: "JSON File"}]));
+			FileDialogHandler.openPath('Open an Old Psych Chart file', [new FileFilter("JSON File", "*.json")], function(path:String) doJsonStuff(path));
 		},btnWid);
 		btn.text.alignment = LEFT;
 		tab_group.add(btn);
@@ -5322,7 +5322,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 					trace(e.stack);
 				}
 			}
-			doJsonStuff(ImprovedFileHandling.openFile("", [{ext: "json", desc: "JSON File"}]));
+			FileDialogHandler.openPath("Select Chart JSON", [new FileFilter("JSON File", "*.json")], function(path:String) doJsonStuff(path));
 		}, btnWid);
 		btn.text.alignment = LEFT;
 		tab_group.add(btn);
@@ -5348,7 +5348,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 				reloadNotesDropdowns();
 				prepareReload();
 			}
-			doJsonStuff(ImprovedFileHandling.openFile('Open a Quaver Chart file/pack', [{ext: "qp", desc: "Quaver Pack File"}, {ext: "qua", desc: "Quaver Chart File"}]));
+			FileDialogHandler.openPath('Open a Quaver Chart file/pack', [new FileFilter("Quaver Pack File", "*.qp"), new FileFilter("Quaver Chart File", "*.qua")], function(path:String) doJsonStuff(path));
 		},btnWid);
 		btn.text.alignment = LEFT;
 		tab_group.add(btn);
@@ -6003,14 +6003,11 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		{
 			var chartName:String = Paths.formatToSongPath(PlayfieldManager.SONG.song) + '.json';
 			if(Song.chartPath != null) chartName = Song.chartPath.substr(Song.chartPath.lastIndexOf('/')).trim();
-			if (ImprovedFileHandling.saveOperation(chartName, {ext: "json", desc: "JSON File"}, Text, chartData)) {
-				var newPath:String = ImprovedFileHandling.lastPath;
-				Song.chartPath = newPath.replace('\\', '/');
-				reloadNotesDropdowns();
-				showOutput('Chart saved successfully to: $newPath');
-			}
-			else
-				showOutput('Error on saving chart!', true);
+			FileDialogHandler.saveData(chartName, chartData, function(newPath:String) {
+                Song.chartPath = newPath.replace('\\', '/');
+                reloadNotesDropdowns();
+                showOutput('Chart saved successfully to: $newPath');
+            }, null, function() showOutput('Error on saving chart!', true));
 		}
 	}
 

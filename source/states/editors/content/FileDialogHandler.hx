@@ -33,7 +33,7 @@ class FileDialogHandler extends FlxBasic
 
 	var _currentEvent:openfl.events.Event->Void;
 
-	public function save(?fileName:String = '', ?dataToSave:String = '', ?onComplete:Void->Void, ?onCancel:Void->Void, ?onError:Void->Void)
+	public function save(?fileName:String = '', ?dataToSave:Dynamic = '', ?onComplete:Void->Void, ?onCancel:Void->Void, ?onError:Void->Void)
 	{
 		if(!completed)
 		{
@@ -104,8 +104,105 @@ class FileDialogHandler extends FlxBasic
 		);
 	}
 
-	public var data:String;
-	public var path:String;
+	/** Opens a text file and asynchronously returns its path and contents. */
+	public static function openText(title:String, filters:Array<FileFilter>, onComplete:Dynamic->Void, ?onCancel:Void->Void, ?onError:Void->Void):FileDialogHandler
+	{
+		var handler = new FileDialogHandler();
+		handler.open(null, title, filters, function()
+		{
+			try { if (onComplete != null) onComplete({path: handler.path, data: handler.data}); }
+			catch (e:Dynamic) trace('File dialog callback failed: ' + e);
+			handler.destroy();
+		}, function()
+		{
+			if (onCancel != null) onCancel();
+			handler.destroy();
+		}, function()
+		{
+			if (onError != null) onError();
+			handler.destroy();
+		});
+		return handler;
+	}
+
+	/** Opens a file picker and returns only the chosen path, without loading the file. */
+	public static function openPath(title:String, filters:Array<FileFilter>, onComplete:String->Void, ?onCancel:Void->Void, ?onError:Void->Void):FileDialogHandler
+	{
+		var handler = new FileDialogHandler();
+		handler._dialogMode = OPEN;
+		handler._startUp(function()
+		{
+			@:privateAccess handler.path = handler._fileRef.__path;
+			try { if (onComplete != null) onComplete(handler.path); }
+			catch (e:Dynamic) trace('File picker callback failed: ' + e);
+			handler.destroy();
+		}, function()
+		{
+			if (onCancel != null) onCancel();
+			handler.destroy();
+		}, function()
+		{
+			if (onError != null) onError();
+			handler.destroy();
+		});
+		handler.removeEvents();
+		handler._currentEvent = function(_)
+		{
+			handler.completed = true;
+			handler.removeEvents();
+			if (handler.onComplete != null) handler.onComplete();
+		};
+		handler._fileRef.addEventListener(#if desktop Event.SELECT #else Event.COMPLETE #end, handler._currentEvent);
+		if (filters == null) filters = [];
+		#if mac
+		filters = [];
+		#end
+		handler._fileRef.browseEx(OPEN, null, title, filters);
+		return handler;
+	}
+
+	/** Opens a directory picker and asynchronously returns the selected path. */
+	public static function openFolder(title:String, onComplete:String->Void, ?onCancel:Void->Void, ?onError:Void->Void):FileDialogHandler
+	{
+		var handler = new FileDialogHandler();
+		handler.openDirectory(title, function()
+		{
+			try { if (onComplete != null) onComplete(handler.path); }
+			catch (e:Dynamic) trace('Folder dialog callback failed: ' + e);
+			handler.destroy();
+		}, function()
+		{
+			if (onCancel != null) onCancel();
+			handler.destroy();
+		}, function()
+		{
+			if (onError != null) onError();
+			handler.destroy();
+		});
+		return handler;
+	}
+
+	/** Saves text or byte data through the native save dialog. */
+	public static function saveData(defaultName:String, dataToSave:Dynamic, onComplete:String->Void, ?onCancel:Void->Void, ?onError:Void->Void):FileDialogHandler
+	{
+		var handler = new FileDialogHandler();
+		handler.save(defaultName, dataToSave, function()
+		{
+			try { if (onComplete != null) onComplete(handler.path); }
+			catch (e:Dynamic) trace('Save dialog callback failed: ' + e);
+			handler.destroy();
+		}, function()
+		{
+			if (onCancel != null) onCancel();
+			handler.destroy();
+		}, function()
+		{
+			if (onError != null) onError();
+			handler.destroy();
+		});
+		return handler;
+	}
+
 	public var completed:Bool = true;
 	function onSaveComplete(_)
 	{

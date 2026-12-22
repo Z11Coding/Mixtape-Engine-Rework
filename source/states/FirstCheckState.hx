@@ -510,29 +510,33 @@ class AssetRecoveryState extends MusicBeatState
 
 		var promptForManualPath:Void->Void = null;
 		promptForManualPath = function() {
-			var mixtape = yutautil.ImprovedFileHandling.selectFolder("Tell me where Mixtape is.");
-			if (mixtape != null && mixtape.trim() != "") {
-				Sys.setCwd(mixtape);
-				save.data.wineDir = mixtape;
-				save.flush();
-				archipelago.substates.InfoPanelSubstate.show(
-					"Success!",
-					"Thanks for telling me where Mixtape is! I'll try to remember this for next time.",
-					null,
-					function() {
-						Main.restartEngine();
-					}
-				);
-			} else {
+			FileDialogHandler.openFolder("Tell me where Mixtape is.", function(mixtape:String) {
+				if (mixtape != null && mixtape.trim() != "") {
+					Sys.setCwd(mixtape);
+					save.data.wineDir = mixtape;
+					save.flush();
+					archipelago.substates.InfoPanelSubstate.show(
+						"Success!",
+						"Thanks for telling me where Mixtape is! I'll try to remember this for next time.",
+						null,
+						function() { Main.restartEngine(); }
+					);
+				} else {
+					archipelago.substates.InfoPanelSubstate.show(
+						"Error",
+						"You didn't tell me where Mixtape is. I can't continue without it!",
+						null,
+						function() { Main.restartEngine(); }
+					);
+				}
+			}, function() {
 				archipelago.substates.InfoPanelSubstate.show(
 					"Error",
 					"You didn't tell me where Mixtape is. I can't continue without it!",
 					null,
-					function() {
-						Main.restartEngine();
-					}
+					function() { Main.restartEngine(); }
 				);
-			}
+			});
 		};
 
 		var showRecoveryPrompts = function() {

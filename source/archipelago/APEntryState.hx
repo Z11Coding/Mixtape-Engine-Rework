@@ -169,19 +169,19 @@ class APEntryState extends MusicBeatState // Z11, THIS NEEDS TO STAY FOR NOW, OT
 		#if sys
 		var changeAPLocationButton = new PsychUIButton(0, 0, "Change AP Location", function() {
 			var before = currentAPLocation;
-			currentAPLocation = yutautil.ImprovedFileHandling.selectFolder("Select Archipelago Folder", true);
-			if (currentAPLocation != null && currentAPLocation.trim() != "") {
-				var save = new yutautil.save.MixSaveWrapper(null, "save/apLocation.json", true);
-				save.addItem("apLocation", currentAPLocation);
-				Application.current.window.alert("Archipelago location changed to: " + currentAPLocation, "Archipelago Location Changed");
-				save.save();
-				FlxG.resetState();
-			}
-			else {
-				Application.current.window.alert("Archipelago location not changed.", "Archipelago Location Not Changed");
-				currentAPLocation = before;
-				FlxG.resetState();
-			}
+			FileDialogHandler.openFolder("Select Archipelago Folder", function(selectedFolder:String) {
+				if (selectedFolder != null && selectedFolder.trim() != "") {
+					currentAPLocation = selectedFolder;
+					var save = new yutautil.save.MixSaveWrapper(null, "save/apLocation.json", true);
+					save.addItem("apLocation", currentAPLocation);
+					Application.current.window.alert("Archipelago location changed to: " + currentAPLocation, "Archipelago Location Changed");
+					save.save();
+					FlxG.resetState();
+				} else {
+					currentAPLocation = before;
+					FlxG.resetState();
+				}
+			}, function() currentAPLocation = before);
 		});
 		changeAPLocationButton.x = (FlxG.width / 2) - 10 - changeAPLocationButton.width;
 		changeAPLocationButton.y = FlxG.height - changeAPLocationButton.height - 100;
@@ -222,10 +222,10 @@ class APEntryState extends MusicBeatState // Z11, THIS NEEDS TO STAY FOR NOW, OT
 
 		var yamlImport = new PsychUIButton(0, 0, "Import YAML", function()
 		{
-			var yamlContent = yutautil.ImprovedFileHandling.loadFile("Import YAML", [{ext: "yaml", desc: "FNF AP YAML File"}], Text);
-			if (yamlContent != null) {
+			FileDialogHandler.openText("Import YAML", [new FileFilter("FNF AP YAML File", "*.yaml")], function(result:Dynamic) {
+				if (result == null || result.data == null) return;
 				try {
-					var yaml = new archipelago.APYaml(yamlContent);
+					var yaml = new archipelago.APYaml(result.data);
 					gameSettings.name = yaml.name; _slotInput.text = yaml.name;
 					for (field in Reflect.fields(yaml.settings)) {
 						if (Reflect.hasField(gameSettings.FNF, field)) {
@@ -233,7 +233,7 @@ class APEntryState extends MusicBeatState // Z11, THIS NEEDS TO STAY FOR NOW, OT
 						}
 					}
 				} catch(e) { trace('YAML import error: $e'); }
-			}
+			});
 		});
 		yamlImport.x = (FlxG.width / 2) + 10 + yamlImport.width;
 		yamlImport.y = yamlGen.y - 50;

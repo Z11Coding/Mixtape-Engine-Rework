@@ -438,34 +438,26 @@ class DialogueEditorState extends MusicBeatState implements PsychUIEventHandler.
 	}
 
 	function loadDialogue() {
-		var jsonFile = ImprovedFileHandling.openFile("Select the dialogue you wish to edit:", [{ext: "json", desc: "JSON File"}]);
-		var jsonPath = ImprovedFileHandling.lastPath;
-		#if sys
-		var fullPath:String = null;
-		@:privateAccess
-		if(jsonPath != null) fullPath = jsonPath;
+        FileDialogHandler.openText("Select the dialogue you wish to edit:", [new FileFilter("JSON File", "*.json")], function(result:Dynamic) {
+            #if sys
+            if (result == null || result.data == null) return;
+            try {
+                var loadedDialog:DialogueFile = cast Json.parse(result.data);
+                if (loadedDialog.dialogue != null && loadedDialog.dialogue.length > 0) {
+                    dialogueFile = loadedDialog;
+                    makeTextBox();
+                    changeText();
+                } else trace("Selected file is not a valid dialogue file.");
+            } catch (e:Dynamic) trace("Failed to load dialogue: " + e);
+            #else
+            trace("File loading is only supported on desktop.");
+            #end
+        });
+    }
 
-		if(jsonFile != null) {
-			var rawJson:String = File.getContent(jsonFile);
-			if(rawJson != null) {
-				var loadedDialog:DialogueFile = cast Json.parse(jsonFile);
-				if(loadedDialog.dialogue != null && loadedDialog.dialogue.length > 0) //Make sure it's really a dialogue file
-				{
-					dialogueFile = loadedDialog;
-					makeTextBox();
-					changeText();
-					return;
-				}
-			}
-		}
-		#else
-		trace("File couldn't be loaded! You aren't on Desktop, are you?");
-		#end
-	}
-
-	function saveDialogue() {
+    function saveDialogue() {
 		var data:String = haxe.Json.stringify(dialogueFile, "\t");
 		if (data.length > 0)
-			ImprovedFileHandling.saveOperation("dialogue.json", {ext: "json", desc: "JSON File"}, Text, data);
+			FileDialogHandler.saveData("dialogue.json", data, function(path:String) trace("Saved dialogue to: " + path));
 	}
 }

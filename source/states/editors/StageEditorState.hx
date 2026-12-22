@@ -1671,16 +1671,15 @@ class StageEditorState extends MusicBeatState implements PsychUIEventHandler.Psy
 		saveObjectsToJson();
 		var data = haxe.Json.stringify(stageJson, '\t');
 		if (data.length > 0)
-			ImprovedFileHandling.saveOperation('$lastLoadedStage.json', {ext: "json", desc: "JSON File"}, Text, data);
+			FileDialogHandler.saveData('$lastLoadedStage.json', data, function(path:String) trace('Stage saved to: ' + path));
 	}
 
 	var _makeNewSprite = null;
 	public function loadImage(onNewSprite:String = null) {
 		_makeNewSprite = onNewSprite;
 
-		final filters = [{ext: "png", desc: "PNG (Image)"}, {ext: "xml", desc: "XML (Sparrow)"}, {ext: "json", desc: "JSON (Aseprite)"}, {ext: "txt", desc: "TXT (Packer)"}];
-		var jsonFile = ImprovedFileHandling.openFile("", filters);
-		var jsonPath = ImprovedFileHandling.lastPath;
+		final filters = [new FileFilter("PNG (Image)", "*.png"), new FileFilter("XML (Sparrow)", "*.xml"), new FileFilter("JSON (Aseprite)", "*.json"), new FileFilter("TXT (Packer)", "*.txt")];
+		FileDialogHandler.openPath("Select Stage Image", filters, function(jsonPath:String) {
 		#if sys
 		var fullPath:String = null;
 		@:privateAccess
@@ -1783,7 +1782,7 @@ class StageEditorState extends MusicBeatState implements PsychUIEventHandler.Psy
 		#else
 		trace('File couldn\'t be loaded! You aren\'t on Desktop, are you?');
 		#end
-
+		});
 	}
 
 	function tryLoadImage(spr:StageEditorMetaSprite, imgPath:String)

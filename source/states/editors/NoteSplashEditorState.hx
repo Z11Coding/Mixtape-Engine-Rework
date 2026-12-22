@@ -741,33 +741,25 @@ class NoteSplashEditorState extends MusicBeatState
 		imageSkin = imageInputText.text;
 		var data:String = Json.stringify(config, "\t");
 		if (data.length > 0)
-			ImprovedFileHandling.saveOperation(imageSkin + ".json", {ext: "json", desc: "JSON File"}, Text, data);
+			FileDialogHandler.saveData(imageSkin + ".json", data, function(path:String) trace("Note splash saved to: " + path));
 	}
 
 	public function loadTxt()
 	{
-		var jsonFile = ImprovedFileHandling.openFile("Select a note splash TXT", [{ext: "txt", desc: "Select a note splash TXT"}]);
-		try
-		{
-			var txtLoaded:Dynamic = Json.parse(Json.stringify(jsonFile));
-			var txt:String = null;
-			var file:String = "config.json";
+		FileDialogHandler.openText("Select a note splash TXT", [new FileFilter("Select a note splash TXT", "*.txt")], function(result:Dynamic) {
 			#if MODS_ALLOWED
-			if (txtLoaded.__path != null)
-			{
-					try txt = File.getContent(txtLoaded.__path) catch (e) txt = null;
-					file = txtLoaded.__path;
-					file = file.substring(0, file.length - 4) + ".json";
-			}
-
-			var conf = parseTxt(txt);
-			ImprovedFileHandling.saveOperation(file, {ext: "json", desc: "JSON File"}, Text, Json.stringify(conf, "\t"));
+			if (result == null || result.data == null) return;
+			try {
+				var file:String = result.path;
+				if (file.toLowerCase().endsWith(".txt"))
+					file = file.substr(0, file.length - 4) + ".json";
+				var conf = parseTxt(result.data);
+				FileDialogHandler.saveData(haxe.io.Path.withoutDirectory(file), Json.stringify(conf, "\t"), function(savedPath:String) {
+					trace("Note splash configuration exported to: " + savedPath);
+				});
+			} catch (e:Dynamic) trace(e);
 			#end
-		}
-		catch (e)
-		{
-			trace(e.stack);
-		}
+		});
 	}
 
 	override function destroy()

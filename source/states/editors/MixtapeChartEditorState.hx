@@ -34,8 +34,6 @@ import states.PlayState;
 import states.editors.MasterEditorMenu;
 import substates.Prompt;
 import yutautil.GenericProgressSubstate;
-import yutautil.ImprovedFileHandling.ReadType;
-import yutautil.ImprovedFileHandling;
 
 #if sys
 import sys.io.File;
@@ -1545,112 +1543,56 @@ class MixtapeChartEditorState extends MusicBeatState
     function saveChartCombined():Void
     {
         #if sys
-        var saveTasks = [
-            GenericProgressSubstate.createTask("Preparing chart data...", function(results) {
-                PlayfieldManager.SONG = _song;
-                return "Chart data prepared";
-            }),
-            GenericProgressSubstate.createTask("Generating JSON...", function(results) {
-                var json = {
-                    "song": _song
-                };
-                return Json.stringify(json, "\t");
-            }),
-            GenericProgressSubstate.createTask("Saving file...", function(results) {
-                var data:String = results[1];
-                var success = ImprovedFileHandling.saveOperation(
-                    Paths.formatToSongPath(_song.song) + ".json",
-                    {ext: "json", desc: "Chart JSON File"},
-                    ReadType.Text,
-                    data
-                );
-                return success ? "File saved successfully" : "Save failed";
-            })
-        ];
-
-        var progressDialog = new GenericProgressSubstate(
-            "Saving Chart: " + _song.song,
-            saveTasks,
-            function(results) {
-                hasUnsavedChanges = false;
-                showSaveConfirmation("Chart saved successfully!");
-            },
-            function(error, shouldThrow) {
-                showSaveConfirmation("Save failed: " + error, FlxColor.RED);
-            }
-        );
-
-        openSubState(progressDialog);
+        PlayfieldManager.SONG = _song;
+        var data = Json.stringify({song: _song}, "\t");
+        FileDialogHandler.saveData(Paths.formatToSongPath(_song.song) + ".json", data, function(path:String) {
+            hasUnsavedChanges = false;
+            showSaveConfirmation("Chart saved successfully!");
+        }, function() {
+            // The user cancelled the save dialog.
+        }, function() {
+            showSaveConfirmation("Save failed.", FlxColor.RED);
+        });
         #end
     }
 
     function saveChartSplit():Void
     {
         #if sys
-        var saveTasks = [
-            GenericProgressSubstate.createTask("Preparing chart data...", function(results) {
-                PlayfieldManager.SONG = _song;
-                return "Chart data prepared";
-            }),
-            GenericProgressSubstate.createTask("Generating chart JSON...", function(results) {
-                var chartData = {
-                    song: _song.song,
-                    notes: _song.notes,
-                    bpm: _song.bpm,
-                    needsVoices: _song.needsVoices,
-                    speed: _song.speed,
-                    offset: _song.offset,
-                    player1: _song.player1,
-                    player2: _song.player2,
-                    player4: _song.player4,
-                    player5: _song.player5,
-                    gfVersion: _song.gfVersion,
-                    stage: _song.stage,
-                    mania: _song.mania,
-                    startMania: _song.startMania,
-                    format: _song.format
-                };
-                var json = {
-                    "song": chartData
-                };
-                return Json.stringify(json, "\t");
-            }),
-            GenericProgressSubstate.createTask("Generating events JSON...", function(results) {
-                return Json.stringify({"events": _song.events}, "\t");
-            }),
-            GenericProgressSubstate.createTask("Saving files...", function(results) {
-                var chartData:String = results[1];
-                var eventsData:String = results[2];
-
-                var extraFiles = [{
-                    name: "events.json",
-                    data: eventsData
-                }];
-
-                var success = ImprovedFileHandling.multiSaveOperation(
-                    Paths.formatToSongPath(_song.song) + ".json",
-                    {ext: "json", desc: "Chart JSON File"},
-                    ReadType.Text,
-                    chartData,
-                    extraFiles
-                );
-                return success ? "Files saved successfully" : "Save failed";
-            })
-        ];
-
-        var progressDialog = new GenericProgressSubstate(
-            "Saving Chart + Events: " + _song.song,
-            saveTasks,
-            function(results) {
+        PlayfieldManager.SONG = _song;
+        var chartDataObject = {
+            song: _song.song,
+            notes: _song.notes,
+            bpm: _song.bpm,
+            needsVoices: _song.needsVoices,
+            speed: _song.speed,
+            offset: _song.offset,
+            player1: _song.player1,
+            player2: _song.player2,
+            player4: _song.player4,
+            player5: _song.player5,
+            gfVersion: _song.gfVersion,
+            stage: _song.stage,
+            mania: _song.mania,
+            startMania: _song.startMania,
+            format: _song.format
+        };
+        var chartJson = Json.stringify({song: chartDataObject}, "\t");
+        var eventsJson = Json.stringify({events: _song.events}, "\t");
+        FileDialogHandler.saveData(Paths.formatToSongPath(_song.song) + ".json", chartJson, function(chartPath:String) {
+            try {
+                var folder = haxe.io.Path.directory(chartPath);
+                File.saveContent(haxe.io.Path.join([folder, "events.json"]), eventsJson);
                 hasUnsavedChanges = false;
                 showSaveConfirmation("Chart and events saved successfully!");
-            },
-            function(error, shouldThrow) {
-                showSaveConfirmation("Save failed: " + error, FlxColor.RED);
+            } catch (e:Dynamic) {
+                showSaveConfirmation("Failed to save events: " + Std.string(e), FlxColor.RED);
             }
-        );
-
-        openSubState(progressDialog);
+        }, function() {
+            // The user cancelled the save dialog.
+        }, function() {
+            showSaveConfirmation("Save failed.", FlxColor.RED);
+        });
         #end
     }
 

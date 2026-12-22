@@ -438,7 +438,7 @@ class WeekEditorState extends MusicBeatState implements PsychUIEventHandler.Psyc
 			try
 			{
 				#if sys
-				loadedWeek = cast Json.parse(File.getContent(fileDialog));
+				loadedWeek = cast Json.parse(fileDialog);
 				if(loadedWeek.weekCharacters != null && loadedWeek.weekName != null) //Make sure it's really a week
 				{
 					trace("Successfully loaded file!");
@@ -459,7 +459,9 @@ class WeekEditorState extends MusicBeatState implements PsychUIEventHandler.Psyc
 				trace(e.stack);
 			}
 		}
-		doJsonStuff(ImprovedFileHandling.openFile("", [{ext: "json", desc: "JSON File"}]));
+		FileDialogHandler.openText("Load Week JSON", [new FileFilter("JSON File", "*.json")], function(result:Dynamic) {
+            if (result != null && result.data != null) doJsonStuff(result.data);
+        });
 	}
 
 	public static var loadedWeek:WeekFile = null;
@@ -478,11 +480,9 @@ class WeekEditorState extends MusicBeatState implements PsychUIEventHandler.Psyc
 		var data:String = haxe.Json.stringify(weekFile, "\t");
 		if (data.length > 0)
 		{
-			if (ImprovedFileHandling.saveOperation('$weekFileName.json', {ext: "json", desc: "JSON File"}, Text, data)) {
-				trace('Week saved successfully!');
-			}
-			else
-				trace('Error saving character!');
+			FileDialogHandler.saveData('$weekFileName.json', data, function(path:String) {
+                trace('Week saved successfully to $path');
+            }, null, function() trace('Error saving week file!'));
 		}
 	}
 }

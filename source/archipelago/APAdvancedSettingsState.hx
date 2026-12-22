@@ -4531,18 +4531,9 @@ class APAdvancedSettingsState extends MusicBeatState
 				sys.io.File.saveContent("PlayerSettings/" + playerName + ".yaml", yamlContent);
 
 			case "dialog":
-				// Use ImprovedFileHandling to save the file with user-chosen location
-				var defaultFileName = playerName + ".yaml";
-				var success = yutautil.ImprovedFileHandling.saveOperation("Export YAML Configuration",
-					{ext: "yaml", desc: "FNF AP YAML File"},
-					Text,
-					yamlContent,
-					true);
-
-				if (!success)
-				{
-					throw new Exception("Export was cancelled or failed");
-				}
+				FileDialogHandler.saveData(playerName + ".yaml", yamlContent, function(path:String) {
+					trace("YAML configuration saved to: " + path);
+				}, null, function() trace("YAML export was cancelled or failed."));
 
 			case "specific":
 				// Save to specific path
@@ -4624,14 +4615,10 @@ class APAdvancedSettingsState extends MusicBeatState
 
 	function performYAMLExportWithDialog()
 	{
-		// Save current settings and update stats before export
 		saveCurrentSettings();
 		updateSongStats();
-
-		// Show export animation
 		FlxFlicker.flicker(exportButton, 0.5, 0.1);
 
-		// Create animated dialog
 		var exportDialog = new FlxText(Std.int(FlxG.width / 2) - 200, Std.int(FlxG.height / 2) - 50, 400, "EXPORTING YAML...", 24);
 		exportDialog.setFormat(Paths.font("vcr.ttf"), 24, FlxColor.WHITE, CENTER, OUTLINE, FlxColor.BLACK);
 		exportDialog.borderSize = 2;
@@ -4639,48 +4626,36 @@ class APAdvancedSettingsState extends MusicBeatState
 		add(exportDialog);
 
 		FlxTween.tween(exportDialog, {alpha: 1}, 0.3, {
-			onComplete: function(_)
-			{
-				// Perform actual export with file dialog
-				try
-				{
+			onComplete: function(_) {
+				try {
 					var yamlData = buildYamlDataObject();
 					var yamlDocument = generateCompleteYamlDocument(yamlData);
-					saveYamlToFile(yamlDocument, "dialog");
-
-					exportDialog.text = "EXPORT COMPLETED!";
-					exportDialog.color = FlxColor.GREEN;
-
-					trace('YAML export generated for player: ' + playerName);
-					trace('YAML export content:\n' + yamlDocument);
-
-					new FlxTimer().start(1.5, function(_)
-					{
-						FlxTween.tween(exportDialog, {alpha: 0}, 0.5, {
-							onComplete: function(_)
-							{
-								remove(exportDialog);
-								// Show custom content info after export completes
-								showExportResults();
-							}
+					FileDialogHandler.saveData(playerName + ".yaml", yamlDocument, function(savedPath:String) {
+						exportDialog.text = "EXPORT COMPLETED!\nSaved to: " + savedPath;
+						exportDialog.color = FlxColor.GREEN;
+						trace('YAML export generated for player: ' + playerName);
+						new FlxTimer().start(1.5, function(_) {
+							FlxTween.tween(exportDialog, {alpha: 0}, 0.5, {
+								onComplete: function(_) {
+									remove(exportDialog);
+									showExportResults();
+								}
+							});
+						});
+					}, function() {
+						FlxTween.tween(exportDialog, {alpha: 0}, 0.5, {onComplete: function(_) remove(exportDialog)});
+					}, function() {
+						exportDialog.text = "EXPORT FAILED!";
+						exportDialog.color = FlxColor.RED;
+						new FlxTimer().start(2, function(_) {
+							FlxTween.tween(exportDialog, {alpha: 0}, 0.5, {onComplete: function(_) remove(exportDialog)});
 						});
 					});
-				}
-				catch (e:Dynamic)
-				{
-					var errorMessage = Std.string(e);
-					exportDialog.text = "EXPORT FAILED!\n" + errorMessage;
+				} catch (e:Dynamic) {
+					exportDialog.text = "EXPORT FAILED!\n" + Std.string(e);
 					exportDialog.color = FlxColor.RED;
-					trace('Export error: $e');
-
-					new FlxTimer().start(2, function(_)
-					{
-						FlxTween.tween(exportDialog, {alpha: 0}, 0.5, {
-							onComplete: function(_)
-							{
-								remove(exportDialog);
-							}
-						});
+					new FlxTimer().start(2, function(_) {
+						FlxTween.tween(exportDialog, {alpha: 0}, 0.5, {onComplete: function(_) remove(exportDialog)});
 					});
 				}
 			}
@@ -4923,15 +4898,13 @@ class APAdvancedSettingsState extends MusicBeatState
 
 	function importYAMLFile()
 	{
-		var tasks = [
-			GenericProgressSubstate.createTask("Opening file dialog", function(results:Array<Dynamic>)
+		FileDialogHandler.openText("Import YAML", [new FileFilter("FNF AP YAML File", "*.yaml")], function(fileResult:Dynamic) {
+			if (fileResult == null || fileResult.data == null) return;
+			var importedContent:String = fileResult.data;
+			var tasks = [
+			GenericProgressSubstate.createTask("Reading selected YAML", function(results:Array<Dynamic>)
 			{
-				var yamlContent = yutautil.ImprovedFileHandling.loadFile("Import YAML", [{ext: "yaml", desc: "FNF AP YAML File"}], Text);
-				if (yamlContent == null)
-				{
-					throw new Exception("No file selected or file could not be loaded");
-				}
-				return yamlContent;
+				return importedContent;
 			}),
 			GenericProgressSubstate.createTask("Parsing YAML structure", function(results:Array<Dynamic>)
 			{
@@ -5113,6 +5086,7 @@ class APAdvancedSettingsState extends MusicBeatState
 		});
 
 		openSubState(progressSubstate);
+		});
 	}
 
 	var pubE:Float = 0;

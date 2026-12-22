@@ -504,19 +504,21 @@ class PlaylistMetaDataEditor extends MusicBeatSubstate {
       var saveExternal = function()
       {
         var playlistData:String = PsychJsonPrinter.print(PlaylistMetaDataEditor.playlist);
-        if (ImprovedFileHandling.saveOperation('Save Playlist', {ext: "json", desc: "JSON File"}, Text, playlistData)) {
-          trace("Saved playlist externally!");
+        FileDialogHandler.saveData('playlist.json', playlistData, function(path:String) {
+          trace("Saved playlist externally to: " + path);
           openSubState(new Prompt('Save Successful!', 1, function() {
             states.editors.PlaylistEditorState.autoOpenMetaEditor = false;
             MusicBeatState.switchState(new PlaylistEditorState(PlaylistMetaDataEditor.playlist));
           }, null, false, 'OK', 'its actually very not ok'));
-        } else {
+        }, function() {
+          trace("External playlist save was cancelled.");
+        }, function() {
           trace("Failed to save playlist externally.");
           openSubState(new Prompt('Save Failed!', 1, function() {
             states.editors.PlaylistEditorState.autoOpenMetaEditor = false;
             MusicBeatState.switchState(new PlaylistEditorState(PlaylistMetaDataEditor.playlist));
           }, null, false, 'OK', 'its actually very not ok'));
-        }
+        });
       };
       openSubState(new Prompt('How would you like to save your playlist?', 0, saveInternal, saveExternal, false, 'Save Internally', 'Save Externally'));
 		}, 80);
