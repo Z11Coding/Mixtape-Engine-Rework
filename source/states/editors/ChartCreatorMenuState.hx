@@ -24,7 +24,8 @@ import states.LoadingState;
 import states.PlayState;
 import states.editors.MasterEditorMenu;
 import substates.Prompt;
-import yutautil.ImprovedFileHandling;
+import flash.net.FileFilter;
+import states.editors.content.FileDialogHandler;
 #if sys
 import sys.FileSystem;
 import sys.io.File;
@@ -37,6 +38,7 @@ import backend.Discord.DiscordClient;
 
 class ChartCreatorMenuState extends MusicBeatState
 {
+	private var fileDialog:FileDialogHandler = new FileDialogHandler();
 	private var bg:FlxSprite;
 	private var titleText:FlxText;
 
@@ -479,6 +481,28 @@ class ChartCreatorMenuState extends MusicBeatState
 		#end
 	}
 
+	function browseForFile(title:String, extension:String, description:String, onSelected:String->Void, errorMessage:String):Void
+	{
+		if (fileDialog == null || !fileDialog.completed) return;
+
+		try {
+			fileDialog.open(null, title, [new FileFilter(description, '*.' + extension)], function()
+			{
+				var selectedPath = fileDialog.path;
+				if (selectedPath != null && selectedPath.trim() != "") {
+					onSelected(selectedPath);
+				}
+			}, function() {
+				// Cancellation is not an error.
+			}, function() {
+				showError(errorMessage);
+			});
+		} catch (e:Dynamic) {
+			trace("Error opening file browser: " + e);
+			showError(errorMessage + " " + e);
+		}
+	}
+
 	function onLoadChart()
 	{
 		#if MODS_ALLOWED
@@ -488,20 +512,10 @@ class ChartCreatorMenuState extends MusicBeatState
 			Mods.currentModDirectory = targetMod;
 		}
 
-		// Use file dialog to browse for chart files
-		var filter:String = "Chart Files (*.json)|*.json";
-		var title:String = "Load Existing Chart";
-
-		try {
-			// Use ImprovedFileHandling for cross-platform file dialog
-			var path = ImprovedFileHandling.openFile(title, [{ext: "json", desc: "Chart Files"}]);
-			if (path != null && path.length > 0) {
-				loadChartFromFile(path);
-			}
-		} catch (e:Dynamic) {
-			trace("Error opening file dialog: " + e);
-			showError("Error opening file dialog. Please try again.");
-		}
+		browseForFile("Load Existing Chart", "json", "Chart Files", function(path:String)
+		{
+			loadChartFromFile(path);
+		}, "Error opening file dialog. Please try again.");
 		#else
 		showError("File loading is not available in this build.");
 		#end
@@ -516,20 +530,10 @@ class ChartCreatorMenuState extends MusicBeatState
 			Mods.currentModDirectory = targetMod;
 		}
 
-		// Use file dialog to browse for chart files
-		var filter:String = "Chart Files (*.json)|*.json";
-		var title:String = "Load Existing Chart";
-
-		try {
-			// Use ImprovedFileHandling for cross-platform file dialog
-			var path = ImprovedFileHandling.openFile(title, [{ext: "json", desc: "Chart Files"}]);
-			if (path != null && path.length > 0) {
-				convertChartFromFile(path);
-			}
-		} catch (e:Dynamic) {
-			trace("Error opening file dialog: " + e);
-			showError("Error opening file dialog. Please try again.");
-		}
+		browseForFile("Select Chart to Convert", "json", "Chart Files", function(path:String)
+		{
+			convertChartFromFile(path);
+		}, "Error opening file dialog. Please try again.");
 		#else
 		showError("File loading is not available in this build.");
 		#end
@@ -689,38 +693,28 @@ class ChartCreatorMenuState extends MusicBeatState
 
 	function onAddVocals()
 	{
-		try {
-			// Determine what type of vocal file we're adding
-			var nextIndex = selectedVocalsPaths.length;
-			var nextLabel = getDefaultVocalsLabel(nextIndex);
-			var dialogTitle = 'Select Vocal File';
+		var nextIndex = selectedVocalsPaths.length;
+		var nextLabel = getDefaultVocalsLabel(nextIndex);
+		var dialogTitle = 'Select Vocal File';
 
-			// Show which type we're selecting with special handling for Player
-			if (nextLabel == "Player") {
-				dialogTitle += ' (Default/Player)';
-			} else {
-				dialogTitle += ' (' + nextLabel + ')';
-			}
-
-			var filePath = ImprovedFileHandling.openFile(dialogTitle, [{ext: "ogg", desc: "OGG Audio Files"}]);
-			if (filePath != null && filePath.trim() != "") {
-				var filename = filePath.split("/").pop().split("\\").pop();
-				if (!filename.toLowerCase().endsWith(".ogg")) {
-					showError("Only .ogg files are supported");
-					return;
-				}
-
-				addVocalsToList(filePath, filename);
-
-				// Reload audio with new vocals
-				loadPreviewAudio();
-
-				FlxG.sound.play(Paths.sound('confirmMenu'));
-			}
-		} catch (e:Dynamic) {
-			trace("Error opening file browser: " + e);
-			showError("File browser not available: " + e);
+		if (nextLabel == "Player") {
+			dialogTitle += ' (Default/Player)';
+		} else {
+			dialogTitle += ' (' + nextLabel + ')';
 		}
+
+		browseForFile(dialogTitle, "ogg", "OGG Audio Files", function(filePath:String)
+		{
+			var filename = filePath.split("/").pop().split("\\").pop();
+			if (!filename.toLowerCase().endsWith(".ogg")) {
+				showError("Only .ogg files are supported");
+				return;
+			}
+
+			addVocalsToList(filePath, filename);
+			loadPreviewAudio();
+			FlxG.sound.play(Paths.sound('confirmMenu'));
+		}, "File browser not available.");
 	}
 
 	function addVocalsToList(path:String, filename:String)
@@ -887,28 +881,21 @@ class ChartCreatorMenuState extends MusicBeatState
 
 	function onInstBrowse()
 	{
-		try {
-			var filePath = ImprovedFileHandling.openFile("Select Instrumental File", [{ext: "ogg", desc: "OGG Audio Files"}]);
-			if (filePath != null && filePath.trim() != "") {
-				var filename = filePath.split("/").pop().split("\\").pop();
-				if (!filename.toLowerCase().endsWith(".ogg")) {
-					showError("Only .ogg files are supported");
-					return;
-				}
-
-				selectedInstPath = filePath;
-				instFileText.text = filename;
-				instFileText.color = FlxColor.WHITE;
-
-				// Load audio immediately for optimization
-				loadPreviewAudio();
-
-				FlxG.sound.play(Paths.sound('confirmMenu'));
+		browseForFile("Select Instrumental File", "ogg", "OGG Audio Files", function(filePath:String)
+		{
+			var filename = filePath.split("/").pop().split("\\").pop();
+			if (!filename.toLowerCase().endsWith(".ogg")) {
+				showError("Only .ogg files are supported");
+				return;
 			}
-		} catch (e:Dynamic) {
-			trace("Error opening file browser: " + e);
-			showError("File browser not available: " + e);
-		}
+
+			selectedInstPath = filePath;
+			instFileText.text = filename;
+			instFileText.color = FlxColor.WHITE;
+
+			loadPreviewAudio();
+			FlxG.sound.play(Paths.sound('confirmMenu'));
+		}, "File browser not available.");
 	}
 
 	function createAudioMiniPlayer(x:Float, y:Float)
@@ -2449,6 +2436,9 @@ class ChartCreatorMenuState extends MusicBeatState
 		// Clean up metronome
 		onStopMetronome();
 
+		// Clean up the file dialog handler.
+		if (fileDialog != null) fileDialog.destroy();
+
 		// Clean up drag overlay
 		if (dragDropOverlay != null) {
 			dragDropOverlay.destroy();
@@ -2520,7 +2510,7 @@ class ChartCreatorMenuState extends MusicBeatState
 	}
 
 	/**
-	 * Load audio file using ImprovedFileHandling with bytes data for proper FlxSound creation
+	 * Load an external audio file from its selected filesystem path.
 	 */
 	function loadAudioFromFile(filePath:String):FlxSound
 	{
@@ -2531,7 +2521,7 @@ class ChartCreatorMenuState extends MusicBeatState
 
 		try {
 			#if sys
-			// Method 1: Try using ImprovedFileHandling to read bytes and create OpenFL sound
+			// Method 1: Read bytes directly from the selected filesystem path.
 			try {
 				var audioBytes = sys.io.File.getBytes(filePath);
 				if (audioBytes == null) {
