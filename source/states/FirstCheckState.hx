@@ -227,7 +227,7 @@ class FirstCheckState extends MusicBeatState
 
 		super.create();
 
-		Paths.openFlAssets = Assets.list();
+		// OpenFL manages its asset list directly.
 		openfl.utils.Assets.cache.enabled = false;
 		//FunkinMemory.initialCache();
 		FlxG.scaleMode = new MobileScaleMode(ClientPrefs.data.wideScreen);

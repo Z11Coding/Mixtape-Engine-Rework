@@ -11,8 +11,7 @@ import flixel.addons.ui.StrNameLabel;
 import flixel.addons.ui.interfaces.IFlxUIClickable;
 import flixel.addons.ui.interfaces.IFlxUIWidget;
 import flixel.addons.ui.interfaces.IHasParams;
-import flixel.ui.FlxButton;
-import flixel.ui.FlxButton;
+import flixel.addons.ui.FlxUIButton;
 import flixel.util.FlxDestroyUtil;
 import flixel.util.FlxStringUtil;
 
@@ -68,7 +67,7 @@ class FlxUIDropDownMenu extends FlxUIGroup implements IFlxUIWidget implements IF
 		{
 			if (btn != null && btn.name == str)
 			{
-				var item:FlxButton = list[i];
+				var item:FlxUIButton = list[i];
 				_selectedId = str;
 				if (item.label != null)
 				{
@@ -102,7 +101,7 @@ class FlxUIDropDownMenu extends FlxUIGroup implements IFlxUIWidget implements IF
 		{
 			if (btn.label.text == str)
 			{
-				var item:FlxButton = list[i];
+				var item:FlxUIButton = list[i];
 				_selectedId = item.name;
 				_selectedLabel = str;
 				header.text.text = str;
@@ -121,7 +120,7 @@ class FlxUIDropDownMenu extends FlxUIGroup implements IFlxUIWidget implements IF
 	/**
 	 * The list of items that is shown when the toggle button is clicked.
 	 */
-	public var list:Array<FlxButton> = [];
+	public var list:Array<FlxUIButton> = [];
 
 	/**
 	 * The background for the list.
@@ -163,7 +162,7 @@ class FlxUIDropDownMenu extends FlxUIGroup implements IFlxUIWidget implements IF
 	 * @param	UIControlCallback	Used internally by FlxUI
 	 */
 	public function new(X:Float = 0, Y:Float = 0, DataList:Array<StrNameLabel>, ?Callback:String->Void, ?Header:FlxUIDropDownHeader,
-			?DropPanel:FlxUI9SliceSprite, ?ButtonList:Array<FlxButton>, ?UIControlCallback:Bool->FlxUIDropDownMenu->Void)
+			?DropPanel:FlxUI9SliceSprite, ?ButtonList:Array<FlxUIButton>, ?UIControlCallback:Bool->FlxUIDropDownMenu->Void)
 	{
 		super(X, Y);
 		callback = Callback;
@@ -225,14 +224,14 @@ class FlxUIDropDownMenu extends FlxUIGroup implements IFlxUIWidget implements IF
 
 		var offset = dropPanel.y;
 		for (i in 0...currentScroll) { //Hides buttons that goes before the current scroll
-			var button:FlxButton = list[i];
+			var button:FlxUIButton = list[i];
 			if(button != null) {
 				button.y = FlxG.height + 250;
 			}
 		}
 		for (i in currentScroll...list.length)
 		{
-			var button:FlxButton = list[i];
+			var button:FlxUIButton = list[i];
 			if(button != null) {
 				button.y = offset;
 				offset += buttonHeight;
@@ -299,7 +298,7 @@ class FlxUIDropDownMenu extends FlxUIGroup implements IFlxUIWidget implements IF
 				{
 					if (i <= list.length - 1)
 					{ // If buttons exist, try to re-use them
-						var btn:FlxButton = list[i];
+						var btn:FlxUIButton = list[i];
 						if (btn != null)
 						{
 							btn.label.text = data.label; // Set the label
@@ -314,7 +313,7 @@ class FlxUIDropDownMenu extends FlxUIGroup implements IFlxUIWidget implements IF
 				}
 				if (!recycled)
 				{ // If we couldn't recycle a button, make a fresh one
-					var t:FlxButton = makeListButton(i, data.label, data.name);
+					var t:FlxUIButton = makeListButton(i, data.label, data.name);
 					list.push(t);
 					add(t);
 					t.visible = false;
@@ -327,7 +326,7 @@ class FlxUIDropDownMenu extends FlxUIGroup implements IFlxUIWidget implements IF
 			{ // we have more entries in the original set
 				for (j in DataList.length...list.length)
 				{ // start counting from end of list
-					var b:FlxButton = list.pop(); // remove last button on list
+					var b:FlxUIButton = list.pop(); // remove last button on list
 					b.visible = false;
 					b.active = false;
 					remove(b, true); // remove from widget
@@ -350,9 +349,9 @@ class FlxUIDropDownMenu extends FlxUIGroup implements IFlxUIWidget implements IF
 		selectedLabel = label;
 	}
 
-	private function makeListButton(i:Int, Label:String, Name:String):FlxButton
+	private function makeListButton(i:Int, Label:String, Name:String):FlxUIButton
 	{
-		var t:FlxButton = new FlxButton(0, 0, Label);
+		var t:FlxUIButton = new FlxUIButton(0, 0, Label);
 		t.broadcastToFlxUI = false;
 		t.onUp.callback = onClickItem.bind(i);
 
@@ -360,7 +359,7 @@ class FlxUIDropDownMenu extends FlxUIGroup implements IFlxUIWidget implements IF
 
 		t.loadGraphicSlice9([FlxUIAssets.IMG_INVIS, FlxUIAssets.IMG_HILIGHT, FlxUIAssets.IMG_HILIGHT], Std.int(header.background.width),
 			Std.int(header.background.height), [[1, 1, 3, 3], [1, 1, 3, 3], [1, 1, 3, 3]], FlxUI9SliceSprite.TILE_NONE);
-		t.labelOffsets[FlxButton.PRESSED].y -= 1; // turn off the 1-pixel depress on click
+		t.labelOffsets[FlxUIButton.PRESSED].y -= 1; // turn off the 1-pixel depress on click
 
 		t.up_color = FlxColor.BLACK;
 		t.over_color = FlxColor.WHITE;
@@ -385,7 +384,7 @@ class FlxUIDropDownMenu extends FlxUIGroup implements IFlxUIWidget implements IF
 	}*/
 	public function changeLabelByIndex(i:Int, NewLabel:String):Void
 	{
-		var btn:FlxButton = getBtnByIndex(i);
+		var btn:FlxUIButton = getBtnByIndex(i);
 		if (btn != null && btn.label != null)
 		{
 			btn.label.text = NewLabel;
@@ -394,14 +393,14 @@ class FlxUIDropDownMenu extends FlxUIGroup implements IFlxUIWidget implements IF
 
 	public function changeLabelById(name:String, NewLabel:String):Void
 	{
-		var btn:FlxButton = getBtnById(name);
+		var btn:FlxUIButton = getBtnById(name);
 		if (btn != null && btn.label != null)
 		{
 			btn.label.text = NewLabel;
 		}
 	}
 
-	public function getBtnByIndex(i:Int):FlxButton
+	public function getBtnByIndex(i:Int):FlxUIButton
 	{
 		if (i >= 0 && i < list.length)
 		{
@@ -410,7 +409,7 @@ class FlxUIDropDownMenu extends FlxUIGroup implements IFlxUIWidget implements IF
 		return null;
 	}
 
-	public function getBtnById(name:String):FlxButton
+	public function getBtnById(name:String):FlxUIButton
 	{
 		for (btn in list)
 		{
@@ -488,7 +487,7 @@ class FlxUIDropDownMenu extends FlxUIGroup implements IFlxUIWidget implements IF
 
 	private function onClickItem(i:Int):Void
 	{
-		var item:FlxButton = list[i];
+		var item:FlxUIButton = list[i];
 		selectSomething(item.name, item.label.text);
 		showList(false);
 

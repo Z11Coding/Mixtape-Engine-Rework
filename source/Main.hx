@@ -131,7 +131,7 @@ class Main extends Sprite
 		#else
 		try {
 			// Test compiled YScript MathHelper class
-			trace("YSComp Test - defaultMultiplier = " + defaultMult);
+			// The optional YSComp test value is not defined in this build.
 
 			trace("YSComp Test - All tests completed successfully!");
 		} catch (e:Dynamic) {

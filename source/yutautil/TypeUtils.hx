@@ -2220,7 +2220,7 @@ abstract Corrupted<T>(Dynamic) {
 
     // Operator overloads: make them act weird
     @:op(a + b)
-    public inline function opAdd(b:Dynamic):Dynamic {
+    public function opAdd(b:Dynamic):Dynamic {
         try {
             if (Std.isOfType(this, String) || Std.isOfType(b, String))
                 return corruptString(Std.string(this) + Std.string(b));
@@ -2233,7 +2233,7 @@ abstract Corrupted<T>(Dynamic) {
     }
 
     @:op(a - b)
-    public inline function opSub(b:Dynamic):Dynamic {
+    public function opSub(b:Dynamic):Dynamic {
         try {
             if (Std.isOfType(this, Int) || Std.isOfType(this, Float))
                 return corruptNumber(this) - corruptNumber(b);
