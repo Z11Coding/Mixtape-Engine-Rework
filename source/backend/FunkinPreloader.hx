@@ -1,4 +1,4 @@
-package funkin.ui.transition.preload;
+package backend;
 
 import flash.Lib;
 import flash.display.Bitmap;
