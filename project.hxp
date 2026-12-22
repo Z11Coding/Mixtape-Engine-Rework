@@ -335,6 +335,23 @@ class Project extends HXProject
    */
   static final FEATURE_DISCORD_RPC:FeatureFlag = "FEATURE_DISCORD_RPC";
 
+   /**
+   * `-DFEATURE_WITF_USE_TIME_DELTA`
+   * EXPERIMENTAL!
+   * If this flag is enabled, WITF will use time with delta (which should make the notes move smoother at higher framerates).
+   * Otherwise, will default to using the raw conductor values instead.
+   * Disabled by default due to breaking driven drops and looking very stuttery in some cases (like with wave modifier)
+   */
+  static final FEATURE_WITF_USE_TIME_DELTA:FeatureFlag = "FEATURE_WITF_USE_TIME_DELTA";
+
+  /**
+   * `-DFEATURE_WITF_INPUTS`
+   * If this flag is enabled, will change how notes are selected when hitting them.
+   * Enabled, it will prioritise notes by strumTime. Disabled, it will just use vanilla FNF inputs.
+   * Enabled by default.
+   */
+  static final FEATURE_WITF_INPUTS:FeatureFlag = "FEATURE_WITF_INPUTS";
+
   /**
    * `-DFEATURE_LOST_FOCUS_VOLUME`
    * If this flag is enabled, the game will reduce application volume, when lost focus.
@@ -1187,6 +1204,9 @@ class Project extends HXProject
     FEATURE_PARTIAL_SOUNDS.apply(this, true);
     FEATURE_POLYMOD_MODS.apply(this, true);
 
+    FEATURE_WITF_USE_TIME_DELTA.apply(this, false);
+    FEATURE_WITF_INPUTS.apply(this, true);
+
     // cppia hosting requires hxcpp.
     FEATURE_CPPIA.apply(this, isCPP() && FEATURE_POLYMOD_MODS.isEnabled(this));
 
@@ -1498,7 +1518,7 @@ class Project extends HXProject
     addHaxeFlag("-dce no");
 
     if (BUILD_MACRO_ENABLED.isEnabled(this)) {
-      //addHaxeMacro("yutautil.typeregistry.GlobalTypeMacro.applySelective()");
+      addHaxeMacro("yutautil.typeregistry.GlobalTypeMacro.applySelective()");
     }
 
     if (YSCOMP_ENABLED.isEnabled(this)) {
@@ -1572,14 +1592,14 @@ class Project extends HXProject
     addHaxeMacro("include('my.pack')");
     addHaxeMacro("include('animate')");
     // TODO: Add YutaUtil
-    //addHaxeMacro("yutautil.RuntimeTypedef.processTypedef()");
-    //addHaxeMacro("yutautil.VoidFall.randomFailure()");
+    addHaxeMacro("yutautil.RuntimeTypedef.processTypedef()");
+    addHaxeMacro("yutautil.VoidFall.randomFailure()");
 
     // TODO: Add P-Slice Stuff
-    //addHaxeMacro("addMetadata('@:build(backend.macro.pslice.FlxMacro.buildFlxBasic())', 'flixel.FlxBasic')");
+    addHaxeMacro("addMetadata('@:build(backend.macro.pslice.FlxMacro.buildFlxBasic())', 'flixel.FlxBasic')");
 
-    //addHaxeResource("assets/embed/apworld/fridaynightfunkin.apworld@apworld");
-    //addHaxeResource("example_mods/modTemplate.zip@modTemp");
+    addHaxeResource("assets/embed/apworld/fridaynightfunkin.apworld@apworld");
+    addHaxeResource("example_mods/modTemplate.zip@modTemp");
   }
 
   /**
@@ -1895,6 +1915,7 @@ class Project extends HXProject
     addHaxelib('moonchart-prism');
     addHaxelib('flxsoundfilters');
     addHaxelib('faxe');
+    addHaxelib('flxrhythmconductor');
 
     if (LUA_ALLOWED.isEnabled(this))
     {

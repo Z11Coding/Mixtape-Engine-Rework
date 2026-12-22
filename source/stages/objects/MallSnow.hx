@@ -5,13 +5,13 @@ import flixel.FlxSprite;
 import flixel.group.FlxGroup.FlxTypedGroup;
 import flixel.math.FlxMath;
 import flixel.math.FlxPoint;
-import noisehx.Perlin;
+import hxnoise.Perlin;
 
 class MallSnow extends FlxTypedGroup<SnowSprite>
 {
 	public var spawnPosition:SpawnPosition;
 	public var scrollFactor:FlxPoint = FlxPoint.get(1, 1);
-    public var scaleFactor:Float = 0;
+  public var scaleFactor:Float = 0;
 	public var antialiasing:Bool = true;
 	public var color:FlxColor = FlxColor.WHITE;
 
