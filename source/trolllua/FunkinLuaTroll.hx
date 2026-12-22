@@ -1481,7 +1481,7 @@ class FunkinLuaTroll extends FunkinScript
 		});
 
 		addCallback("startVideo", function(videoFile:String) {
-			#if VIDEOS_ALLOWED
+			#if FEATURE_VIDEO_PLAYBACK
 			if (Paths.exists(Paths.video(videoFile))) {
 				PlayState.instance.startVideo(videoFile);
 			} else {

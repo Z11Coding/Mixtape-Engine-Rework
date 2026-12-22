@@ -2218,7 +2218,7 @@ class LegacyFunkinLua {
 			return false;
 		});
 		Lua_helper.add_callback(lua, "startVideo", function(videoFile:String) {
-			#if VIDEOS_ALLOWED
+			#if FEATURE_VIDEO_PLAYBACK
 			if(FileSystem.exists(Paths.video(videoFile))) {
 				PlayState.instance.paused = true;
 				PlayState.instance.startVideo(videoFile);

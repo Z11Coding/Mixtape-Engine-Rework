@@ -304,7 +304,7 @@ override function destroy() {
     keysPressed = [];
 
     // Enhanced video cleanup
-    #if VIDEOS_ALLOWED
+    #if FEATURE_VIDEO_PLAYBACK
     if(videoCutscene != null) {
         videoCutscene.destroy();
         videoCutscene = null;

@@ -9,7 +9,7 @@ import hxvlc.flixel.FlxVideoSprite;
 #end
 
 class SyncedVideoSprite extends FlxSpriteGroup {
-	#if VIDEOS_ALLOWED
+	#if FEATURE_VIDEO_PLAYBACK
 	public var finishCallback:Void->Void = null;
 	public var onSkip:Void->Void = null;
 

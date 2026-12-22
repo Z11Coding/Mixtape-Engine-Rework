@@ -28,7 +28,7 @@ class VideoFunctions
 			}
 
 			var videoCutscene:VideoSprite = null;
-			#if VIDEOS_ALLOWED
+			#if FEATURE_VIDEO_PLAYBACK
 			PlayState.instance.inCutscene = isCutscene;
 			PlayState.instance.canPause = !isCutscene;
 
@@ -98,7 +98,7 @@ class VideoFunctions
 				return;
 			}
 
-			#if VIDEOS_ALLOWED
+			#if FEATURE_VIDEO_PLAYBACK
 			var syncedVideo = PlayState.instance.makeSyncedVideoSprite(videoFile, x, y, syncOffset, canSkip, shouldLoop, addBehind);
 			if (syncedVideo != null) {
 				MusicBeatState.getVariables().set(tag + '_synced_video', syncedVideo);
@@ -116,7 +116,7 @@ class VideoFunctions
 				return;
 			}
 
-			#if VIDEOS_ALLOWED
+			#if FEATURE_VIDEO_PLAYBACK
 			var syncedVideo = PlayState.instance.queueSyncedVideoSprite(videoFile, startTime, x, y, syncOffset, canSkip, shouldLoop, addBehind);
 			if (syncedVideo != null) {
 				MusicBeatState.getVariables().set(tag + '_synced_video', syncedVideo);

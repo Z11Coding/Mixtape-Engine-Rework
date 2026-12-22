@@ -38,12 +38,12 @@ class FunkinHScript extends FunkinScript
 
 		parser;
 	};
-	
+
 	public static final defaultVars:Map<String, Dynamic> = new Map<String, Dynamic>();
 
 	public static function init() // BRITISH
 	{
-		
+
 	}
 
 	inline public static function parseString(script:String, ?name:String = "Script")
@@ -112,7 +112,7 @@ class FunkinHScript extends FunkinScript
 	{
 		if (message.startsWith(posInfo.fileName)) {
 			var to_remove = posInfo.fileName + ":" + posInfo.lineNumber + ": ";
-			message = message.substr(to_remove.length); 
+			message = message.substr(to_remove.length);
 		}
 
 		return message;
@@ -139,10 +139,10 @@ class FunkinHScript extends FunkinScript
 
 		set("Date", Date);
 		set("DateTools", DateTools);
-		
+
 		set("getClass", Type.resolveClass);
 		set("getEnum", Type.resolveEnum);
-		
+
 		#if NMV_MOD_COMPATIBILITY
 		set("addHaxeLibrary", function(c:String, ?p:String){
 			// Dumb hardcoded whatever idc!!!
@@ -181,7 +181,7 @@ class FunkinHScript extends FunkinScript
 		set("importEnum", importEnum);
 
 		//set("print", print);
-		
+
 		set("script", this);
 		set("global", Globals.variables);
 		set("FunkinHScript", FunkinHScript);
@@ -202,7 +202,7 @@ class FunkinHScript extends FunkinScript
 
 		if (parsed != null){
 			run(parsed);
-			
+
 			if (doCreateCall)
 				call('onCreate');
 		}
@@ -216,10 +216,10 @@ class FunkinHScript extends FunkinScript
 		super.setDefaultVars();
 
 		var currentState = flixel.FlxG.state;
-		
+
 		set("state", currentState);
 		set("game", currentState);
-		
+
 		if (currentState is PlayState){
 			var currentState:PlayState = cast currentState;
 			var debugPrint:Function = Reflect.makeVarArgs(function(toPrint) {
@@ -232,11 +232,11 @@ class FunkinHScript extends FunkinScript
 		}else{
 			set("getInstance", @:privateAccess FlxG.get_state);
 			set("debugPrint", get("trace"));
-			
+
 		}
 	}
 
-	private function setFlixelVars() 
+	private function setFlixelVars()
 	{
 		set("FlxG", FlxG);
 		#if NMV_MOD_COMPATIBILITY
@@ -275,7 +275,7 @@ class FunkinHScript extends FunkinScript
 			weak: FlxPoint.weak
 		});
 		set("FlxTextAlign", Wrappers.FlxTextAlign);
-		set("FlxTweenType", Wrappers.FlxTweenType); 
+		set("FlxTweenType", Wrappers.FlxTweenType);
 		#if USING_FLXANIMATE
 		set("FlxAnimate", FlxAnimateCompat);
 		#end
@@ -285,7 +285,7 @@ class FunkinHScript extends FunkinScript
 		// TODO: create a compatibility wrapper for the various versions
 		// (so you can use any version of hxcodec and use the same versions)
 
-		#if !VIDEOS_ALLOWED
+		#if !FEATURE_VIDEO_PLAYBACK
 		set("hxcodec", "0");
 		set("MP4Handler", null);
 		set("MP4Sprite", null);
@@ -316,7 +316,7 @@ class FunkinHScript extends FunkinScript
 		#else
 		set("hxvlc", "0");
 		#end
-		#end	
+		#end
 		set("VideoSprite", IndependentVideoSprite); // Should use this in future !
 
 	}
@@ -325,7 +325,7 @@ class FunkinHScript extends FunkinScript
 		// FNF-specific things
 		//set("controls", PlayerSettings.player1.controls);
 		//set("get_controls", () -> return PlayerSettings.player1.controls);
-		
+
 		set("Paths", backend.Paths);
 		set("Conductor", backend.Conductor);
 		set("ClientPrefs", backend.ClientPrefs);
@@ -381,7 +381,7 @@ class FunkinHScript extends FunkinScript
 
 		set("HScriptedState", trolllua.states.HScriptedState);
 		set("HScriptedSubstate", trolllua.states.HScriptedSubstate);
-	} 
+	}
 
 	function importClass(className:String)
 	{
@@ -433,7 +433,7 @@ class FunkinHScript extends FunkinScript
 	 */
 	public function executeCode(source:String):Dynamic
 		return run(parseString(source, scriptName));
-	
+
 	public function run(parsed:Expr) {
 		var returnValue:Dynamic = null;
 		try {
@@ -444,7 +444,7 @@ class FunkinHScript extends FunkinScript
 		{
 			var posInfo = interpreter.posInfos();
 			var message = trim_redundant_error_trace(e.message, posInfo);
-			
+
 			haxe.Log.trace(message, posInfo);
 		}
 		return returnValue;
@@ -480,7 +480,7 @@ class FunkinHScript extends FunkinScript
 	public function call(func:String, ?parameters:Array<Dynamic>, ?extraVars:Map<String, Dynamic>):Dynamic
 	{
 		var returnValue:Dynamic = executeFunc(func, parameters, null, extraVars);
-		
+
 		return returnValue == null ? Function_Continue : returnValue;
 	}
 

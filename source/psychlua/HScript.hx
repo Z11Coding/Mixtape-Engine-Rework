@@ -188,7 +188,7 @@ class HScript extends Iris
 		set('Paths', Paths);
 		set('Conductor', Conductor);
 		set('ClientPrefs', ClientPrefs);
-		#if VIDEOS_ALLOWED //Compat stuff. you wouldn't get it
+		#if FEATURE_VIDEO_PLAYBACK //Compat stuff. you wouldn't get it
 		set('PsychVideoSprite', objects.VideoSprite);
 		set('FNFWeeklyVideoSprite', objects.FNFWeeklyVideoSprite);
 		set('FunkinVideoSprite', objects.FNFWeeklyVideoSprite);
@@ -453,7 +453,7 @@ class HScript extends Iris
 			}
 
 			var videoCutscene:VideoSprite = null;
-			#if VIDEOS_ALLOWED
+			#if FEATURE_VIDEO_PLAYBACK
 			PlayState.instance.inCutscene = isCutscene;
 			PlayState.instance.canPause = !isCutscene;
 
@@ -526,7 +526,7 @@ class HScript extends Iris
 				return;
 			}
 
-			#if VIDEOS_ALLOWED
+			#if FEATURE_VIDEO_PLAYBACK
 			var syncedVideo = PlayState.instance.makeSyncedVideoSprite(videoFile, x, y, syncOffset, canSkip, shouldLoop, addBehind);
 			if (syncedVideo != null) {
 				MusicBeatState.getVariables().set(tag + '_synced_video', syncedVideo);
@@ -544,7 +544,7 @@ class HScript extends Iris
 				return;
 			}
 
-			#if VIDEOS_ALLOWED
+			#if FEATURE_VIDEO_PLAYBACK
 			var syncedVideo = PlayState.instance.queueSyncedVideoSprite(videoFile, startTime, x, y, syncOffset, canSkip, shouldLoop, addBehind);
 			if (syncedVideo != null) {
 				MusicBeatState.getVariables().set(tag + '_synced_video', syncedVideo);

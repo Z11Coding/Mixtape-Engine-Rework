@@ -1,16 +1,16 @@
 package trolllua.objects;
 
 
-// Purpose of this is to allow 
+// Purpose of this is to allow
 // 1. shit to make transitioning from other engines or older versions of troll to modern troll easier
 // 2. work independently of video libraries (Hence the name IndependentVideoSprite)
 
 // TODO: add the other video libs (hxcodec and its various versions that change its API)
 
 import states.PlayState;
-#if !VIDEOS_ALLOWED
+#if !FEATURE_VIDEO_PLAYBACK
 class IndependentVideoSprite{
-	
+
 }
 #else
 import haxe.io.Bytes;
@@ -31,7 +31,7 @@ class IndependentVideoSprite extends CurrentVideoSprite {
 
 	// TODO: add some basic easy signals
 	// public var isLooping:Bool = false;
-	
+
 	var _paused:Bool = false;
 
 	public function new(x:Float = 0, y:Float = 0, destroy:Bool = true, addToState:Bool = false) {
@@ -53,7 +53,7 @@ class IndependentVideoSprite extends CurrentVideoSprite {
 		if(FlxG.state == PlayState.instance){
 			bitmap.rate = PlayState.instance.playbackRate;
 		}
-		
+
 	}
 
 
@@ -77,7 +77,7 @@ class IndependentVideoSprite extends CurrentVideoSprite {
 				#end
 		}
 	}
-	
+
 	#if(hxCodec)
 	public function load(file:String, args:Array<String>){
 		if (args.contains(muted)){}
@@ -104,7 +104,7 @@ class IndependentVideoSprite extends CurrentVideoSprite {
 			FlxG.signals.focusLost.remove(pause);
 
 		return returnValue;
-		
+
 
 	}
 	#end

@@ -154,7 +154,7 @@ class TankErect extends BaseStage {
 		game.inCutscene = true;
 		if (!videoEnded && videoName != null)
 		{
-			#if VIDEOS_ALLOWED
+			#if FEATURE_VIDEO_PLAYBACK
 			game.startVideo(videoName);
 			function onVideoEnd() {
 				videoEnded = true;

@@ -190,7 +190,7 @@ class SplashScreen extends MusicBeatState
 
     public function startVideo(name:String, forMidSong:Bool = true, canSkip:Bool = true, loop:Bool = false, playOnLoad:Bool = true)
 	{
-		#if VIDEOS_ALLOWED
+		#if FEATURE_VIDEO_PLAYBACK
 		var foundFile:Bool = false;
 		var fileName:String = Paths.video(name);
 

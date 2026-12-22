@@ -180,7 +180,7 @@ class Main extends Sprite
 		catch (x:Exception)
 			trace("Something went wrong with mod code: " + x.message);
 
-		#if VIDEOS_ALLOWED
+		#if FEATURE_VIDEO_PLAYBACK
 		hxvlc.util.Handle.init(#if (hxvlc >= "1.8.0")  ['--no-lua'] #end);
 		#end
 

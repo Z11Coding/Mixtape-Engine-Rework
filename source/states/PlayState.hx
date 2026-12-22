@@ -2663,7 +2663,7 @@ class PlayState extends MusicBeatState
 		FlxG.animationTimeScale = value;
 		conductor.musicPositionOffset = (Reflect.hasField(PlayfieldManager.SONG, 'offset') ? (PlayfieldManager.SONG.offset / value) : 0) + ClientPrefs.data.noteOffset;
 		RConductor.safeZoneOffset = (ClientPrefs.data.safeFrames / 60) * 1000 * value;
-		#if VIDEOS_ALLOWED
+		#if FEATURE_VIDEO_PLAYBACK
 		if(videoCutscene != null && videoCutscene.videoSprite != null) videoCutscene.videoSprite.bitmap.rate = value;
 		#end
 		setOnScripts('playbackRate', playbackRate);
@@ -2924,7 +2924,7 @@ class PlayState extends MusicBeatState
 	public var videoCutscene:VideoSprite = null;
 	public function startVideo(name:String, forMidSong:Bool = false, canSkip:Bool = true, loop:Bool = false, playOnLoad:Bool = true)
 	{
-		#if VIDEOS_ALLOWED
+		#if FEATURE_VIDEO_PLAYBACK
 		inCutscene = !forMidSong;
 		canPause = forMidSong;
 
@@ -2986,7 +2986,7 @@ class PlayState extends MusicBeatState
 
 	public function makeSyncedVideoSprite(name:String, ?x:Float = 0, ?y:Float = 0, ?syncOffset:Float = 0, ?canSkip:Bool = false, ?shouldLoop:Bool = false, ?addBehind:String = 'none'):SyncedVideoSprite
 	{
-		#if VIDEOS_ALLOWED
+		#if FEATURE_VIDEO_PLAYBACK
 		var foundFile:Bool = false;
 		var fileName:String = Paths.video(name);
 
@@ -3032,7 +3032,7 @@ class PlayState extends MusicBeatState
 
 	public function queueSyncedVideoSprite(name:String, startTime:Float, ?x:Float = 0, ?y:Float = 0, ?syncOffset:Float = 0, ?canSkip:Bool = false, ?shouldLoop:Bool = false, ?addBehind:String = 'none'):SyncedVideoSprite
 	{
-		#if VIDEOS_ALLOWED
+		#if FEATURE_VIDEO_PLAYBACK
 		var foundFile:Bool = false;
 		var fileName:String = Paths.video(name);
 
@@ -5892,7 +5892,7 @@ class PlayState extends MusicBeatState
 				paused = true;
 				canResync = false;
 				canPause = false;
-				#if VIDEOS_ALLOWED
+				#if FEATURE_VIDEO_PLAYBACK
 				if(videoCutscene != null)
 				{
 					videoCutscene.destroy();
@@ -9344,7 +9344,7 @@ class PlayState extends MusicBeatState
 		// Clear character references
 		mcm.destroyAll();
 
-		#if VIDEOS_ALLOWED
+		#if FEATURE_VIDEO_PLAYBACK
 		if(videoCutscene != null)
 		{
 			videoCutscene.destroy();

@@ -5,7 +5,7 @@ class VideoCutscene {
         var game = PlayState.instance;
         if (videoName != null)
             {
-                #if VIDEOS_ALLOWED
+                #if FEATURE_VIDEO_PLAYBACK
                 game.startVideo(videoName);
                 game.videoCutscene.finishCallback = game.videoCutscene.onSkip = function()
                 {

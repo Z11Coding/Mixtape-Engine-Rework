@@ -650,7 +650,7 @@ class APPlayState extends PlayState {
                         playSound = 'banana';
                         playSoundVol = 0.5;
                         errorMessage.scale.x = errorMessage.scale.y = 0.5;
-                    #if (windows && VIDEOS_ALLOWED && hxvlc)
+                    #if (windows && FEATURE_VIDEO_PLAYBACK && hxvlc)
                     case 6:
                         videoGames = new VideoSprite(Paths.video('streamervschat/mark'), true, false);
                         videoGames.videoSprite.scale.set(378, 362);
@@ -721,7 +721,7 @@ class APPlayState extends PlayState {
                         videoGames.videoSprite.blend = ADD;
                         playSound = 'wheel';
                     #end
-                    case #if (windows && VIDEOS_ALLOWED && hxvlc) 14 #else 9 #end:
+                    case #if (windows && FEATURE_VIDEO_PLAYBACK && hxvlc) 14 #else 9 #end:
                         var transitions = ["fadeOut", "fadeColor", "slideLeft", "slideRight", "slideUp", "slideDown", "slideRandom", "fallRandom", "fallSequential"];
                         var transition = transitions[FlxG.random.int(0, transitions.length - 1)];
                         var duration = FlxG.random.float(0.5, 2);
@@ -741,7 +741,7 @@ class APPlayState extends PlayState {
                                 errorMessages.add(errorMessage);
                             }
 
-                            #if (VIDEOS_ALLOWED && hxvlc)
+                            #if (FEATURE_VIDEO_PLAYBACK && hxvlc)
 if (videoGames != null && videoGames.videoSprite != null) {
                                 videoGames.videoSprite.x = (FlxG.width - FlxG.width / 4) - videoGames.videoSprite.width / 2;
                                 videoGames.videoSprite.screenCenter(Y);
@@ -755,7 +755,7 @@ if (videoGames != null && videoGames.videoSprite != null) {
                                 errorMessages.add(errorMessage);
                             }
 
-                            #if (VIDEOS_ALLOWED && hxvlc)
+                            #if (FEATURE_VIDEO_PLAYBACK && hxvlc)
 if (videoGames != null && videoGames.videoSprite != null) {
                                 videoGames.videoSprite.x = (FlxG.width - FlxG.width / 4) - videoGames.videoSprite.width / 2;
                                 videoGames.videoSprite.y = (effectiveDownScroll ? FlxG.height - videoGames.videoSprite.height : 0);
@@ -769,7 +769,7 @@ if (videoGames != null && videoGames.videoSprite != null) {
                                 errorMessages.add(errorMessage);
                             }
 
-                            #if (VIDEOS_ALLOWED && hxvlc)
+                            #if (FEATURE_VIDEO_PLAYBACK && hxvlc)
 if (videoGames != null && videoGames.videoSprite != null) {
                                 videoGames.videoSprite.x = (FlxG.width - FlxG.width / 4) - videoGames.videoSprite.width / 2;
                                 videoGames.videoSprite.y = (effectiveDownScroll ? 0 : FlxG.height - videoGames.videoSprite.height);
@@ -783,7 +783,7 @@ if (videoGames != null && videoGames.videoSprite != null) {
                                 errorMessages.add(errorMessage);
                             }
 
-                            #if (VIDEOS_ALLOWED && hxvlc)
+                            #if (FEATURE_VIDEO_PLAYBACK && hxvlc)
 if (videoGames != null && videoGames.videoSprite != null) {
                                 videoGames.videoSprite.screenCenter(XY);
                                 aliveVideos.add(videoGames);
@@ -802,7 +802,7 @@ if (videoGames != null && videoGames.videoSprite != null) {
                                     });
                             }
 
-                            #if (VIDEOS_ALLOWED && hxvlc)
+                            #if (FEATURE_VIDEO_PLAYBACK && hxvlc)
 if (videoGames != null && videoGames.videoSprite != null) {
                                 videoGames.videoSprite.x = 0;
                                 videoGames.videoSprite.y = 0;
