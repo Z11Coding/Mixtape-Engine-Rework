@@ -728,7 +728,7 @@ class CUMacroTools
 // Macro + Abstract for strongly-typed, size-limited function argument arrays
 
 @:forward
-abstract FuncArgsArray<T>(Array<Null<T>>) from Array<Null<T>> to Array<Null<T>> {
+private abstract FuncArgsArray<T>(Array<Null<T>>) from Array<Null<T>> to Array<Null<T>> {
     // Only allow creation via macro
     @:from
     static macro function fromExprs(exprs:Array<Expr>):Expr {
