@@ -1588,6 +1588,16 @@ class YScript {
     private function deserializeImports(data:Array<YImportData>):Void {
         // Placeholder for import deserialization
     }
+
+    /** Retrieve a parsed YScript class for generated wrapper classes. */
+    public function getClass(name:String):Dynamic {
+        return scope.getClass(name);
+    }
+
+    /** Invoke a method on a YScript interpreted instance. */
+    public function callMethod(instance:Dynamic, methodName:String, args:Array<Dynamic>):Dynamic {
+        return runtime.callMethod(instance, methodName, args != null ? args : []);
+    }
 }
 
 // ═══════════════════════════════════════════════════════════════════════════════════════
@@ -5382,8 +5392,30 @@ class YScriptRuntime {
         }
     }
 
-    private function callMethod(object:Dynamic, method:String, args:Array<Dynamic>):Dynamic {
+    public function callMethod(object:Dynamic, method:String, args:Array<Dynamic>):Dynamic {
         try {
+            if (Std.isOfType(object, YClassInstance)) {
+                var instance:YClassInstance = cast object;
+                var methods = instance.classDef.getMethod(method);
+                if (methods != null && methods.length > 0) {
+                    var yscriptMethod = findMatchingMethod(methods, args);
+                    if (yscriptMethod != null) {
+                        return callYFunctionOnInstance(yscriptMethod, args, instance);
+                    }
+                }
+
+                // A YScript class may wrap a native Haxe superclass instance.
+                if (instance.haxeInstance != null) {
+                    var haxeMethod = Reflect.field(instance.haxeInstance, method);
+                    if (haxeMethod != null && Reflect.isFunction(haxeMethod)) {
+                        return Reflect.callMethod(instance.haxeInstance, haxeMethod, args);
+                    }
+                }
+
+                var instanceContext = scope.getExecutionContext();
+                throw new YScriptRuntimeError('Method $method not found on YScript class ${instance.className}', instanceContext.location, instanceContext.scriptPath);
+            }
+
             // If the object is an AbstractValue, dispatch through its interpreter
             if (Std.isOfType(object, yutautil.typeregistry.AbstractValue)) {
                 var absVal:yutautil.typeregistry.AbstractValue = cast object;

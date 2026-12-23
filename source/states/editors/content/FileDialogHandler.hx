@@ -31,6 +31,11 @@ class FileDialogHandler extends FlxBasic
 	public var onCancel:Void->Void;
 	public var onError:Void->Void;
 
+	/** Path returned by the most recently completed file/folder operation. */
+	public var path:Null<String>;
+	/** Text contents returned by the most recently opened file. */
+	public var data:Null<String>;
+
 	var _currentEvent:openfl.events.Event->Void;
 
 	public function save(?fileName:String = '', ?dataToSave:Dynamic = '', ?onComplete:Void->Void, ?onCancel:Void->Void, ?onError:Void->Void)

@@ -196,10 +196,10 @@ class SaveEditSubstate extends MusicBeatSubstate {
             // Value input
             var valueInput = new FlxInputText(titleText.x + 280, y, 300, entry.value);
             valueInput.setFormat(Paths.font("vcr.ttf"), 12, FlxColor.BLACK);
-            valueInput.callback = function(text:String, action:String) {
+            valueInput.onTextChange.add(function(text:String, _) {
                 entry.value = text;
                 checkForModifications();
-            };
+            });
             addToScrollableGroup(valueInput);
             entry.inputField = valueInput;
         }

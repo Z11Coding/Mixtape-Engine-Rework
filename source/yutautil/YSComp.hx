@@ -874,7 +874,7 @@ class YSComp {
             args: [{name: "args", type: TPath({name: "Array", pack: [], params: [TPType(TPath({name: "Dynamic", pack: []}))]}), opt: true}],
             ret: null,
             expr: macro {
-                _yscript = new YScript();
+                _yscript = new yutautil.YScript();
                 _yscript.loadFromSource(_yScriptSource, $v{filePath});
 
                 var classDef = _yscript.getClass($v{classInfo.name});
@@ -882,7 +882,7 @@ class YSComp {
                     throw $v{"YScript class " + classInfo.name + " not found"};
                 }
 
-                _yinstance = new YClassInstance($v{classInfo.name}, classDef);
+                _yinstance = new yutautil.YScript.YClassInstance($v{classInfo.name}, classDef);
 
                 // Call YScript constructor if args provided
                 if (args != null && args.length > 0) {
@@ -2172,7 +2172,7 @@ class YSComp {
             args: [],
             ret: null,
             expr: macro {
-                _yscript = new YScript();
+                _yscript = new yutautil.YScript();
                 _yscript.loadFromSource(_yScriptSource, $v{filePath});
             },
             params: []

@@ -58,8 +58,8 @@ import hscript.Interp;
 import hscript.Parser;
 #end
 
-#if desktop
-import backend.Discord;
+#if (desktop && DISCORD_ALLOWED)
+import backend.Discord.DiscordClient;
 #end
 
 
@@ -2354,7 +2354,7 @@ class LegacyFunkinLua {
 		});
 
 		Lua_helper.add_callback(lua, "changePresence", function(details:String, state:Null<String>, ?smallImageKey:String, ?hasStartTimestamp:Bool, ?endTimestamp:Float) {
-			#if desktop
+			#if (desktop && DISCORD_ALLOWED)
 			DiscordClient.changePresence(details, state, smallImageKey, hasStartTimestamp, endTimestamp);
 			#end
 		});

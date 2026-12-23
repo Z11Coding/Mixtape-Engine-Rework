@@ -50,12 +50,22 @@ class ConfirmationSubstate extends FlxSubState
 
         // Yes button
         yesButton = new FlxButton(dialogBox.x + 80, dialogBox.y + dialogBox.height - 60, "Yes", clickYes);
-        yesButton.resize(80, 30);
+        yesButton.setGraphicSize(80, 30);
+        yesButton.updateHitbox();
+        if (yesButton.label != null) {
+            yesButton.label.fieldWidth = 80;
+            yesButton.label.updateHitbox();
+        }
         add(yesButton);
 
         // No button
         noButton = new FlxButton(dialogBox.x + 240, dialogBox.y + dialogBox.height - 60, "No", clickNo);
-        noButton.resize(80, 30);
+        noButton.setGraphicSize(80, 30);
+        noButton.updateHitbox();
+        if (noButton.label != null) {
+            noButton.label.fieldWidth = 80;
+            noButton.label.updateHitbox();
+        }
         add(noButton);
 
         cameras = [FlxG.cameras.list[FlxG.cameras.list.length - 1]];

@@ -687,23 +687,25 @@ class Main extends Sprite
 		}
 	}
 
-	public static inline function restartEngine():Void
+	#end // CRASH_HANDLER
+
+	// Restarting the engine is also used by recovery flows when crash reporting is disabled.
+	public static function restartEngine():Void
 	{
-		// Flush all queued traces before restart
 		backend.modules.TraceManager.flushAllQueuedTraces();
 
-		// Clean up trace system threading
 		#if sys
 		backend.modules.TraceManager.stopTraceThread();
-		#end
-
 		var args:Array<String> = Sys.args();
 		var exePath:String = Sys.executablePath();
 		var process:Process = new Process(exePath, args);
 		process.close();
+		#end
+
 		Main.closeGame();
 	}
 
+	#if CRASH_HANDLER
 	public static function onCrash(e:UncaughtErrorEvent):Void
 	{
 		"Crash Handler Code for Mixtape Engine Rework.".NativeComment();
@@ -3859,9 +3861,12 @@ class GlobalException extends haxe.Exception
 		{
 			if (allowHandle)
 			{
-				// Handle the exception
+				#if CRASH_HANDLER
 				WindowUtils.preventClosing = true;
 				Main.onCrash(new UncaughtErrorEvent(UncaughtErrorEvent.UNCAUGHT_ERROR, exception));
+				#else
+				throw exception;
+				#end
 			}
 			else
 			{

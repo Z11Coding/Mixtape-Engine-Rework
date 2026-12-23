@@ -100,7 +100,7 @@ class SnowSprite extends FlxSprite
 
 		totalElapsed += elapsed;
 
-		velocity.x = perlin.noise2d(totalElapsed, 0) * 60;
+		velocity.x = (perlin.perlin(totalElapsed, 0, 0) * 2 - 1) * 60;
 
 		if (lifeTime <= 0)
 		{

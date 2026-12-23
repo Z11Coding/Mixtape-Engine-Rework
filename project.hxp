@@ -89,7 +89,7 @@ class Project extends HXProject
    * The fully qualified class path for the game's preloader.
    * Particularly important on HTML5 but we use it on all platforms.
    */
-  static final PRELOADER:String = "backend.FunkinPreloader";
+  static final PRELOADER:String = "flixel.system.FlxPreloader";
 
   /**
    * The fully qualified class path for the entry point class to execute when launching the game.

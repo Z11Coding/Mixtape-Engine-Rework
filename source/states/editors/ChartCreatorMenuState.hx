@@ -2825,6 +2825,21 @@ class FileTypeSelectionSubState extends MusicBeatSubstate
 		}
 		super.update(elapsed);
 	}
+
+	function resizeButton(button:FlxButton, width:Float, height:Float):Void
+	{
+		button.setGraphicSize(width, height);
+		button.updateHitbox();
+
+		if (button.label != null)
+		{
+			button.label.fieldWidth = Std.int(width);
+			button.label.updateHitbox();
+			button.label.x = button.x;
+			button.label.y = button.y + (button.height - button.label.height) * 0.5;
+		}
+	}
+
 }
 
 // Custom substate for vocal type input
@@ -2893,4 +2908,19 @@ class CustomVocalInputSubState extends MusicBeatSubstate
 		}
 		super.update(elapsed);
 	}
+
+	function resizeButton(button:FlxButton, width:Float, height:Float):Void
+	{
+		button.setGraphicSize(width, height);
+		button.updateHitbox();
+
+		if (button.label != null)
+		{
+			button.label.fieldWidth = Std.int(width);
+			button.label.updateHitbox();
+			button.label.x = button.x;
+			button.label.y = button.y + (button.height - button.label.height) * 0.5;
+		}
+	}
+
 }
