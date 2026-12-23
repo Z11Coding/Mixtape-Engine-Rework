@@ -31,7 +31,10 @@ class TypeTools {
      * If the pointer does not exist in the map, it creates a new GlobalPointer and adds it to the map.
      * This ensures that each PtrAddress is associated with a single GlobalPointer instance.
      */
-    public static function getGlobalPointer<T>(ptr:HaxePointer<T>):Dynamic {
+    public static function getGlobalPointer<T>(value:Dynamic):Dynamic {
+        // The C++ bridge calls this helper with the original Dynamic value.
+        // Build the native pointer here instead of requiring a Dynamic* argument.
+        var ptr:HaxePointer<T> = new HaxePointer<T>(value);
         trace('TypeTools.getGlobalPointer called with ptr: ' + Std.string(ptr));
         if (!ptrMap.exists(ptr)) {
             trace('Pointer not found in ptrMap, creating new GlobalPointer.');
