@@ -711,7 +711,7 @@ class Note extends BaseNote
 	public var targetScale:Float = 0.7;
 	var firstOffX = false;
 	var shouldCenterOffsets:Bool = true;
-	public function setupNoteData(chartNoteData:PreloadNotes):Void
+	public function setupNoteData(chartNoteData:PreloadNotes, ?oldNote:Note):Void
 	{
 		hsvShader.hue = 1;
 		hsvShader.saturation = 1;
@@ -722,6 +722,9 @@ class Note extends BaseNote
 
 		var ns = chartNoteData.noteskin ?? "";
 		var tx = chartNoteData.texture ?? "";
+
+		if (oldNote != null)
+			prevNote = oldNote;
 
 		wasGoodHit = hitByOpponent = tooLate = false; // Don't make an update call of this for the note group
     hasBeenHit = hasMissed = false;

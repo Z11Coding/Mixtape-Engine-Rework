@@ -2,9 +2,12 @@ package states;
 
 import backend.funkin.util.GRhythmUtil;
 import objects.notes.BaseNote;
+import objects.notes.NoteGroup;
 import objects.notes.Strumline;
+import objects.notes.SustainGroup;
 import objects.notes.SustainNote;
 import yutautil.PyScript;
+
 /**
  * This is where all the Gameplay stuff happens and is managed
  *
@@ -200,6 +203,7 @@ class PlayState extends MusicBeatState
 	// Charts, Playfields, and Notes Manager
 	public var SONG(get, never):SwagSong;
 	public var mania(get, never):Int;
+	public var notes(get, never):NoteGroup;
 	public var unspawnNotes(get, set):Array<PreloadNotes>;
 	public var eventNotes(get, set):Array<EventNote>;
 	public var curEvents(get, set):Array<EventNote>;
@@ -233,6 +237,11 @@ class PlayState extends MusicBeatState
 	}
 	private function get_mania():Int {
 		return ExtraKeys.mania;
+	}
+	private function get_notes():NoteGroup {
+		var allLiveNotes:NoteGroup = playfield.playerStrums.notes.members.concat(playfield.opponentStrums.members);
+		allLiveNotes.fasterSort();
+		return allLiveNotes;
 	}
 	private function get_unspawnNotes():Array<PreloadNotes> {
 		return playfield.unspawnNotes;
@@ -1536,7 +1545,7 @@ class PlayState extends MusicBeatState
 
 		trace("Generating Chart");
 		var prevTime = Sys.time();
-		playfield.loadChart();
+		playfield.loadChartV2();
 		loadSongAudio();
 		postGen();
 		generatedMusic = true;
@@ -3446,19 +3455,33 @@ class PlayState extends MusicBeatState
 		playfield.killNotes = []; // So it doesn't crash
 		noteKill = null;
 		for (strum in playfield.allStrumLines) {
-			var allNotes:Array<Dynamic> = [strum.notes.members, strum.sustainNotes.members];
-			for (note in allNotes)
+			var i:Int = strum.unspawnNotes.length - 1;
+			var daPreloadNote:PreloadNotes = strum.unspawnNotes[i];
+			while (daPreloadNote.strumTime - noteKillOffset < time)
 			{
-				if(note.strumTime - 350 < time)
-				{
-					note.active = false;
-					note.visible = false;
-					note.ignoreNote = true;
-					if (note.isSustainNote)
-						invalidateNote(note);
-					else
-						invalidateNote(note);
-				} else continue;
+				daPreloadNote = unspawnNotes[i--];
+			}
+
+			i = strum.notes.length - 1;
+			var daNote:Note = strum.notes.members[i];
+			while (daNote.strumTime - noteKillOffset < time)
+			{
+				daNote.active = false;
+				daNote.visible = false;
+				daNote.ignoreNote = true;
+				invalidateNote(daNote);
+				daNote = strum.notes.members[i--];
+			}
+
+			i = strum.sustainNotes.length - 1;
+			var daSustain:SustainNote = strum.sustainNotes.members[i];
+			while (daSustain.strumTime - noteKillOffset < time)
+			{
+				daSustain.active = false;
+				daSustain.visible = false;
+				daSustain.ignoreNote = true;
+				invalidateNote(daSustain);
+				daSustain = strum.sustainNotes.members[i--];
 			}
 		}
 	}
@@ -4128,27 +4151,60 @@ class PlayState extends MusicBeatState
 		#end
 	}
 
+	public var bfVocal:Bool = false; // a.k.a. legacy voices
+	public var opVocal:Bool = false;
+	public var gfVocal:Bool = false;
+
+	var thresholdTime:Float = 20;
+	var desyncCount:Float = 0;
+	var desyncTime:Float = 0;
+	var desyncBf:Float = 0;
+	var desyncOp:Float = 0;
+	var desyncGf:Float = 0;
+	function checkSync() {
+		desyncTime = Math.abs(FlxG.sound.music.time - Conductor.songPosition);
+
+		if (desyncTime > thresholdTime)	resyncVocals();
+
+		if (bfVocal) {
+			desyncBf = Math.abs(vocals.time - Conductor.songPosition);
+			if (desyncBf > thresholdTime) resyncVocals();
+		}
+
+		if (opVocal) {
+			desyncOp = Math.abs(opponentVocals.time - Conductor.songPosition);
+			if (desyncOp > thresholdTime) resyncVocals();
+		}
+
+		if (gfVocal) {
+			desyncGf = Math.abs(gfVocals.time - Conductor.songPosition);
+			if (desyncGf > thresholdTime) resyncVocals();
+		}
+	}
+
 	function resyncVocals(?toTime:Float):Void
 	{
-		if(finishTimer != null) return;
+		if (finishTimer != null)
+			return;
 
-		trace('resynced vocals at ' + Math.floor((toTime ?? conductor.musicPosition)));
+		desyncCount++;
+		#if debug trace('resynced vocals at ' + Math.floor(Conductor.songPosition)); #end
 
+		conductor.target.play();
 		#if FLX_PITCH FlxG.sound.music.pitch = playbackRate; #end
-		conductor.target.time = (toTime ?? conductor.musicPosition) + conductor.musicPositionOffset + delayOffset;
+		conductor.target.time = conductor.musicPosition + conductor.musicPositionOffset + delayOffset;
 
 		var checkVocals = [vocals, opponentVocals, gfVocals];
 		for (voc in checkVocals)
 		{
-			if ((toTime ?? conductor.musicPosition) < vocals.length)
+			if (voc == null) continue;
+			if (FlxG.sound.music.time < voc.length)
 			{
-				voc.time = (toTime ?? conductor.musicPosition) + conductor.musicPositionOffset + delayOffset;
+				voc.time = FlxG.sound.music.time;
 				#if FLX_PITCH voc.pitch = playbackRate; #end
 				voc.play();
-			}
-			else voc.pause();
+			} else voc.pause();
 		}
-		conductor.target.play();
 	}
 
 	public var paused:Bool = false;
@@ -5704,7 +5760,7 @@ class PlayState extends MusicBeatState
 			comboManager.RecalculateRatingAI();
 		}
 
-		playfield.loadChart();
+		playfield.loadChartV2();
 		if (loopModeChallenge)
 		{
 			playbackRate *= loopPlayMult;
@@ -7045,7 +7101,7 @@ class PlayState extends MusicBeatState
 		}
 	}
 
-	function calculateResetTime():Float {
+	public function calculateResetTime():Float {
 		if (ClientPrefs.data.strumLitStyle == 'BPM Based') return (conductor.currentStepTime * 1.5 / 1000) / playbackRate;
 		return Math.max(0.15, (conductor.currentStepTime * 1.5 / 1000)) / playbackRate;
 	}
@@ -9470,7 +9526,7 @@ class PlayState extends MusicBeatState
 	}
 
 	var strumPlay:Bool = true;
-	function strumPlayAnim(line:Strumline, id:Int, time:Float, ?sustain:Bool = true, ?palette:Array<FlxColor>) {
+	public function strumPlayAnim(line:Strumline, id:Int, time:Float, ?sustain:Bool = true, ?palette:Array<FlxColor>) {
 		var spr:StrumNote = line.getByColumn(id);
 
 		strumPlay = (!sustain || ClientPrefs.data.oldSusStyle && sustain);
@@ -9795,13 +9851,11 @@ class PlayState extends MusicBeatState
 	private function loadSongAudio():Void {
 		var songData = SONG;
 
-		vocals = new FlxSound();
-		opponentVocals = new FlxSound();
-		gfVocals = new FlxSound();
-		var usable = Paths.isAssetInMod;
+		bfVocal = opVocal = false;
+		vocals = opponentVocals = gfVocals = null;
 
 		// Check if this is a dynamic song and use stitched audio
-		if (songData.isDynamic != null && songData.isDynamic && songData.dynamicAudio != null)
+		/*if (songData.isDynamic != null && songData.isDynamic && songData.dynamicAudio != null)
 		{
 			trace('PlayState: Loading dynamic song audio');
 
@@ -9820,97 +9874,52 @@ class PlayState extends MusicBeatState
 			trace('PlayState: Dynamic audio loaded successfully');
 		}
 		else
-		{
+		{*/
 			// Standard audio loading logic
 			try
 			{
 				if (songData.needsVoices)
 				{
-					var currentMod = "";
-					if (backend.WeekData.getCurrentWeek() != null)
-						currentMod = backend.WeekData.getCurrentWeek().folder; //istg this is somehow the root cause to all my problems ong
-					if (currentMod != null && currentMod != "")
+					var legacyVoices = Paths.voices(songData.song);
+					if (legacyVoices == null)
 					{
-						var generalVocals = Paths.voices(songData.song);
-						if (generalVocals != null && generalVocals.length > 0)
-						{
-							vocals.loadEmbedded(generalVocals);
-
-							// Check for the other vocals as well
-							var oppVocals = Paths.voices(songData.song, (dad.vocalsFile == null || dad.vocalsFile.length < 1) ? 'Opponent' : dad.vocalsFile);
-							if (oppVocals == null || oppVocals.length < 1) oppVocals = Paths.voices(songData.song, 'Opponent');
-							if (oppVocals != null && oppVocals.length > 0) opponentVocals.loadEmbedded(oppVocals);
-
-							var gfVocal = Paths.voices(songData.song, (gf.vocalsFile == null || gf.vocalsFile.length < 1) ? 'GF' : gf.vocalsFile);
-							if (gfVocal == null || gfVocal.length < 1) gfVocal = Paths.voices(songData.song, 'GF');
-							if (gfVocal != null && gfVocal.length > 0) gfVocals.loadEmbedded(gfVocal);
+						var playerVocals = Paths.voices(songData.song,
+							(boyfriend.vocalsFile == null || boyfriend.vocalsFile.length < 1) ? 'Player' : boyfriend.vocalsFile);
+						if (playerVocals != null && playerVocals.length > 0 && boyfriend != null && boyfriend.alive) {
+							vocals = new FlxSound().loadEmbedded(playerVocals);
+							bfVocal = true;
 						}
-						else
-						{
-							var playerVocals = Paths.voices(songData.song, (boyfriend.vocalsFile == null || boyfriend.vocalsFile.length < 1) ? 'Player' : boyfriend.vocalsFile);
-							if (playerVocals == null || playerVocals.length < 1) playerVocals = Paths.voices(songData.song, 'Player');
-							if (playerVocals == null || playerVocals.length < 1) playerVocals = Paths.voices(songData.song);
-							vocals.loadEmbedded(playerVocals != null && playerVocals.length > 0 ? playerVocals : Paths.voices(songData.song));
 
-							var oppVocals = Paths.voices(songData.song, (dad.vocalsFile == null || dad.vocalsFile.length < 1) ? 'Opponent' : dad.vocalsFile);
-							if (oppVocals == null || oppVocals.length < 1) oppVocals = Paths.voices(songData.song, 'Opponent');
-							if (oppVocals != null && oppVocals.length > 0) opponentVocals.loadEmbedded(oppVocals);
-
-							var gfVocal = Paths.voices(songData.song, (gf.vocalsFile == null || gf.vocalsFile.length < 1) ? 'GF' : gf.vocalsFile);
-							if (gfVocal == null || gfVocal.length < 1) gfVocal = Paths.voices(songData.song, 'GF');
-							if (gfVocal != null && gfVocal.length > 0) gfVocals.loadEmbedded(gfVocal);
+						var oppVocals = Paths.voices(songData.song, (dad.vocalsFile == null || dad.vocalsFile.length < 1) ? 'Opponent' : dad.vocalsFile);
+						if (oppVocals != null && oppVocals.length > 0 && dad != null && dad.alive) {
+							opponentVocals = new FlxSound().loadEmbedded(oppVocals);
+							opVocal = true;
 						}
-					}
-					else
-					{
-						var generalVocals = Paths.voices(songData.song);
-						if (generalVocals != null && generalVocals.length > 0)
-						{
-							vocals.loadEmbedded(generalVocals);
 
-							// Check for the other vocals as well
-							var oppVocals = Paths.voices(songData.song, (dad.vocalsFile == null || dad.vocalsFile.length < 1) ? 'Opponent' : dad.vocalsFile);
-							if (oppVocals == null || oppVocals.length < 1) oppVocals = Paths.voices(songData.song, 'Opponent');
-							if (oppVocals != null && oppVocals.length > 0) opponentVocals.loadEmbedded(oppVocals);
-
-							var gfVocal = Paths.voices(songData.song, (gf.vocalsFile == null || gf.vocalsFile.length < 1) ? 'GF' : gf.vocalsFile);
-							if (gfVocal == null || gfVocal.length < 1) gfVocal = Paths.voices(songData.song, 'GF');
-							if (gfVocal != null && gfVocal.length > 0) gfVocals.loadEmbedded(gfVocal);
+						var gfVoice = Paths.voices(songData.song, (gf.vocalsFile == null || gf.vocalsFile.length < 1) ? 'GF' : gf.vocalsFile);
+						if (gfVoice != null && gfVoice.length > 0 && gf != null && gf.alive) {
+							gfVocals = new FlxSound().loadEmbedded(gfVoice);
+							gfVocal = true;
 						}
-						else
-						{
-							var playerVocals = Paths.voices(songData.song, (boyfriend.vocalsFile == null || boyfriend.vocalsFile.length < 1) ? 'Player' : boyfriend.vocalsFile);
-							if (playerVocals == null || playerVocals.length < 1) playerVocals = Paths.voices(songData.song, 'Player');
-							if (playerVocals == null || playerVocals.length < 1) playerVocals = Paths.voices(songData.song);
-							vocals.loadEmbedded(playerVocals != null && playerVocals.length > 0 ? playerVocals : Paths.voices(songData.song));
-
-							var oppVocals = Paths.voices(songData.song, (dad.vocalsFile == null || dad.vocalsFile.length < 1) ? 'Opponent' : dad.vocalsFile);
-							if (oppVocals == null || oppVocals.length < 1) oppVocals = Paths.voices(songData.song, 'Opponent');
-							if (oppVocals != null && oppVocals.length > 0) opponentVocals.loadEmbedded(oppVocals);
-
-							var gfVocal = Paths.voices(songData.song, (gf.vocalsFile == null || gf.vocalsFile.length < 1) ? 'GF' : gf.vocalsFile);
-							if (gfVocal == null || gfVocal.length < 1) gfVocal = Paths.voices(songData.song, 'GF');
-							if (gfVocal != null && gfVocal.length > 0) gfVocals.loadEmbedded(gfVocal);
-						}
+					} else {
+						vocals = new FlxSound().loadEmbedded(legacyVoices);
+						bfVocal = vocals != null;
 					}
 				}
-			}
-			catch (e:Dynamic) {trace("Vocals Broke.");}
-		}
+			} catch (e:Dynamic) {trace("Vocals Broke.");}
+		//}
 
 		#if FLX_PITCH
-		vocals.pitch = playbackRate;
-		opponentVocals.pitch = playbackRate;
-		gfVocals.pitch = playbackRate;
+		if (bfVocal) vocals.pitch = playbackRate;
+		if (opVocal) opponentVocals.pitch = playbackRate;
+		if (gfVocal) gfVocals.pitch = playbackRate;
 		#end
-		FlxG.sound.list.add(vocals);
-		FlxG.sound.list.add(opponentVocals);
-		FlxG.sound.list.add(gfVocals);
-
-		inst = new FlxSound();
+		if (bfVocal) FlxG.sound.list.add(vocals);
+		if (opVocal) FlxG.sound.list.add(opponentVocals);
+		if (gfVocal) FlxG.sound.list.add(gfVocals);
 
 		// Check if this is a dynamic song and use stitched inst
-		if (songData.isDynamic != null && songData.isDynamic && songData.dynamicAudio != null)
+		/*if (songData.isDynamic != null && songData.isDynamic && songData.dynamicAudio != null)
 		{
 			if (songData.dynamicAudio.inst != null)
 			{
@@ -9922,20 +9931,26 @@ class PlayState extends MusicBeatState
 				// Fallback to standard inst loading
 				try
 				{
-					inst.loadEmbedded(Paths.inst(altInstrumentals ?? songData.song));
+
+					inst = new FlxSound(); #if debug trace('Alt inst: ${altInstrumentals ?? "None"}'); #end
+					try { inst.loadEmbedded(Paths.inst(altInstrumentals ?? songData.song)); }
+					catch (e:Dynamic) {}
 				}
 				catch (e:Dynamic) {}
 			}
 		}
 		else
-		{
+		{*/
 			// Standard inst loading logic
 			try
 			{
-				inst.loadEmbedded(Paths.inst(altInstrumentals ?? songData.song));
+
+				inst = new FlxSound(); #if debug trace('Alt inst: ${altInstrumentals ?? "None"}'); #end
+				try { inst.loadEmbedded(Paths.inst(altInstrumentals ?? songData.song)); }
+				catch (e:Dynamic) {}
 			}
 			catch (e:Dynamic) {}
-		}
+		//}
 		FlxG.sound.list.add(inst);
 
 		trace('PlayState: Song audio loaded successfully');

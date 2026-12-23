@@ -104,6 +104,8 @@ class Main extends Sprite
 	public static var fpsVar:FPSCounter;
 	public static var flxSignalCrash:Bool = false;
 
+	public static var isConsoleAvailable:Bool = true;
+
 	public static var debugDisplay:FunkinDebugDisplay;
 
 	// You can pretty much ignore everything from here on - your code should go in your states.
@@ -254,6 +256,10 @@ class Main extends Sprite
 		#if windows
 		backend.window.CppAPI.setWindowOpacity(0);
 		#end
+
+		try {
+			Sys.stdout().writeString("Console Available!\n");
+		} catch (e:Dynamic) {isConsoleAvailable = false;}
 
 		super();
 		#if (cpp && windows)

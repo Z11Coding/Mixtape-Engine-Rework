@@ -350,6 +350,11 @@ import states.TitleState;
 
 	public var gameQuality:String = 'MEDIUM';
 	public var resolution:String = '1280x720';
+
+	// H-Slice things
+	public var ghostRange:Float = 0.01;
+	public var skipGhostNotes:Bool = false;
+	public var numberFormat:Bool = false;
 }
 
 class ClientPrefs {

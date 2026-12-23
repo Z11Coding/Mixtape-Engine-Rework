@@ -668,6 +668,117 @@ class CoolUtil
 		return shit;
 	}
 
+	@:functionCode('
+		// Get the current time
+		auto now = std::chrono::high_resolution_clock::now();
+
+		// Time elapsed since the epoch is obtained as DURATION (converted to seconds)
+		auto duration = now.time_since_epoch();
+		auto seconds = std::chrono::duration_cast<std::chrono::duration<double>>(duration);
+
+		// Returns the second as double
+		return seconds.count();
+	')
+	static public function getNanoTime():Float64
+	{
+		return -1;
+	}
+
+	inline public static function floatToStringPrecision(number:Float, prec:Int, exponent:Bool = false){
+		var str:String;
+		var abs:Null<Float> = Math.abs(number);
+		var len:Null<Int>;
+		var result:String;
+
+		// for number delimiter
+		var mode:Bool = !exponent || (abs >= Math.pow(0.1, prec) && abs < Math.pow(10, 6));
+
+		if (mode) {
+			str = Std.string(Math.fround(abs * Math.pow(10, prec)));
+			len = str.length;
+			if(len <= prec){
+				// Smaller than 1
+				while(len < prec){
+					str = '0'+str;
+					len++;
+				}
+				result = '0.'+str;
+			} else {
+				// Larger than 1
+				if (str.length == prec) result = str;
+				else {
+					result = str.substr(0, str.length-prec) + (prec > 0 ? '.'+str.substr(str.length-prec) : '');
+				}
+			}
+		} else {
+			str = ''+Math.fround(
+				abs * Math.pow(10, Math.floor( -logX(abs, 10) ) ) * Math.pow(10, prec) * 10
+			);
+			result = (number > MIN_VALUE_DOUBLE ? str.substr(0,1) + '.' + str.substr(1) : '0') + 'e' + Math.floor(logX(abs, 10));
+		}
+		str = null; len = null; abs = null;
+		result = (number < 0 ? "-" : "") + result;
+
+		if (mode && ClientPrefs.data.numberFormat) {
+			result = customNumberDelimiter(result);
+		}
+
+		return result;
+	}
+
+	// stolen and modded from FlxStringUtil
+	public static function formatMoney(amount:Float, showDecimal:Int = 0, englishStyle:Bool = true):String
+	{
+		var isNegative:Null<Bool> = amount < 0;
+		amount = Math.abs(amount);
+
+		var string:String = "";
+		var comma:String = "";
+		var amount:Null<Float> = Math.ffloor(amount);
+		var zeroes:String = "";
+		var helper:Null<Float>;
+		var power:Null<Float>;
+
+		while (amount > 0)
+		{
+			if (string.length > 0 && comma.length <= 0)
+				comma = (englishStyle ? "," : ".");
+
+			zeroes = "";
+			helper = amount - Math.ffloor(amount / 1000) * 1000;
+			amount = Math.ffloor(amount / 1000);
+			if (amount > 0)
+			{
+				if (helper < 100)
+					zeroes += "0";
+				if (helper < 10)
+					zeroes += "0";
+			}
+			string = zeroes + helper + comma + string;
+		}
+
+		if (string == "")
+			string = "0";
+
+		if (showDecimal > 0)
+		{
+			power = Math.pow(10, showDecimal);
+			amount = Math.ffloor(amount * power) - (Math.ffloor(amount) * power);
+			string += (englishStyle ? "." : ",");
+			if (amount < 10)
+				string += "0";
+			string += amount;
+		}
+
+		if (isNegative)
+			string = "-" + string;
+
+		comma = zeroes = null;
+		amount = helper = power = null; isNegative = null;
+
+		return string;
+	}
+
 	public static function formatTime(musicTime:Float, precision:Int = 0):String
 	{
 		var secs:String = '' + Math.floor(musicTime / 1000) % 60;
@@ -708,6 +819,13 @@ class CoolUtil
 			shit += seconds;
 		}
 		return shit;
+	}
+
+	inline public static function bool(value:Dynamic):Null<Bool> {
+		if (value is Int || value is Float) {
+			return (value >= 1);
+		}
+		return null;
 	}
 }
 

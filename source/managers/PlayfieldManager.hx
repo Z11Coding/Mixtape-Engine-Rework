@@ -734,376 +734,7 @@ class PlayfieldManager {
             }
           }
 
-          if (!PlayState.chartingMode) {
-            switch (chartModifier)
-            {
-              case "Random":
-                noteColumn = FlxG.random.int(0, ExtraKeys.mania);
-              case "RandomBasic":
-                var randomDirection:Int;
-                do
-                {
-                  randomDirection = FlxG.random.int(0, ExtraKeys.mania);
-                }
-                while (randomDirection == prevNoteData && ExtraKeys.mania > 1);
-                prevNoteData = randomDirection;
-                noteColumn = randomDirection;
-              case "RandomComplex":
-                var thisNoteData = noteColumn;
-                if (initialNoteData == -1)
-                {
-                  initialNoteData = noteColumn;
-                  noteColumn = FlxG.random.int(0, ExtraKeys.mania);
-                }
-                else
-                {
-                  var newNoteData:Int;
-                  do
-                  {
-                    newNoteData = FlxG.random.int(0, ExtraKeys.mania);
-                  }
-                  while (newNoteData == prevNoteData && ExtraKeys.mania > 1);
-                  if (thisNoteData == initialNoteData)
-                  {
-                    noteColumn = prevNoteData;
-                  }
-                  else
-                  {
-                    noteColumn = newNoteData;
-                  }
-                }
-                prevNoteData = noteColumn;
-                initialNoteData = thisNoteData;
-
-              // case "Sequential":
-              // 	if (prevNoteData == 0) {
-              // 		noteColumn = 1;
-              // 		direction = 1;
-              // 	} else if (prevNoteData == mania - 1) {
-              // 		noteColumn = mania - 2;
-              // 		direction = -1;
-              // 	} else {
-              // 		noteColumn = prevNoteData + direction;
-              // 	}
-              // 	break;
-              case "Mirror": // Broken
-                var length = ExtraKeys.mania;
-                var mirroredIndex:Int;
-                var middle = Math.floor(length / 2);
-                if (noteColumn < middle)
-                {
-                  mirroredIndex = (middle - noteColumn) + middle - 1;
-                }
-                else if (noteColumn > middle)
-                {
-                  mirroredIndex = middle - (noteColumn - middle);
-                }
-                else
-                {
-                  mirroredIndex = noteColumn;
-                }
-                noteColumn = mirroredIndex;
-              case "ReverseMirror":
-                var median:Float = (ExtraKeys.mania + 1) / 2;
-                if (noteColumn <= median)
-                {
-                  // For values below the median, mirror downwards
-                  noteColumn = Std.int(median - (median - noteColumn) - 1);
-                }
-                else
-                {
-                  // For values above the median, mirror upwards
-                  noteColumn = Std.int(median + (noteColumn - median) + 1);
-                }
-                noteColumn = Std.int(Math.max(0, Math.min(noteColumn, ExtraKeys.mania - 1)));
-
-              case "Skip":
-                var skipStep = 2; // Define the step size for skipping notes.
-                var randomLane = Math.random() < 0.5 ? prevNoteData : (prevNoteData + skipStep) % ExtraKeys.mania;
-                var randomDuration = Math.random() * 30; // Randomize the duration before switching lanes (in notes).
-                noteColumn = randomLane;
-              case "Flip":
-                if (gottaHitNote)
-                {
-                  noteColumn = ExtraKeys.mania - Std.int(songNotes[1] % ExtraKeys.ammo[ExtraKeys.mania]);
-                }
-              case "Pain":
-                noteColumn = noteColumn - Std.int(songNotes[1] % ExtraKeys.ammo[ExtraKeys.mania]);
-              case "4K Only":
-                //trace("4K Only: " + noteColumn);
-                noteColumn = getNumberFromAnimsSmall(noteColumn, 3);
-                //trace("Note: " + noteColumn + " ExtraKeys.mania: " + ExtraKeys.mania + " GottaHit: " + gottaHitNote);
-              case "ManiaConverter":
-                //trace("ExtraKeys.maniaConverter: " + noteColumn);
-                noteColumn = getNumberFromAnims(noteColumn, ExtraKeys.mania);
-                //trace("Note: " + noteColumn + " ExtraKeys.mania: " + ExtraKeys.mania + " GottaHit: " + gottaHitNote);
-              case "Stairs":
-                noteColumn = stair % ExtraKeys.ammo[ExtraKeys.mania];
-                stair++;
-              case "Wave":
-                // Sketchie... WHY?!
-                var ammoFromFortnite:Int = ExtraKeys.ammo[ExtraKeys.mania];
-                var luigiSex:Int = (ammoFromFortnite * 2 - 2);
-                var marioSex:Int = stair++ % luigiSex;
-                if (marioSex < ammoFromFortnite)
-                {
-                  noteColumn = marioSex;
-                }
-                else
-                {
-                  noteColumn = luigiSex - marioSex;
-                }
-              case "Trills":
-                var ammoFromFortnite:Int = ExtraKeys.ammo[ExtraKeys.mania];
-                var luigiSex:Int = (ammoFromFortnite * 2 - 2);
-                var marioSex:Int;
-                do
-                {
-                  marioSex = Std.int((stair++ % (luigiSex * 4)) / 4 + stair % 2);
-                  if (marioSex < ammoFromFortnite)
-                  {
-                    noteColumn = marioSex;
-                  }
-                  else
-                  {
-                    noteColumn = luigiSex - marioSex;
-                  }
-                }
-                while (noteColumn == prevNoteData && ExtraKeys.mania > 1);
-                prevNoteData = noteColumn;
-              case "Ew":
-                // I hate that I used Sketchie's variables as a base for this... ;-;
-                var ammoFromFortnite:Int = ExtraKeys.ammo[ExtraKeys.mania];
-                var luigiSex:Int = (ammoFromFortnite * 2 - 2);
-                var marioSex:Int = stair++ % luigiSex;
-                var noteIndex:Int = Std.int(marioSex / 2);
-                var noteDirection:Int = marioSex % 2 == 0 ? 1 : -1;
-                noteColumn = noteIndex + noteDirection;
-                // If the note index is out of range, wrap it around
-                if (noteColumn < 0)
-                {
-                  noteColumn = 1;
-                }
-                else if (noteColumn >= ammoFromFortnite)
-                {
-                  noteColumn = ammoFromFortnite - 2;
-                }
-              case "Death":
-                var ammoFromFortnite:Int = ExtraKeys.ammo[ExtraKeys.mania];
-                var luigiSex:Int = (ammoFromFortnite * 4 - 4);
-                var marioSex:Int = stair++ % luigiSex;
-                var step:Int = Std.int(luigiSex / 3);
-
-                if (marioSex < ammoFromFortnite)
-                {
-                  noteColumn = marioSex % step;
-                }
-                else if (marioSex < ammoFromFortnite * 2)
-                {
-                  noteColumn = (marioSex - ammoFromFortnite) % step + step;
-                }
-                else if (marioSex < ammoFromFortnite * 3)
-                {
-                  noteColumn = (marioSex - ammoFromFortnite * 2) % step + step * 2;
-                }
-                else
-                {
-                  noteColumn = (marioSex - ammoFromFortnite * 3) % step + step * 3;
-                }
-              case "What":
-                switch (stair % (2 * ExtraKeys.ammo[ExtraKeys.mania]))
-                {
-                  case 0:
-                  case 1:
-                  case 2:
-                  case 3:
-                  case 4:
-                    noteColumn = stair % ExtraKeys.ammo[ExtraKeys.mania];
-                  default:
-                    noteColumn = ExtraKeys.ammo[ExtraKeys.mania] - 1 - (stair % ExtraKeys.ammo[ExtraKeys.mania]);
-                }
-                stair++;
-              case "Amalgam":
-                {
-                  var modifierNames:Array<String> = [
-                    "Random",
-                    "RandomBasic",
-                    "RandomComplex",
-                    "Flip",
-                    "Pain",
-                    "Stairs",
-                    "Wave",
-                    "Huh",
-                    "Ew",
-                    "What",
-                    "Jack Wave",
-                    "SpeedRando",
-                    "Trills"
-                  ];
-
-                  if (caseExecutionCount <= 0)
-                  {
-                    currentModifier = FlxG.random.int(-1, (modifierNames.length - 1)); // Randomly select a case from 0 to 9
-                    caseExecutionCount = FlxG.random.int(1, 51); // Randomly select a number from 1 to 50
-                    trace("Active Modifier: " + modifierNames[currentModifier] + ", Notes to edit: " + caseExecutionCount);
-                  }
-                  // trace('Notes remaining: ' + caseExecutionCount);
-                  caseExecutionCount--;
-                  switch (currentModifier)
-                  {
-                    case 0: // "Random"
-                      noteColumn = FlxG.random.int(0, ExtraKeys.mania);
-                    case 1: // "RandomBasic"
-                      var randomDirection:Int;
-                      do
-                      {
-                        randomDirection = FlxG.random.int(0, ExtraKeys.mania);
-                      }
-                      while (randomDirection == prevNoteData && ExtraKeys.mania > 1);
-                      prevNoteData = randomDirection;
-                      noteColumn = randomDirection;
-                    case 2: // "RandomComplex"
-                      var thisNoteData = noteColumn;
-                      if (initialNoteData == -1)
-                      {
-                        initialNoteData = noteColumn;
-                        noteColumn = FlxG.random.int(0, ExtraKeys.mania);
-                      }
-                      else
-                      {
-                        var newNoteData:Int;
-                        do
-                        {
-                          newNoteData = FlxG.random.int(0, ExtraKeys.mania);
-                        }
-                        while (newNoteData == prevNoteData && ExtraKeys.mania > 1);
-                        if (thisNoteData == initialNoteData)
-                        {
-                          noteColumn = prevNoteData;
-                        }
-                        else
-                        {
-                          noteColumn = newNoteData;
-                        }
-                      }
-                      prevNoteData = noteColumn;
-                      initialNoteData = thisNoteData;
-                    case 3: // "Flip"
-                      if (gottaHitNote)
-                      {
-                        noteColumn = ExtraKeys.mania - Std.int(songNotes[1] % ExtraKeys.ammo[ExtraKeys.mania]);
-                      }
-                    case 4: // "Pain"
-                      noteColumn = noteColumn - Std.int(songNotes[1] % ExtraKeys.ammo[ExtraKeys.mania]);
-                    case 5: // "Stairs"
-                      noteColumn = stair % ExtraKeys.ammo[ExtraKeys.mania];
-                      stair++;
-                    case 6: // "Wave"
-                      // Sketchie... WHY?!
-                      var ammoFromFortnite:Int = ExtraKeys.ammo[ExtraKeys.mania];
-                      var luigiSex:Int = (ammoFromFortnite * 2 - 2);
-                      var marioSex:Int = stair++ % luigiSex;
-                      if (marioSex < ammoFromFortnite)
-                      {
-                        noteColumn = marioSex;
-                      }
-                      else
-                      {
-                        noteColumn = luigiSex - marioSex;
-                      }
-                    case 7: // "Huh"
-                      var ammoFromFortnite:Int = ExtraKeys.ammo[ExtraKeys.mania];
-                      var luigiSex:Int = (ammoFromFortnite * 4 - 4);
-                      var marioSex:Int = stair++ % luigiSex;
-                      var step:Int = Std.int(luigiSex / 3);
-                      var waveIndex:Int = Std.int(marioSex / step);
-                      var waveDirection:Int = waveIndex % 2 == 0 ? 1 : -1;
-                      var waveRepeat:Int = Std.int(waveIndex / 2);
-                      var repeatStep:Int = marioSex % step;
-                      if (repeatStep < waveRepeat)
-                      {
-                        noteColumn = waveIndex * step + waveDirection * repeatStep;
-                      }
-                      else
-                      {
-                        noteColumn = waveIndex * step + waveDirection * (waveRepeat * 2 - repeatStep);
-                      }
-                      if (noteColumn < 0)
-                      {
-                        noteColumn = 0;
-                      }
-                      else if (noteColumn >= ammoFromFortnite)
-                      {
-                        noteColumn = ammoFromFortnite - 1;
-                      }
-                    case 8: // "Ew"
-                      // I hate that I used Sketchie's variables as a base for this... ;-;
-                      var ammoFromFortnite:Int = ExtraKeys.ammo[ExtraKeys.mania];
-                      var luigiSex:Int = (ammoFromFortnite * 2 - 2);
-                      var marioSex:Int = stair++ % luigiSex;
-                      var noteIndex:Int = Std.int(marioSex / 2);
-                      var noteDirection:Int = marioSex % 2 == 0 ? 1 : -1;
-                      noteColumn = noteIndex + noteDirection;
-                      // If the note index is out of range, wrap it around
-                      if (noteColumn < 0)
-                      {
-                        noteColumn = 1;
-                      }
-                      else if (noteColumn >= ammoFromFortnite)
-                      {
-                        noteColumn = ammoFromFortnite - 2;
-                      }
-                    case 9: // "What"
-                      switch (stair % (2 * ExtraKeys.ammo[ExtraKeys.mania]))
-                      {
-                        case 0:
-                        case 1:
-                        case 2:
-                        case 3:
-                        case 4:
-                          noteColumn = stair % ExtraKeys.ammo[ExtraKeys.mania];
-                        default:
-                          noteColumn = ExtraKeys.ammo[ExtraKeys.mania] - 1 - (stair % ExtraKeys.ammo[ExtraKeys.mania]);
-                      }
-                      stair++;
-                    case 10: // Jack Wave
-                      var ammoFromFortnite:Int = ExtraKeys.ammo[ExtraKeys.mania];
-                      var luigiSex:Int = (ammoFromFortnite * 2 - 2);
-                      var marioSex:Int = Std.int((stair++ % (luigiSex * 4)) / 4);
-                      if (marioSex < ammoFromFortnite)
-                      {
-                        noteColumn = marioSex;
-                      }
-                      else
-                      {
-                        noteColumn = luigiSex - marioSex;
-                      }
-                    case 11: // SpeedRando
-                      // Handled by SpeedRando Code below!
-                    case 12: // Trills
-                      var ammoFromFortnite:Int = ExtraKeys.ammo[ExtraKeys.mania];
-                      var luigiSex:Int = (ammoFromFortnite * 2 - 2);
-                      var marioSex:Int;
-                      do
-                      {
-                        marioSex = Std.int((stair++ % (luigiSex * 4)) / 4 + stair % 2);
-                        if (marioSex < ammoFromFortnite)
-                        {
-                          noteColumn = marioSex;
-                        }
-                        else
-                        {
-                          noteColumn = luigiSex - marioSex;
-                        }
-                      }
-                      while (noteColumn == prevNoteData && ExtraKeys.mania > 1);
-                      prevNoteData = noteColumn;
-                    default:
-                      // Default case (optional)
-                  }
-                }
-            }
-          }
+          noteColumn = applyChartModifier(chartModifier, noteColumn);
 
 					if (gottaHitNote && songNotes[3] != 'Hurt Note') {
 						totalNotes += 1;
@@ -1289,6 +920,741 @@ class PlayfieldManager {
 	var caseExecutionCount:Int = FlxG.random.int(-50, 50);
 	var currentModifier:Int = -1;
 	var stair:Int = 0;
+
+  var numberDelimit = ClientPrefs.data.numberFormat;
+  var numFormat = CoolUtil.floatToStringPrecision;
+  var formatD = CoolUtil.formatMoney;
+
+  var loadTime:Float = CoolUtil.getNanoTime();
+	var syncTime:Float = Timer.stamp();
+	public function loadChartV2(?startingPoint:Float = 0):Void
+	{
+    var offsetStart = (startingPoint > 0 ? 500 : 0);
+    final startTime = haxe.Timer.stamp();
+
+    var songData:SwagSong = SONG;
+		// FlxG.log.add(ChartParser.parse());
+		songSpeed = songData.speed;
+		songSpeedType = ClientPrefs.getGameplaySetting('scrolltype');
+		switch (songSpeedType)
+		{
+			case "multiplicative":
+				songSpeed = songData.speed * ClientPrefs.getGameplaySetting('scrollspeed');
+			case "constant":
+				songSpeed = ClientPrefs.getGameplaySetting('scrollspeed');
+		}
+
+
+		Conductor.bpm = songData.bpm;
+
+		if (PlayState.chartingMode)
+      chartModifier = "Normal";
+    else
+      chartModifier = ClientPrefs.getGameplaySetting('chartModifier', 'Normal');
+
+		curSong = songData.song;
+
+		try
+    {
+      var eventsChart:SwagSong = Song.getChart('events', this.songName);
+      if(eventsChart != null)
+        for (event in eventsChart.events) //Event Notes
+          for (i in 0...event[1].length) {
+            makeEvent(event, i);
+          }
+    }
+    catch(e:Dynamic) {
+      trace('events DOESN\'T EXSIST FOR SONG ${this.songName}!');
+    }
+
+    try
+    {
+      var eventsChart:SwagSong = Song.getChart('events-${Difficulty.getString().toLowerCase()}', this.songName);
+      if(eventsChart != null)
+        for (event in eventsChart.events) //Event Notes
+          for (i in 0...event[1].length) {
+            makeEvent(event, i);
+          }
+    }
+    catch(e:Dynamic) {
+      trace('events-${Difficulty.getString().toLowerCase()} DOESN\'T EXSIST FOR SONG ${this.songName}!');
+    }
+
+    try
+    {
+      for (event in SONG.events) //Event Notes
+        for (i in 0...event[1].length) {
+          makeEvent(event, i);
+        }
+    }
+    catch(e:Dynamic) {
+      trace('in-chart events DOESN\'T EXSIST FOR SONG ${this.songName}!');
+    }
+
+		if (PlayState.unspawnNotes.length == 0) {
+			// var oldNote:PreloadNotes = null;
+			var sectionsData:Array<SwagSection> = PlayState.SONG.notes;
+			var daBpm:Float = Conductor.bpm;
+
+			var cnt:Float = 0;
+			var notes:Float = 0;
+
+			var sectionNoteCnt:Float = 0;
+			var shownProgress:Bool = false;
+			var sustainNoteCnt:Float = 0;
+			var sustainTotalCnt:Float = 0;
+
+			var songNotes:Array<Dynamic> = [];
+			var strumTime:Float;
+			var noteColumn:Int;
+			var holdLength:Float;
+			var noteType:String;
+
+			var gottaHitNote:Bool;
+
+			var swagNote:PreloadNotes;
+			var roundSus:Int;
+			var curStepCrochet:Float;
+			var sustainNote:PreloadNotes;
+
+			var chartNoteData:Int = 0;
+			var strumTimeVector:Vector<Float> = new Vector(8, 0.0);
+
+			var updateTime:Float = 0.1;
+			var syncTime:Float = Timer.stamp();
+			var removeTime:Float = ClientPrefs.data.ghostRange;
+
+			var loadNoteTime:Float = CoolUtil.getNanoTime();
+
+			function showProgress(force:Bool = false) {
+				if (Main.isConsoleAvailable)
+				{
+					if (Timer.stamp() - syncTime > updateTime || force)
+					{
+						if (numberDelimit)
+							Sys.stdout().writeString('\x1b[0GLoading ${formatD(cnt)}/${formatD(sectionsData.length)} (${formatD(notes + sectionNoteCnt)} notes)');
+						else
+							Sys.stdout().writeString('\x1b[0GLoading $cnt/${sectionsData.length} (${notes + sectionNoteCnt} notes)');
+						syncTime = Timer.stamp();
+					}
+				}
+			}
+
+			for (section in sectionsData)
+			{
+				++cnt;
+				sectionNoteCnt = 0;
+				shownProgress = false;
+				if (section.changeBPM != null && section.changeBPM && section.bpm != null && daBpm != section.bpm)
+					daBpm = section.bpm;
+
+				for (songNotes in section.sectionNotes)
+				{
+					strumTime = songNotes[0];
+					chartNoteData = songNotes[1];
+					noteColumn = Std.int(chartNoteData % ExtraKeys.ammo[songData.mania != null ? songData.mania : 3]);
+					gottaHitNote = (noteColumn < (songData.mania != null ? totalColumns : ExtraKeys.ammo[songData.mania != null ? songData.mania : 3]));
+
+          if (chartNoteData == -1)
+            continue;
+
+          if (songNotes[0] >= startingPoint + offsetStart) {
+
+            // CLEAR ANY POSSIBLE GHOST NOTES WHEN IF THE OPTION ENABLED
+            if (skipGhostNotes && sectionNoteCnt != 0) {
+              if (Math.abs(strumTimeVector[chartNoteData] - strumTime) <= removeTime) {
+                ghostNotesCaught++; continue;
+              } else {
+                strumTimeVector[chartNoteData] = strumTime;
+              }
+            }
+
+            noteColumn = applyChartModifier(chartModifier, noteColumn);
+
+            if (gottaHitNote && songNotes[3] != 'Hurt Note') {
+              totalNotes += 1;
+            }
+            if (!gottaHitNote) {
+              opponentNoteTotal += 1;
+            }
+
+            if (multiChangeEvents[0].length > 0 && daStrumTime >= multiChangeEvents[0][0])
+            {
+              currentMultiplier = multiChangeEvents[1][0];
+              multiChangeEvents[0].shift();
+              multiChangeEvents[1].shift();
+            }
+
+            holdLength = songNotes[2];
+
+            var isAlt: Bool = songNotes[3] == 'Alt Animation' || section.altAnim && !gottaHitNote;
+            swagNote = {
+              strumTime: daStrumTime,
+              noteData: daNoteData,
+              trueNoteData: daNoteData,
+              mustPress: gottaHitNote,
+              oppNote: !gottaHitNote,
+              noteType: songNotes[3],
+              animSuffix: (isAlt ? '-alt' : ''),
+              gfNote: songNotes[3] == 'GF Sing' || (section.gfSection && gottaHitNote == section.mustHitSection),
+              exNote: songNotes[3] == 'EX Note' || (section.exSection && gottaHitNote == section.mustHitSection),
+              noAnimation: songNotes[3] == 'No Animation',
+              noMissAnimation: songNotes[3] == 'No Animation',
+              sustainLength: songNotes[2],
+              hitHealth: 0.023,
+              missHealth: songNotes[3] != 'Hurt Note' ? 0.0475 : 0.3,
+              wasHit: false,
+              hitCausesMiss: songNotes[3] == 'Hurt Note',
+              multSpeed: 1,
+              multAlpha: 1,
+              noteDensity: currentMultiplier,
+              ignoreNote: songNotes[3] == 'Hurt Note' && gottaHitNote
+            };
+
+            var noteType:String = !Std.isOfType(songNotes[3], String) ? NoteTypesConfig.defaultNoteTypes[songNotes[3]] : songNotes[3];
+            swagNote.noteType = noteType; //Backward compatibility + compatibility with Week 7 charts
+
+            if(Std.isOfType(songNotes[3], Bool))
+              swagNote.animSuffix = (songNotes[3] || section.altAnim ? '-alt' : ''); //Compatibility with charts made by SNIFF
+
+            swagNote.row = RConductor.secsToRow(daStrumTime);
+            var rowArray = noteRows[gottaHitNote?0:1];
+            if(rowArray[swagNote.row]==null)
+              rowArray[swagNote.row]=[];
+            rowArray[swagNote.row].push(swagNote);
+
+            unspawnNotes.push(swagNote);
+            if (playerStrums != null && opponentStrums != null) {
+              (gottaHitNote ? playerStrums : opponentStrums).unspawnNotes.push(swagNote);
+            }
+
+            if (jackingtime > 0) {
+              for (j in 0...Std.int(jackingtime)) {
+                final jackNote:PreloadNotes = {
+                  strumTime: swagNote.strumTime + (15000 / SONG.bpm) * (j + 1),
+                  noteData: swagNote.noteData,
+                  trueNoteData: swagNote.noteData,
+                  mustPress: swagNote.mustPress,
+                  oppNote: swagNote.oppNote,
+                  noteType: swagNote.noteType,
+                  animSuffix: (isAlt ? '-alt' : ''),
+                  gfNote: swagNote.gfNote,
+                  exNote: swagNote.exNote,
+                  isSustainNote: false,
+                  isSustainEnd: false,
+                  parentST: 0,
+                  hitHealth: swagNote.hitHealth,
+                  missHealth: swagNote.missHealth,
+                  wasHit: false,
+                  multSpeed: 1,
+                  multAlpha: 1,
+                  noteDensity: currentMultiplier,
+                  hitCausesMiss: swagNote.hitCausesMiss,
+                  ignoreNote: swagNote.ignoreNote
+                };
+                unspawnNotes.push(jackNote);
+                if (playerStrums != null && opponentStrums != null) {
+                  (gottaHitNote ? playerStrums : opponentStrums).unspawnNotes.push(jackNote);
+                }
+              }
+            }
+
+            if (swagNote.sustainLength < 1) continue;
+
+            curStepCrochet = 15000 / daBpm;
+            roundSus = Math.round(swagNote.holdLength / curStepCrochet);
+            if (roundSus > 0)
+            {
+              for (susNote in 0...roundSus + 1)
+              {
+                sustainNote = {
+                  strumTime: daStrumTime + (stepCrochet * susNote),
+                  noteData: daNoteData,
+                  mustPress: gottaHitNote,
+                  oppNote: !gottaHitNote,
+                  noteType: songNotes[3],
+                  animSuffix: (songNotes[3] == 'Alt Animation' || section.altAnim ? '-alt' : ''),
+                  gfNote: songNotes[3] == 'GF Sing' || (section.gfSection && songNotes[1] < ExtraKeys.mania+1),
+                  exNote: songNotes[3] == 'EX Note' || (section.exSection && songNotes[1] < ExtraKeys.mania+1),
+                  noAnimation: songNotes[3] == 'No Animation',
+                  isSustainNote: true,
+                  isSustainEnd: susNote == roundSus - 1,
+                  sustainLength: Math.min(stepCrochet, swagNote.sustainLength - stepCrochet * susNote),
+                  parentST: swagNote.strumTime,
+                  parentSL: swagNote.sustainLength,
+                  hitHealth: 0.023,
+                  missHealth: songNotes[3] != 'Hurt Note' ? 0.0475 : 0.1,
+                  wasHit: false,
+                  multSpeed: 1,
+                  multAlpha: 1,
+                  noteDensity: currentMultiplier,
+                  hitCausesMiss: songNotes[3] == 'Hurt Note',
+                  ignoreNote: songNotes[3] == 'Hurt Note' && swagNote.mustPress
+                };
+                unspawnNotes.push(sustainNote);
+                if (playerStrums != null && opponentStrums != null) {
+                  (gottaHitNote ? playerStrums : opponentStrums).unspawnNotes.push(sustainNote);
+                }
+                ++sustainNoteCnt;
+              }
+              sustainTotalCnt += sustainNoteCnt;
+            }
+
+            if (!noteTypeMap.exists(swagNote.noteType)) {
+              noteTypeMap.set(swagNote.noteType, true);
+            }
+
+            showProgress();
+            ++sectionNoteCnt;
+          } else {
+            final gottaHitNote:Bool = ((songNotes[1] < ExtraKeys.mania+1) ? section.mustHitSection : !section.mustHitSection);
+            if (gottaHitNote && songNotes[3] != 'Hurt Note') {
+              totalNotes += 1;
+              totalNotesPlayed += 1;
+            }
+            if (!gottaHitNote) {
+              opponentNoteTotal += 1;
+              enemyHits += 1;
+            }
+          }
+        }
+        sectionsLoaded += 1;
+				showProgress();
+				notes += sectionNoteCnt;
+        notesLoadedRN += sectionNoteCnt;
+			}
+
+      if (ClientPrefs.data.noteColorStyle == 'Char-Based')
+      {
+        for (strum in allStrumLines) {
+          var allNotes:Array<Dynamic> = [strum.notes.members, strum.sustainNotes.members];
+          for (note in allNotes) {
+            if (note == null || !note.alive) {
+              continue;
+            }
+            if (ClientPrefs.data.enableColorShader) note.updateRGBColors();
+          }
+        }
+      }
+
+			showProgress(true);
+
+			Sys.println('\n[ --- "${SONG.song.toUpperCase()}" CHART INFO --- ]');
+
+			var takenTime = CoolUtil.getNanoTime() - loadTime;
+			var takenNoteTime = CoolUtil.getNanoTime() - loadNoteTime;
+
+			if (!numberDelimit) {
+				Sys.println('Loaded ${notes} notes!
+          Sustain notes amount: $sustainTotalCnt
+          Taken time: ${numFormat(takenTime, 6)} sec
+          Average NPS in loading: ${numFormat(notes / takenNoteTime, 3)}');
+			} else {
+				Sys.println('Loaded ${formatD(notes)} notes!
+          Sustain notes amount: ${formatD(sustainTotalCnt)}
+          Taken time: ${numFormat(takenTime, 6)} sec
+          Average NPS in loading: ${numFormat(notes / takenNoteTime, 3)}');
+			}
+
+			if (skipGhostNotes) {
+				if (ghostNotesCaught > 0)
+					Sys.println('Overlapped Notes Cleared: $ghostNotesCaught');
+				else {
+					Sys.println('WOW! There is no overlapped notes. Great charting!');
+				}
+			}
+
+			Sys.println('Sorting Notes...');
+			unspawnNotes.sort(sortByTime);
+      if (playerStrums != null) playerStrums.unspawnNotes.sort(sortByTime);
+		  if (opponentStrums != null) opponentStrums.unspawnNotes.sort(sortByTime);
+		} else {
+			trace("Unspawned Notes are omitted since they are already in the memory!");
+		}
+
+    sectionsLoaded = 0;
+    final endTime = haxe.Timer.stamp();
+
+		final elapsedTime = endTime - startTime;
+
+		notesLoadedRN = 0;
+		generatedMusic = true;
+    trace('Finished Generating Notes for ${songData.song}!');
+	}
+
+  function applyChartModifier(chartModifier:String, noteColumn:Int):Int {
+    if (!PlayState.chartingMode) {
+      switch (chartModifier)
+      {
+        case "Random":
+          noteColumn = FlxG.random.int(0, ExtraKeys.mania);
+        case "RandomBasic":
+          var randomDirection:Int;
+          do
+          {
+            randomDirection = FlxG.random.int(0, ExtraKeys.mania);
+          }
+          while (randomDirection == prevNoteData && ExtraKeys.mania > 1);
+          prevNoteData = randomDirection;
+          noteColumn = randomDirection;
+        case "RandomComplex":
+          var thisNoteData = noteColumn;
+          if (initialNoteData == -1)
+          {
+            initialNoteData = noteColumn;
+            noteColumn = FlxG.random.int(0, ExtraKeys.mania);
+          }
+          else
+          {
+            var newNoteData:Int;
+            do
+            {
+              newNoteData = FlxG.random.int(0, ExtraKeys.mania);
+            }
+            while (newNoteData == prevNoteData && ExtraKeys.mania > 1);
+            if (thisNoteData == initialNoteData)
+            {
+              noteColumn = prevNoteData;
+            }
+            else
+            {
+              noteColumn = newNoteData;
+            }
+          }
+          prevNoteData = noteColumn;
+          initialNoteData = thisNoteData;
+
+          // case "Sequential":
+          // 	if (prevNoteData == 0) {
+          // 		noteColumn = 1;
+          // 		direction = 1;
+          // 	} else if (prevNoteData == mania - 1) {
+          // 		noteColumn = mania - 2;
+          // 		direction = -1;
+          // 	} else {
+          // 		noteColumn = prevNoteData + direction;
+          // 	}
+          // 	break;
+          case "Mirror": // Broken
+            var length = ExtraKeys.mania;
+            var mirroredIndex:Int;
+            var middle = Math.floor(length / 2);
+            if (noteColumn < middle)
+            {
+              mirroredIndex = (middle - noteColumn) + middle - 1;
+            }
+            else if (noteColumn > middle)
+            {
+              mirroredIndex = middle - (noteColumn - middle);
+            }
+            else
+            {
+              mirroredIndex = noteColumn;
+            }
+            noteColumn = mirroredIndex;
+          case "ReverseMirror":
+            var median:Float = (ExtraKeys.mania + 1) / 2;
+            if (noteColumn <= median)
+            {
+              // For values below the median, mirror downwards
+              noteColumn = Std.int(median - (median - noteColumn) - 1);
+            }
+            else
+            {
+              // For values above the median, mirror upwards
+              noteColumn = Std.int(median + (noteColumn - median) + 1);
+            }
+            noteColumn = Std.int(Math.max(0, Math.min(noteColumn, ExtraKeys.mania - 1)));
+
+          case "Skip":
+            var skipStep = 2; // Define the step size for skipping notes.
+            var randomLane = Math.random() < 0.5 ? prevNoteData : (prevNoteData + skipStep) % ExtraKeys.mania;
+            var randomDuration = Math.random() * 30; // Randomize the duration before switching lanes (in notes).
+            noteColumn = randomLane;
+          case "Flip":
+            if (gottaHitNote)
+            {
+              noteColumn = ExtraKeys.mania - Std.int(songNotes[1] % ExtraKeys.ammo[ExtraKeys.mania]);
+            }
+          case "Pain":
+            noteColumn = noteColumn - Std.int(songNotes[1] % ExtraKeys.ammo[ExtraKeys.mania]);
+          case "4K Only":
+            //trace("4K Only: " + noteColumn);
+            noteColumn = getNumberFromAnimsSmall(noteColumn, 3);
+            //trace("Note: " + noteColumn + " ExtraKeys.mania: " + ExtraKeys.mania + " GottaHit: " + gottaHitNote);
+          case "ManiaConverter":
+            //trace("ExtraKeys.maniaConverter: " + noteColumn);
+            noteColumn = getNumberFromAnims(noteColumn, ExtraKeys.mania);
+            //trace("Note: " + noteColumn + " ExtraKeys.mania: " + ExtraKeys.mania + " GottaHit: " + gottaHitNote);
+          case "Stairs":
+            noteColumn = stair % ExtraKeys.ammo[ExtraKeys.mania];
+            stair++;
+          case "Wave":
+            // Sketchie... WHY?!
+            var ammoFromFortnite:Int = ExtraKeys.ammo[ExtraKeys.mania];
+            var luigiSex:Int = (ammoFromFortnite * 2 - 2);
+            var marioSex:Int = stair++ % luigiSex;
+            if (marioSex < ammoFromFortnite)
+            {
+              noteColumn = marioSex;
+            }
+            else
+            {
+              noteColumn = luigiSex - marioSex;
+            }
+          case "Trills":
+            var ammoFromFortnite:Int = ExtraKeys.ammo[ExtraKeys.mania];
+            var luigiSex:Int = (ammoFromFortnite * 2 - 2);
+            var marioSex:Int;
+            do
+            {
+              marioSex = Std.int((stair++ % (luigiSex * 4)) / 4 + stair % 2);
+              if (marioSex < ammoFromFortnite)
+              {
+                noteColumn = marioSex;
+              }
+              else
+              {
+                noteColumn = luigiSex - marioSex;
+              }
+            }
+            while (noteColumn == prevNoteData && ExtraKeys.mania > 1);
+            prevNoteData = noteColumn;
+          case "Ew":
+            // I hate that I used Sketchie's variables as a base for this... ;-;
+            var ammoFromFortnite:Int = ExtraKeys.ammo[ExtraKeys.mania];
+            var luigiSex:Int = (ammoFromFortnite * 2 - 2);
+            var marioSex:Int = stair++ % luigiSex;
+            var noteIndex:Int = Std.int(marioSex / 2);
+            var noteDirection:Int = marioSex % 2 == 0 ? 1 : -1;
+            noteColumn = noteIndex + noteDirection;
+            // If the note index is out of range, wrap it around
+            if (noteColumn < 0)
+            {
+              noteColumn = 1;
+            }
+            else if (noteColumn >= ammoFromFortnite)
+            {
+              noteColumn = ammoFromFortnite - 2;
+            }
+          case "Death":
+            var ammoFromFortnite:Int = ExtraKeys.ammo[ExtraKeys.mania];
+            var luigiSex:Int = (ammoFromFortnite * 4 - 4);
+            var marioSex:Int = stair++ % luigiSex;
+            var step:Int = Std.int(luigiSex / 3);
+
+            if (marioSex < ammoFromFortnite)
+            {
+              noteColumn = marioSex % step;
+            }
+            else if (marioSex < ammoFromFortnite * 2)
+            {
+              noteColumn = (marioSex - ammoFromFortnite) % step + step;
+            }
+            else if (marioSex < ammoFromFortnite * 3)
+            {
+              noteColumn = (marioSex - ammoFromFortnite * 2) % step + step * 2;
+            }
+            else
+            {
+              noteColumn = (marioSex - ammoFromFortnite * 3) % step + step * 3;
+            }
+          case "What":
+            switch (stair % (2 * ExtraKeys.ammo[ExtraKeys.mania]))
+            {
+              case 0:
+              case 1:
+              case 2:
+              case 3:
+              case 4:
+                noteColumn = stair % ExtraKeys.ammo[ExtraKeys.mania];
+              default:
+                noteColumn = ExtraKeys.ammo[ExtraKeys.mania] - 1 - (stair % ExtraKeys.ammo[ExtraKeys.mania]);
+            }
+            stair++;
+          case "Amalgam":
+          {
+            var modifierNames:Array<String> = [
+              "Random",
+              "RandomBasic",
+              "RandomComplex",
+              "Flip",
+              "Pain",
+              "Stairs",
+              "Wave",
+              "Huh",
+              "Ew",
+              "What",
+              "Jack Wave",
+              "SpeedRando",
+              "Trills"
+            ];
+
+            if (caseExecutionCount <= 0)
+            {
+              currentModifier = FlxG.random.int(-1, (modifierNames.length - 1)); // Randomly select a case from 0 to 9
+              caseExecutionCount = FlxG.random.int(1, 51); // Randomly select a number from 1 to 50
+              trace("Active Modifier: " + modifierNames[currentModifier] + ", Notes to edit: " + caseExecutionCount);
+            }
+            // trace('Notes remaining: ' + caseExecutionCount);
+            caseExecutionCount--;
+            switch (currentModifier)
+            {
+              case 0: // "Random"
+                noteColumn = FlxG.random.int(0, ExtraKeys.mania);
+              case 1: // "RandomBasic"
+                var randomDirection:Int;
+                do
+                {
+                  randomDirection = FlxG.random.int(0, ExtraKeys.mania);
+                }
+                while (randomDirection == prevNoteData && ExtraKeys.mania > 1);
+                prevNoteData = randomDirection;
+                noteColumn = randomDirection;
+              case 2: // "RandomComplex"
+                var thisNoteData = noteColumn;
+                if (initialNoteData == -1)
+                {
+                  initialNoteData = noteColumn;
+                  noteColumn = FlxG.random.int(0, ExtraKeys.mania);
+                }
+                else
+                {
+                  var newNoteData:Int;
+                  do
+                  {
+                    newNoteData = FlxG.random.int(0, ExtraKeys.mania);
+                  }
+                  while (newNoteData == prevNoteData && ExtraKeys.mania > 1);
+                  if (thisNoteData == initialNoteData)
+                  {
+                    noteColumn = prevNoteData;
+                  }
+                  else
+                  {
+                    noteColumn = newNoteData;
+                  }
+                }
+                prevNoteData = noteColumn;
+                initialNoteData = thisNoteData;
+              case 3: // "Flip"
+                if (gottaHitNote)
+                {
+                  noteColumn = ExtraKeys.mania - Std.int(songNotes[1] % ExtraKeys.ammo[ExtraKeys.mania]);
+                }
+              case 4: // "Pain"
+                noteColumn = noteColumn - Std.int(songNotes[1] % ExtraKeys.ammo[ExtraKeys.mania]);
+              case 5: // "Stairs"
+                noteColumn = stair % ExtraKeys.ammo[ExtraKeys.mania];
+                stair++;
+              case 6: // "Wave"
+                // Sketchie... WHY?!
+                var ammoFromFortnite:Int = ExtraKeys.ammo[ExtraKeys.mania];
+                var luigiSex:Int = (ammoFromFortnite * 2 - 2);
+                var marioSex:Int = stair++ % luigiSex;
+                if (marioSex < ammoFromFortnite)
+                {
+                  noteColumn = marioSex;
+                }
+                else
+                {
+                  noteColumn = luigiSex - marioSex;
+                }
+              case 7: // "Huh"
+                var ammoFromFortnite:Int = ExtraKeys.ammo[ExtraKeys.mania];
+                var luigiSex:Int = (ammoFromFortnite * 4 - 4);
+                var marioSex:Int = stair++ % luigiSex;
+                var step:Int = Std.int(luigiSex / 3);
+                var waveIndex:Int = Std.int(marioSex / step);
+                var waveDirection:Int = waveIndex % 2 == 0 ? 1 : -1;
+                var waveRepeat:Int = Std.int(waveIndex / 2);
+                var repeatStep:Int = marioSex % step;
+                if (repeatStep < waveRepeat)
+                {
+                  noteColumn = waveIndex * step + waveDirection * repeatStep;
+                }
+                else
+                {
+                  noteColumn = waveIndex * step + waveDirection * (waveRepeat * 2 - repeatStep);
+                }
+                if (noteColumn < 0)
+                {
+                  noteColumn = 0;
+                }
+                else if (noteColumn >= ammoFromFortnite)
+                {
+                  noteColumn = ammoFromFortnite - 1;
+                }
+              case 8: // "Ew"
+                // I hate that I used Sketchie's variables as a base for this... ;-;
+                var ammoFromFortnite:Int = ExtraKeys.ammo[ExtraKeys.mania];
+                var luigiSex:Int = (ammoFromFortnite * 2 - 2);
+                var marioSex:Int = stair++ % luigiSex;
+                var noteIndex:Int = Std.int(marioSex / 2);
+                var noteDirection:Int = marioSex % 2 == 0 ? 1 : -1;
+                noteColumn = noteIndex + noteDirection;
+                // If the note index is out of range, wrap it around
+                if (noteColumn < 0)
+                {
+                  noteColumn = 1;
+                }
+                else if (noteColumn >= ammoFromFortnite)
+                {
+                  noteColumn = ammoFromFortnite - 2;
+                }
+              case 9: // "What"
+                switch (stair % (2 * ExtraKeys.ammo[ExtraKeys.mania]))
+                {
+                  case 0:
+                  case 1:
+                  case 2:
+                  case 3:
+                  case 4:
+                    noteColumn = stair % ExtraKeys.ammo[ExtraKeys.mania];
+                  default:
+                    noteColumn = ExtraKeys.ammo[ExtraKeys.mania] - 1 - (stair % ExtraKeys.ammo[ExtraKeys.mania]);
+                }
+                stair++;
+              case 10: // Jack Wave
+                var ammoFromFortnite:Int = ExtraKeys.ammo[ExtraKeys.mania];
+                var luigiSex:Int = (ammoFromFortnite * 2 - 2);
+                var marioSex:Int = Std.int((stair++ % (luigiSex * 4)) / 4);
+                if (marioSex < ammoFromFortnite)
+                {
+                  noteColumn = marioSex;
+                }
+                else
+                {
+                  noteColumn = luigiSex - marioSex;
+                }
+              case 11: // SpeedRando
+                // Handled by SpeedRando Code below!
+              case 12: // Trills
+                var ammoFromFortnite:Int = ExtraKeys.ammo[ExtraKeys.mania];
+                var luigiSex:Int = (ammoFromFortnite * 2 - 2);
+                var marioSex:Int;
+                do
+                {
+                  marioSex = Std.int((stair++ % (luigiSex * 4)) / 4 + stair % 2);
+                  if (marioSex < ammoFromFortnite)
+                  {
+                    noteColumn = marioSex;
+                  }
+                  else
+                  {
+                    noteColumn = luigiSex - marioSex;
+                  }
+                }
+                while (noteColumn == prevNoteData && ExtraKeys.mania > 1);
+                prevNoteData = noteColumn;
+              default:
+                // Default case (optional)
+            }
+          }
+      }
+    }
+    return noteColumn;
+  }
 
   /*private function generateChart(songData:SwagSong, ?preload:Bool = false):Void
 	{
