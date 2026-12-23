@@ -6481,6 +6481,7 @@ class PlayState extends MusicBeatState
 					FlxG.camera.followLerp = _cachedCameraLerp;
 					camFollow.x = targetx;
 					camFollow.y = targety;
+					isCameraOnForcedPos = false;
 					//trace("RUNNING CLASSIC CAM MOVEMENT!");
 				} else if(ease == "instant") {
 					FlxG.camera.followLerp = 1000000000000;
@@ -6488,6 +6489,7 @@ class PlayState extends MusicBeatState
 					camFollow.x = targetx;
 					camFollow.y = targety;
 					try { if (FlxG.camera != null) FlxG.camera.snapToTarget(); } catch (e) { trace('snapToTarget error: $e'); }
+					isCameraOnForcedPos = false;
 					//trace("RUNNING INSTANT CAM MOVEMENT!");
 				} else {
 					FlxG.camera.followLerp = _cachedCameraLerp;
@@ -6497,6 +6499,7 @@ class PlayState extends MusicBeatState
 					camTween = FlxTween.tween(camFollow,{x:targetx,y:targety},dur/playbackRate,{
 							ease: easeFunc,
 							onComplete: s -> {
+									isCameraOnForcedPos = false;
 									camTween = null;
 							}
 					});
