@@ -2296,7 +2296,7 @@ abstract Corrupted<T>(Dynamic) {
     }
 }
 
-abstract CorruptedPointer<T>(HaxePointer<T>) {
+private abstract CorruptedPointer<T>(HaxePointer<T>) {
     public inline function new(value:Dynamic) {
         if (value == null) {
             throw 'CorruptedPointer cannot be constructed with null value';
