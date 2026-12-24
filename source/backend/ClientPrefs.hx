@@ -355,6 +355,11 @@ import states.TitleState;
 	public var ghostRange:Float = 0.01;
 	public var skipGhostNotes:Bool = false;
 	public var numberFormat:Bool = false;
+	public var sortNotes:String = "After Note Finalized";
+	public var processFirst:Bool = true;
+	public var nanoPosition:Bool = false;
+	public var limitNotes:Int = 0;
+	public var fastSort:Bool = true;
 }
 
 class ClientPrefs {

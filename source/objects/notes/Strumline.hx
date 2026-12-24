@@ -14,6 +14,7 @@ import flixel.group.FlxSpriteGroup;
 import flixel.math.FlxAngle;
 import flixel.math.FlxMath;
 import flixel.math.FlxPoint;
+import flixel.math.FlxRandom;
 import flixel.text.FlxBitmapText;
 import flixel.text.FlxText;
 import flixel.tweens.FlxEase;
@@ -22,16 +23,20 @@ import flixel.util.FlxColor;
 import flixel.util.FlxSignal.FlxTypedSignal;
 import flixel.util.FlxSignal.FlxTypedSignal;
 import flixel.util.FlxSort;
+import haxe.Timer;
+import haxe.ds.Vector;
 import managers.PlayfieldManager;
 import objects.funkin.graphics.FunkinSprite;
 import objects.funkin.graphics.ZSprite;
 import objects.notes.Note;
 import objects.notes.NoteSplash;
+import objects.notes.PreloadNotes;
 import objects.notes.SustainSplash;
 import objects.notes.SustainTrail;
 
 using backend.funkin.util.tools.ArraySortTools;
 using thx.Arrays;
+
 
 /**
  * A group of sprites which handles the receptor, the note splashes, and the notes (with sustains) for a given player.
@@ -516,6 +521,10 @@ class Strumline extends FlxSpriteGroup
 			case "Random": sortingWay = 6;
 			case "Shuffle": sortingWay = 7;
 		}
+
+    currSus.resize(8); prevSus.resize(8);
+
+		if (limitNotes == 0) limitNotes = 2147483647;
 
   }
 
@@ -1250,6 +1259,7 @@ class Strumline extends FlxSpriteGroup
   var hideOverlapped:Float = ClientPrefs.data.hideOverlapped;
   var spawnNoteEvent:Bool = ClientPrefs.data.spawnNoteEvent;
   var processFirst:Bool = ClientPrefs.data.processFirst;
+  var limitNotes:Int = ClientPrefs.data.limitNotes;
 
   var totalCnt:Int = 0;
   var skipTotalCnt:Float = 0;
@@ -1278,8 +1288,15 @@ class Strumline extends FlxSpriteGroup
   var lDist:Array<Float> = [];
 	var dist:Array<Float> = [];
   var availNoteData:Int = 0;
+  var currSus:Array<Bool> = [];
+	var prevSus:Array<Bool> = [];
+  var limitCount:Int = 0;
+
+  var targetNote:PreloadNotes = null;
+  var spawnTime:Float = 1500;
   public function noteSpawn()
 	{
+    spawnTime = (ClientPrefs.data.dynamicSpawnTime ? (1600 / MegaManager.playfield.songSpeed) : 1600 * ClientPrefs.data.noteSpawnTime);
 		timeout = nanoPosition ? CoolUtil.getNanoTime() : Timer.stamp();
 
 		lDist = []; dist = [];
@@ -1298,7 +1315,7 @@ class Strumline extends FlxSpriteGroup
 			prevSus[availNoteData] = currSus[availNoteData] ?? false;
 			currSus[availNoteData] = preloadHold;
 
-			shownTime = ClientPrefs.data.showNotes ? preloadHold ? Math.max(spawnTime / MegaManager.playfield.songSpeed, conductor.currentStepTime) : spawnTime / MegaManager.playfield.songSpeed : 0;
+			shownTime = ClientPrefs.data.showNotes ? (preloadHold ? (Math.max(spawnTime / MegaManager.playfield.songSpeed, conductorInUse.currentStepTime)) : (spawnTime / MegaManager.playfield.songSpeed)) : 0;
 			shownRealTime = shownTime / 1000;
 			isDisplay = targetNote.strumTime - fixedPosition < shownTime;
 
@@ -1482,7 +1499,6 @@ class Strumline extends FlxSpriteGroup
     // if (conductorInUse.currentStep == 0) nextNoteIndex = 0;
 
     var NOTE_SPAWN_TIME:Float = 0;
-    var targetNote:PreloadNotes = null;
     var spawnedNote:Note;
 
     /*if (unspawnNotes[notesAddedCount] != null)
@@ -1553,15 +1569,8 @@ class Strumline extends FlxSpriteGroup
 			}
 		}*/
 
-    if (!processFirst) {
-			noteSpawn();
-			noteUpdate();
-		} else {
-			noteUpdate();
-			noteSpawn();
-		}
+    noteSpawn();
 		noteFinalize();
-		/* --- main process --- */
 
 		if (sortingWay >= 3) {
 			noteSort();
@@ -2318,8 +2327,8 @@ class Strumline extends FlxSpriteGroup
 	var skipArray:Array<Dynamic> = [];
 	var skipAnim:Vector<Bool> = new Vector(3, false);
 	var skipHitSearch:Int;
-  var skipOpCNote:PreloadNote;
-	var skipBfCNote:PreloadNote;
+  var skipOpCNote:PreloadNotes;
+	var skipBfCNote:PreloadNotes;
 
 	public function noteFinalize() {
 		skipAnim.fill(false);
