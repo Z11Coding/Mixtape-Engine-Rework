@@ -1293,6 +1293,9 @@ class Strumline extends FlxSpriteGroup
   var limitCount:Int = 0;
 
   var targetNote:PreloadNotes = null;
+  var oldNote:Note = null;
+  var shownCnt:Int = 0;
+  var skipTimeOut:Int = 0;
   var spawnTime:Float = 1500;
   public function noteSpawn()
 	{
@@ -1322,7 +1325,7 @@ class Strumline extends FlxSpriteGroup
 			while (isDisplay && limitCount < limitNotes)
 			{
 				canBeHit = fixedPosition > targetNote.strumTime; // false is before, true is after
-				tooLate = fixedPosition > targetNote.strumTime + noteKillOffset;
+				tooLate = fixedPosition > targetNote.strumTime + PlayState.instance.noteKillOffset;
 				noteJudge = preloadHold ? tooLate : canBeHit;
 				timeLimit = (nanoPosition ? CoolUtil.getNanoTime() : Timer.stamp()) - timeout < shownRealTime;
 
@@ -1340,41 +1343,28 @@ class Strumline extends FlxSpriteGroup
 				if ((!noteJudge || !optimizeSpawnNote) && isCanPass) {
 					if (betterRecycle) {
             if (targetNote.isSustainNote) {
-              dunceSustain = sustainNotes.spawnNote(targetNote, oldNote);
-              dunceSustain.parentStrumline = this;
-              dunceSustain.setupNoteData(targetNote);
-              dunceSustain.cameras = cameras;
-              dunceSustain.cullMode = getByColumn(targetNote.noteData)?.strumExtraModData?.cullModeNotes ?? "none";
+              dunceSustain = sustainNotes.spawnSustain(targetNote, null, this);
+            } else {
+              dunceNote = notes.spawnNote(targetNote, oldNote, this);
             }
-            else {
-              dunceNote = notes.spawnNote(targetNote, oldNote);
-              dunceNote.parentStrumline = this;
-              dunceNote.setupNoteData(targetNote);
-              dunceNote.cameras = cameras;
-              dunceNote.cullMode = getByColumn(targetNote.noteData)?.strumExtraModData?.cullModeNotes ?? "none";
-            }
-					} else {
+          } else {
             if (targetNote.isSustainNote) {
-              dunceSustain = sustainNotes.recycle(SustainNote).recycleNote(targetNote, oldNote);
+              dunceSustain = sustainNotes.recycle(SustainNote);
               dunceSustain.parentStrumline = this;
               dunceSustain.setupNoteData(targetNote);
-              dunceSustain.cameras = cameras;
-              dunceSustain.cullMode = getByColumn(targetNote.noteData)?.strumExtraModData?.cullModeNotes ?? "none";
-            }
-            else {
-              dunceNote = notes.recycle(Note).recycleNote(targetNote, oldNote);
+            } else {
+              dunceNote = notes.recycle(Note);
               dunceNote.parentStrumline = this;
-              dunceNote.setupNoteData(targetNote);
-              dunceNote.cameras = cameras;
-              dunceNote.cullMode = getByColumn(targetNote.noteData)?.strumExtraModData?.cullModeNotes ?? "none";
+              dunceNote.setupNoteData(targetNote, oldNote);
             }
           }
 
           if (targetNote.isSustainNote) {
-
+            dunceSustain.cameras = cameras;
+            dunceSustain.cullMode = getByColumn(targetNote.noteData)?.strumExtraModData?.cullModeNotes ?? "none";
   					dunceSustain.spawned = true;
 
-            dist[availNoteData] = 0.45 * (conductor.musicPosition - dunceSustain.strumTime) * MegaManager.playfield.songSpeed;
+            dist[availNoteData] = 0.45 * (conductorInUse.musicPosition - dunceSustain.strumTime) * MegaManager.playfield.songSpeed;
 
             if (hideOverlapped > 0) {
               iDist[availNoteData] = dist[availNoteData] - lDist[availNoteData];
@@ -1407,9 +1397,11 @@ class Strumline extends FlxSpriteGroup
             } else ++shownCnt;
             ++limitCount;
           } else {
+            dunceNote.cameras = cameras;
+            dunceNote.cullMode = getByColumn(targetNote.noteData)?.strumExtraModData?.cullModeNotes ?? "none";
   					dunceNote.spawned = true;
 
-            dist[availNoteData] = 0.45 * (Conductor.songPosition - dunceNote.strumTime) * MegaManager.playfield.songSpeed;
+            dist[availNoteData] = 0.45 * (conductorInUse.musicPosition - dunceNote.strumTime) * MegaManager.playfield.songSpeed;
 
             if (hideOverlapped > 0) {
               iDist[availNoteData] = dist[availNoteData] - lDist[availNoteData];
@@ -1425,14 +1417,14 @@ class Strumline extends FlxSpriteGroup
             } else dunceNote.visible = true;
 
             if (spawnNoteEvent) {
-              callOnLuas('onSpawnNote', [
+              PlayState.instance.callOnLuas('onSpawnNote', [
                 totalCnt,
                 dunceNote.noteData,
                 dunceNote.noteType,
                 dunceNote.isSustainNote,
                 dunceNote.strumTime
               ]);
-              callOnHScript('onSpawnNote', [dunceNote]);
+              PlayState.instance.callOnHScript('onSpawnNote', [dunceNote]);
             }
 
             if (processFirst) {
@@ -1467,7 +1459,7 @@ class Strumline extends FlxSpriteGroup
 				currSus[availNoteData] = preloadHold;
 
 				if (ClientPrefs.data.showNotes) {
-					shownTime = preloadHold ? Math.max(spawnTime / MegaManager.playfield.songSpeed, Conductor.stepCrochet) : spawnTime / MegaManager.playfield.songSpeed;
+					shownTime = preloadHold ? Math.max(spawnTime / MegaManager.playfield.songSpeed, conductorInUse.currentStepTime) : spawnTime / MegaManager.playfield.songSpeed;
 					shownRealTime = shownTime * 0.001;
 				}
 
@@ -2367,7 +2359,7 @@ class Strumline extends FlxSpriteGroup
 				else
 					noteSortShortCut(ClientPrefs.data.downScroll);
 			case 5:
-				noteSortShortCut(frameCount & 1 == 0);
+				noteSortShortCut((FlxG.game.ticks & 1) == 0);
 			case 6:
 				noteSortShortCut(randomize.bool());
 			case 7:

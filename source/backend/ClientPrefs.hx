@@ -360,6 +360,16 @@ import states.TitleState;
 	public var nanoPosition:Bool = false;
 	public var limitNotes:Int = 0;
 	public var fastSort:Bool = true;
+
+	// H-Slice note-spawning and rendering options.
+	public var showAfter:Bool = true;
+	public var keepNotes:Bool = false;
+	public var betterRecycle:Bool = true;
+	public var hideOverlapped:Float = 0;
+	public var skipSpawnNote:Bool = true;
+	public var optimizeSpawnNote:Bool = true;
+	public var spawnNoteEvent:Bool = true;
+	public var noteShaders:Bool = true;
 }
 
 class ClientPrefs {

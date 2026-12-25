@@ -8357,7 +8357,7 @@ class PlayState extends MusicBeatState
 		callOnScripts('noteMissPress', [direction]);
 	}
 
-	function noteMissCommon(direction:Int, note:Dynamic = null)
+	public function noteMissCommon(direction:Int, note:Dynamic = null)
 	{
 		// score and data
 		var subtract:Float = pressMissDamage;

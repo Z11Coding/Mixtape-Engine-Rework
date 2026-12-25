@@ -29,6 +29,7 @@ typedef NoteSplashData = {
 class Note extends BaseNote
 {
 	public static var hardAlpha:Float = 1; // For hard mode
+	public var spawned:Bool = false;
 
 	public var rgbShader:RGBShaderReference;
 
@@ -713,6 +714,7 @@ class Note extends BaseNote
 	var shouldCenterOffsets:Bool = true;
 	public function setupNoteData(chartNoteData:PreloadNotes, ?oldNote:Note):Void
 	{
+		spawned = false;
 		hsvShader.hue = 1;
 		hsvShader.saturation = 1;
 		hsvShader.value = 1;

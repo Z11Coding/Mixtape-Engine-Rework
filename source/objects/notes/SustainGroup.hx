@@ -20,7 +20,7 @@ class SustainGroup extends FlxTypedSpriteGroup<SustainNote>
 		pool.push(n);
 	}
 
-	public function spawnSustain(castNote:PreloadNotes, ?oldNote:SustainNote)
+	public function spawnSustain(castNote:PreloadNotes, ?oldNote:SustainNote, ?parentStrumline:Strumline)
 	{
 		if (pool.length > 0)
 		{
@@ -32,9 +32,9 @@ class SustainGroup extends FlxTypedSpriteGroup<SustainNote>
 			_ecyc_e = null;
 			_ecyc_e = new SustainNote();
 			members.push(_ecyc_e);
-			++length;
 		}
-		return _ecyc_e.setupNoteData(castNote, oldNote);
+		_ecyc_e.parentStrumline = parentStrumline;
+		return _ecyc_e.setupNoteData(castNote);
 	}
 
 	override function update(elapsed:Float)

@@ -1,4 +1,6 @@
 package managers;
+
+import haxe.Timer;
 import backend.Song.SwagSong;
 import backend.modchartSystem.*;
 import backend.pslice.ScaleMode;
@@ -734,7 +736,7 @@ class PlayfieldManager {
             }
           }
 
-          noteColumn = applyChartModifier(chartModifier, noteColumn);
+          noteColumn = applyChartModifier(chartModifier, noteColumn, songNotes, gottaHitNote);
 
 					if (gottaHitNote && songNotes[3] != 'Hurt Note') {
 						totalNotes += 1;
@@ -1069,7 +1071,7 @@ class PlayfieldManager {
               }
             }
 
-            noteColumn = applyChartModifier(chartModifier, noteColumn);
+            noteColumn = applyChartModifier(chartModifier, noteColumn, songNotes, gottaHitNote);
 
             if (gottaHitNote && songNotes[3] != 'Hurt Note') {
               totalNotes += 1;
@@ -1282,7 +1284,7 @@ class PlayfieldManager {
     trace('Finished Generating Notes for ${songData.song}!');
 	}
 
-  function applyChartModifier(chartModifier:String, noteColumn:Int):Int {
+  function applyChartModifier(chartModifier:String, noteColumn:Int, songNotes:Array<Dynamic>, gottaHitNote:Bool):Int {
     if (!PlayState.chartingMode) {
       switch (chartModifier)
       {

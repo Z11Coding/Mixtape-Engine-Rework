@@ -10,6 +10,48 @@ import shaders.RGBPalette.RGBShaderReference;
 
 class CoolUtil
 {
+	public static final MIN_VALUE_DOUBLE:Float = 2.2250738585072014e-308;
+
+	inline public static function logX(value:Float, exp:Float):Float
+	{
+		return Math.log(value) / Math.log(exp);
+	}
+
+	/** Adds thousands separators while preserving decimal and exponent text. */
+	public static function customNumberDelimiter(value:String):String
+	{
+		if (value == null || value.length == 0) return value;
+
+		var exponentIndex = value.indexOf("e");
+		if (exponentIndex < 0) exponentIndex = value.indexOf("E");
+		var exponent = exponentIndex >= 0 ? value.substr(exponentIndex) : "";
+		var numberPart = exponentIndex >= 0 ? value.substr(0, exponentIndex) : value;
+		var sign = "";
+		if (numberPart.charAt(0) == "-" || numberPart.charAt(0) == "+")
+		{
+			sign = numberPart.charAt(0);
+			numberPart = numberPart.substr(1);
+		}
+
+		var decimalIndex = numberPart.indexOf(".");
+		var integerPart = decimalIndex >= 0 ? numberPart.substr(0, decimalIndex) : numberPart;
+		var decimalPart = decimalIndex >= 0 ? numberPart.substr(decimalIndex) : "";
+		if (integerPart.length <= 3) return sign + integerPart + decimalPart + exponent;
+
+		for (i in 0...integerPart.length)
+		{
+			var code = integerPart.charCodeAt(i);
+			if (code < 48 || code > 57) return value;
+		}
+
+		var formatted = new StringBuf();
+		for (i in 0...integerPart.length)
+		{
+			if (i > 0 && (integerPart.length - i) % 3 == 0) formatted.add(",");
+			formatted.add(integerPart.charAt(i));
+		}
+		return sign + formatted.toString() + decimalPart + exponent;
+	}
 	public static function checkForUpdates(url:String = null):String {
 		if (url == null || url.length == 0)
 			url = "https://raw.githubusercontent.com/Z11Coding/Mixtape-Engine-Rework/refs/heads/Archipelago/gitVersion.txt";
@@ -715,7 +757,7 @@ class CoolUtil
 			str = ''+Math.fround(
 				abs * Math.pow(10, Math.floor( -logX(abs, 10) ) ) * Math.pow(10, prec) * 10
 			);
-			result = (number > MIN_VALUE_DOUBLE ? str.substr(0,1) + '.' + str.substr(1) : '0') + 'e' + Math.floor(logX(abs, 10));
+			result = (abs > MIN_VALUE_DOUBLE ? str.substr(0,1) + '.' + str.substr(1) : '0') + 'e' + Math.floor(logX(abs, 10));
 		}
 		str = null; len = null; abs = null;
 		result = (number < 0 ? "-" : "") + result;

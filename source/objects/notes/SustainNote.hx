@@ -32,6 +32,7 @@ using backend.funkin.util.tools.FloatTools;
  */
 class SustainNote extends ZSprite // doesn't use the correct base (ZSpriteProjected instead of ZSprite), but it should be fine so it's whatever
 {
+	public var spawned:Bool = false;
 
   public var extraData:Map<String, Dynamic> = new Map<String, Dynamic>();
 	public var noteModData:NoteData;
@@ -2315,6 +2316,7 @@ class SustainNote extends ZSprite // doesn't use the correct base (ZSpriteProjec
 	var shouldCenterOffsets:Bool = true;
 	public function setupNoteData(chartNoteData:PreloadNotes):Void
 	{
+    spawned = false;
     hsvShader.hue = 1;
     hsvShader.saturation = 1;
     hsvShader.value = 1;
