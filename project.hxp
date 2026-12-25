@@ -973,6 +973,8 @@ class Project extends HXProject
     // Tell Lime where to look for the game's source code.
     // If for some reason we have multiple source directories, we can add more entries here.
     this.sources.push(SOURCE_DIR);
+    // Place compatibility shims after the regular source path so they shadow haxelib modules.
+    this.sources.push("source/source-haxelib-patches");
 
     // Templates stuff
     this.templatePaths.push(TEMPLATES_DIR);

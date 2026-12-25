@@ -997,6 +997,7 @@ class PlayfieldManager {
     }
 
 		if (unspawnNotes.length == 0) {
+      var ghostNotesCaught:Int = 0;
 			// var oldNote:PreloadNotes = null;
 			var sectionsData:Array<SwagSection> = songData.notes;
 			var daBpm:Float = Conductor.bpm;
