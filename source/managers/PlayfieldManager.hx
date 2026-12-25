@@ -1,6 +1,7 @@
 package managers;
 
 import haxe.Timer;
+import haxe.ds.Vector;
 import backend.Song.SwagSong;
 import backend.modchartSystem.*;
 import backend.pslice.ScaleMode;
@@ -935,6 +936,8 @@ class PlayfieldManager {
     final startTime = haxe.Timer.stamp();
 
     var songData:SwagSong = SONG;
+    totalColumns = ExtraKeys.ammo[songData.mania != null ? songData.mania : ExtraKeys.mania];
+    songName = Paths.formatToSongPath(songData.song).toLowerCase();
 		// FlxG.log.add(ChartParser.parse());
 		songSpeed = songData.speed;
 		songSpeedType = ClientPrefs.getGameplaySetting('scrolltype');
@@ -993,15 +996,15 @@ class PlayfieldManager {
       trace('in-chart events DOESN\'T EXSIST FOR SONG ${this.songName}!');
     }
 
-		if (PlayState.unspawnNotes.length == 0) {
+		if (unspawnNotes.length == 0) {
 			// var oldNote:PreloadNotes = null;
-			var sectionsData:Array<SwagSection> = PlayState.SONG.notes;
+			var sectionsData:Array<SwagSection> = songData.notes;
 			var daBpm:Float = Conductor.bpm;
 
 			var cnt:Float = 0;
 			var notes:Float = 0;
 
-			var sectionNoteCnt:Float = 0;
+			var sectionNoteCnt:Int = 0;
 			var shownProgress:Bool = false;
 			var sustainNoteCnt:Float = 0;
 			var sustainTotalCnt:Float = 0;
@@ -1020,6 +1023,10 @@ class PlayfieldManager {
 			var sustainNote:PreloadNotes;
 
 			var chartNoteData:Int = 0;
+			var daNoteData:Int = 0;
+			var daStrumTime:Float = 0;
+			var currentMultiplier:Float = 1;
+			var stepCrochet:Float = 15000 / daBpm;
 			var strumTimeVector:Vector<Float> = new Vector(8, 0.0);
 
 			var updateTime:Float = 0.1;
@@ -1048,14 +1055,20 @@ class PlayfieldManager {
 				sectionNoteCnt = 0;
 				shownProgress = false;
 				if (section.changeBPM != null && section.changeBPM && section.bpm != null && daBpm != section.bpm)
+				{
 					daBpm = section.bpm;
+					stepCrochet = 15000 / daBpm;
+				}
 
 				for (songNotes in section.sectionNotes)
 				{
 					strumTime = songNotes[0];
-					chartNoteData = songNotes[1];
-					noteColumn = Std.int(chartNoteData % ExtraKeys.ammo[songData.mania != null ? songData.mania : 3]);
-					gottaHitNote = (noteColumn < (songData.mania != null ? totalColumns : ExtraKeys.ammo[songData.mania != null ? songData.mania : 3]));
+					chartNoteData = Std.int(songNotes[1]);
+					noteColumn = chartNoteData;
+					var laneCount:Int = ExtraKeys.ammo[songData.mania != null ? songData.mania : 3];
+					daNoteData = Std.int(noteColumn % laneCount);
+					gottaHitNote = (noteColumn < (songData.mania != null ? totalColumns : laneCount));
+					daStrumTime = strumTime - songData.offset;
 
           if (chartNoteData == -1)
             continue;
@@ -1063,7 +1076,7 @@ class PlayfieldManager {
           if (songNotes[0] >= startingPoint + offsetStart) {
 
             // CLEAR ANY POSSIBLE GHOST NOTES WHEN IF THE OPTION ENABLED
-            if (skipGhostNotes && sectionNoteCnt != 0) {
+            if (ClientPrefs.data.skipGhostNotes && sectionNoteCnt != 0) {
               if (Math.abs(strumTimeVector[chartNoteData] - strumTime) <= removeTime) {
                 ghostNotesCaught++; continue;
               } else {
@@ -1072,6 +1085,7 @@ class PlayfieldManager {
             }
 
             noteColumn = applyChartModifier(chartModifier, noteColumn, songNotes, gottaHitNote);
+            daNoteData = Std.int(noteColumn % laneCount);
 
             if (gottaHitNote && songNotes[3] != 'Hurt Note') {
               totalNotes += 1;
@@ -1164,7 +1178,7 @@ class PlayfieldManager {
             if (swagNote.sustainLength < 1) continue;
 
             curStepCrochet = 15000 / daBpm;
-            roundSus = Math.round(swagNote.holdLength / curStepCrochet);
+            roundSus = Math.round(swagNote.sustainLength / curStepCrochet);
             if (roundSus > 0)
             {
               for (susNote in 0...roundSus + 1)
@@ -1258,7 +1272,7 @@ class PlayfieldManager {
           Average NPS in loading: ${numFormat(notes / takenNoteTime, 3)}');
 			}
 
-			if (skipGhostNotes) {
+			if (ClientPrefs.data.skipGhostNotes) {
 				if (ghostNotesCaught > 0)
 					Sys.println('Overlapped Notes Cleared: $ghostNotesCaught');
 				else {
@@ -1280,7 +1294,7 @@ class PlayfieldManager {
 		final elapsedTime = endTime - startTime;
 
 		notesLoadedRN = 0;
-		generatedMusic = true;
+		generatedChart = true;
     trace('Finished Generating Notes for ${songData.song}!');
 	}
 

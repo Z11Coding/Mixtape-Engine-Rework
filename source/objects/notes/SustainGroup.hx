@@ -20,7 +20,7 @@ class SustainGroup extends FlxTypedSpriteGroup<SustainNote>
 		pool.push(n);
 	}
 
-	public function spawnSustain(castNote:PreloadNotes, ?oldNote:SustainNote, ?parentStrumline:Strumline)
+	public function spawnSustain(castNote:PreloadNotes, ?oldNote:SustainNote, ?parentStrumline:Strumline):SustainNote
 	{
 		if (pool.length > 0)
 		{
@@ -34,12 +34,13 @@ class SustainGroup extends FlxTypedSpriteGroup<SustainNote>
 			members.push(_ecyc_e);
 		}
 		_ecyc_e.parentStrumline = parentStrumline;
-		return _ecyc_e.setupNoteData(castNote);
+		_ecyc_e.setupNoteData(castNote);
+		return _ecyc_e;
 	}
 
 	override function update(elapsed:Float)
 	{
-		if (PlayState.inPlayState && PlayState.instance.cpuControlled)
+		if (PlayState.instance != null && PlayState.instance.cpuControlled)
 			return;
 		super.update(elapsed);
 	}

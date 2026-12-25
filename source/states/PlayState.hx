@@ -239,7 +239,9 @@ class PlayState extends MusicBeatState
 		return ExtraKeys.mania;
 	}
 	private function get_notes():NoteGroup {
-		var allLiveNotes:NoteGroup = playfield.playerStrums.notes.members.concat(playfield.opponentStrums.members);
+		var allLiveNotes:NoteGroup = new NoteGroup();
+		for (note in playfield.playerStrums.notes.members) allLiveNotes.members.push(note);
+		for (note in playfield.opponentStrums.notes.members) allLiveNotes.members.push(note);
 		allLiveNotes.fasterSort();
 		return allLiveNotes;
 	}

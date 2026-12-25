@@ -2359,7 +2359,7 @@ class Strumline extends FlxSpriteGroup
 				else
 					noteSortShortCut(ClientPrefs.data.downScroll);
 			case 5:
-				noteSortShortCut((FlxG.game.ticks & 1) == 0);
+				noteSortShortCut((Std.int(FlxG.game.ticks) & 1) == 0);
 			case 6:
 				noteSortShortCut(randomize.bool());
 			case 7:
