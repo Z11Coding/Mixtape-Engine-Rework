@@ -301,6 +301,13 @@ class Project extends HXProject
   static final FEATURE_COMPRESSED_TEXTURES:FeatureFlag = "FEATURE_COMPRESSED_TEXTURES";
 
   /**
+   * `-DFEATURE_DEBUG_MODE`
+   * If this flag is enabled, the game will compile with the debug mode stuff.
+   * Works the exact same as if you used "-debug" to compile
+   */
+  static final FEATURE_DEBUG_MODE:FeatureFlag = "FEATURE_DEBUG_MODE";
+
+  /**
    * `-DFEATURE_DEBUG_FUNCTIONS`
    * If this flag is enabled, the game will have all playtester-only debugging functionality enabled.
    * This includes debug hotkeys like time travel in the Play State.
@@ -996,7 +1003,7 @@ class Project extends HXProject
     this.window.width = 1280;
     this.window.height = 720;
     // Black background on release builds, magenta on debug builds.
-    this.window.background = FEATURE_DEBUG_FUNCTIONS.isEnabled(this) ? 0xFFFF00FF : 0xFF000000;
+    this.window.background = FEATURE_DEBUG_MODE.isEnabled(this) ? 0xFFFF00FF : 0xFF000000;
 
     this.window.hardware = true;
     this.window.vsync = false;
@@ -1196,6 +1203,11 @@ class Project extends HXProject
     // FEATURE FLAGS
     //
 
+    // Should be true on debug builds or if GITHUB_BUILD is enabled.
+    FEATURE_DEBUG_MODE.apply(this, false);
+    FEATURE_DEBUG_FUNCTIONS.apply(this, true);
+    FEATURE_RESULTS_DEBUG.apply(this, isDebug() || GITHUB_BUILD.isEnabled(this));
+
     // Should be true on all builds.
     FEATURE_FUNKVIS.apply(this, true);
     FEATURE_LOG_TRACE.apply(this, true);
@@ -1218,13 +1230,9 @@ class Project extends HXProject
     // Video subtitles only work via using hxvlc.
     FEATURE_VIDEO_SUBTITLES.apply(this, FEATURE_VIDEO_PLAYBACK.isEnabled(this) && !isWeb());
 
-    // Should be true on debug builds or if GITHUB_BUILD is enabled.
-    FEATURE_DEBUG_FUNCTIONS.apply(this, true);
-    FEATURE_RESULTS_DEBUG.apply(this, isDebug() || GITHUB_BUILD.isEnabled(this));
-
     // Should be true on desktop, non-tester builds.
     // We don't want testers to accidentally leak songs to their Discord friends!
-    FEATURE_DISCORD_RPC.apply(this, isDesktop() && !FEATURE_DEBUG_FUNCTIONS.isEnabled(this));
+    FEATURE_DISCORD_RPC.apply(this, isDesktop() && !FEATURE_DEBUG_MODE.isEnabled(this));
 
     FEATURE_LOST_FOCUS_VOLUME.apply(this, isDesktop());
 
@@ -1296,7 +1304,7 @@ class Project extends HXProject
 
     // Turns the debug display off if you are on a non debug mobile build
     // Desktop (Native and Web) always has it | Used for mobile debugging purposes
-    FEATURE_DEBUG_DISPLAY.apply(this, !isMobile() || FEATURE_DEBUG_FUNCTIONS.isEnabled(this));
+    FEATURE_DEBUG_DISPLAY.apply(this, !isMobile() || FEATURE_DEBUG_MODE.isEnabled(this));
 
     // Mixtape Stuff
     MODS_ALLOWED.apply(this, !isWeb());
@@ -1430,7 +1438,7 @@ class Project extends HXProject
       excludeFromScripting();
     }
 
-    if (FEATURE_DEBUG_FUNCTIONS.isDisabled(this))
+    if (FEATURE_DEBUG_MODE.isDisabled(this))
     {
       setHaxedef("FLX_NO_DEBUG"); // If we aren't using the Flixel debugger, strip it out.
       setHaxedef("analyzer-optimize"); // Optimize haxe code when not in debug to improve performance.
