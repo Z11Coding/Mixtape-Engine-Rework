@@ -3320,16 +3320,15 @@ class PlayState extends MusicBeatState
 			if (chartModifier == "ManiaConverter") {
 				trace("Setting the mania");
 				playfield.changeMania(convertMania, isStoryMode || playfield.skipArrowStartTween);
+			} else if (SONG.mania != null && SONG.mania != mania) {
+				trace("Fixing Mania");
+				playfield.changeMania(mania, isStoryMode || playfield.skipArrowStartTween);
 			} else {
 				var songStartMania = SONG.startMania;
 				if (songStartMania != null && songStartMania != mania) {
 					trace("Fixing Mania");
 					playfield.changeMania(songStartMania, isStoryMode || playfield.skipArrowStartTween);
 				}
-			}
-			else if (SONG.mania != null && SONG.mania != mania) {
-				trace("Fixing Mania");
-				playfield.changeMania(mania, isStoryMode || playfield.skipArrowStartTween);
 			}
 			trace("Maina's Corrected");
 
