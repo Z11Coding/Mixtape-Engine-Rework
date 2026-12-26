@@ -711,21 +711,12 @@ class CoolUtil
 		return shit;
 	}
 
-	@:functionCode('
-		// Get the current time
-		auto now = std::chrono::high_resolution_clock::now();
-
-		// Time elapsed since the epoch is obtained as DURATION (converted to seconds)
-		auto duration = now.time_since_epoch();
-		auto seconds = std::chrono::duration_cast<std::chrono::duration<double>>(duration);
-
-		// Returns the second as double
-		return seconds.count();
-	')
+	/** Current Unix time in seconds, with fractional precision. */
 	static public function getNanoTime():Float64
 	{
-		return -1;
+		return Sys.time();
 	}
+
 
 	inline public static function floatToStringPrecision(number:Float, prec:Int, exponent:Bool = false){
 		var str:String;
