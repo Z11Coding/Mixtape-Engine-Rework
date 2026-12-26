@@ -738,7 +738,8 @@ abstract APItemID(Int) from Int to Int {
 	}
 
 		@:from public static inline function fromName(name:String):APItemID {
-			return APInfo.ap.get_item_id(name);
+			var itemId:Null<Int> = cast APInfo.ap.get_item_id(name);
+			return itemId ?? -1;
 		}
 		@:to public static inline function toName(id:APItemID):String {
 			return APInfo.ap.get_item_name(id);
