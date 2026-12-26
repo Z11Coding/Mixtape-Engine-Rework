@@ -6,6 +6,7 @@ import objects.notes.NoteGroup;
 import objects.notes.Strumline;
 import objects.notes.SustainGroup;
 import objects.notes.SustainNote;
+import flixel.input.keyboard.FlxKey;
 import yutautil.PyScript;
 
 /**
@@ -2185,9 +2186,9 @@ class PlayState extends MusicBeatState
 
 			dodgeText = new FlxText(0, 0, FlxG.width * 0.9, "", 24);
 			var dodgeBinds = ClientPrefs.keyBinds.get('dodge');
-			var dodgeKey1 = dodgeBinds != null && dodgeBinds.length > 0 ? dodgeBinds[0] : NONE;
-			var dodgeKey2 = dodgeBinds != null && dodgeBinds.length > 1 ? dodgeBinds[1] : NONE;
-			dodgeText.text = 'Press ${dodgeKey1.toString()}${(dodgeKey2 != NONE ? "or" + dodgeKey2.toString() : "")} to dodge!';
+			var dodgeKey1 = dodgeBinds != null && dodgeBinds.length > 0 ? dodgeBinds[0] : FlxKey.NONE;
+			var dodgeKey2 = dodgeBinds != null && dodgeBinds.length > 1 ? dodgeBinds[1] : FlxKey.NONE;
+			dodgeText.text = 'Press ${dodgeKey1.toString()}${(dodgeKey2 != FlxKey.NONE ? "or" + dodgeKey2.toString() : "")} to dodge!';
 			dodgeText.setFormat(Paths.font("vcr.ttf"), 24, 0xFFFFFFFF, CENTER, OUTLINE, 0xFF000000);
 			dodgeText.borderSize = 2.5;
 			dodgeText.antialiasing = ClientPrefs.data.antialiasing;
