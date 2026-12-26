@@ -575,7 +575,7 @@ class PlayState extends MusicBeatState
 
 	// ! new shit P-Slice
 	public static var storyCampaignTitle = "";
-	public static var altInstrumentals:String = null;
+	public static var altInstrumentals:Null<String> = null;
 	public static var storyDifficultyColor = FlxColor.GRAY;
 
 	public var spawnTime:Float = 2000;
@@ -609,9 +609,9 @@ class PlayState extends MusicBeatState
 	public var maxHealthOffset:Float = 0;
 	public var minHealthOffset:Float = 0;
 
-	private var healthBarTween:FlxTween;
+	private var healthBarTween:Null<FlxTween> = null;
 
-	private var healthBarShader:ColorSwap;
+	private var healthBarShader:Null<ColorSwap> = null;
 	public var healthBar:Bar = cast null;
 	public var healthBarOverflow:Bar = cast null;
 	public var healthBarBlock:FlxSprite = cast null;
@@ -674,11 +674,11 @@ class PlayState extends MusicBeatState
 	public var skipCountdown:Bool = false;
 	public var songLength:Float = 0;
 
-	public var boyfriendCameraOffset:Array<Float> = null;
-	public var boyfriend2CameraOffset:Array<Float> = null;
-	public var opponentCameraOffset:Array<Float> = null;
-	public var opponent2CameraOffset:Array<Float> = null;
-	public var girlfriendCameraOffset:Array<Float> = null;
+	public var boyfriendCameraOffset:Array<Float> = [0, 0];
+	public var boyfriend2CameraOffset:Array<Float> = [0, 0];
+	public var opponentCameraOffset:Array<Float> = [0, 0];
+	public var opponent2CameraOffset:Array<Float> = [0, 0];
+	public var girlfriendCameraOffset:Array<Float> = [0, 0];
 
 	#if DISCORD_ALLOWED
 	// Discord RPC variables
@@ -728,13 +728,13 @@ class PlayState extends MusicBeatState
 	private var _reduceQualityMode:Bool = false;
 
 	// Lua shit
-	public static var instance:PlayState;
+	public static var instance:PlayState = cast null;
 	public var introSoundsSuffix:String = '';
 	public var songName:String = "";
 
 	// Callbacks for stages
-	public var startCallback:Void->Void = null;
-	public var endCallback:Void->Void = null;
+	public var startCallback:Null<Void->Void> = null;
+	public var endCallback:Null<Void->Void> = null;
 
 	private static var _lastLoadedModDirectory:String = '';
 	public static var nextReloadAll:Bool = false;
@@ -767,7 +767,7 @@ class PlayState extends MusicBeatState
 	var whiteBG:FlxSprite = cast null;
 	var needSkip:Bool = false;
 	var skipActive:Bool = false;
-	var skipTo:Float;
+	var skipTo:Float = 0;
 	var blackOverlay:FlxSprite = cast null;
 	var blackUnderlay:FlxSprite = cast null;
 	var credText:Array<String> = [];
@@ -788,7 +788,7 @@ class PlayState extends MusicBeatState
 	var rank:RankingManager = cast null;
 
 	// Thank you mic'ed up engine, for making my life SO much easier lol
-	public var hearts:FlxTypedGroup<FlxSprite>;
+	public var hearts:FlxTypedGroup<FlxSprite> = cast null;
 	public var lives:Int = 1;
 
 	//THE MANAGERS
@@ -836,10 +836,10 @@ class PlayState extends MusicBeatState
 	//FNF Weekly
 	public var whosTurn:String = '';
 	public var ghostsAllowed:Bool = ClientPrefs.data.doubleGhosts;
-	public var dadGhostTween:FlxTween = null;
-	public var bfGhostTween:FlxTween = null;
-	public var dadGhost:FlxSprite = null;
-	public var bfGhost:FlxSprite = null;
+	public var dadGhostTween:Null<FlxTween> = null;
+	public var bfGhostTween:Null<FlxTween> = null;
+	public var dadGhost:Null<FlxSprite> = null;
+	public var bfGhost:Null<FlxSprite> = null;
 
 	// things from trials
 	public var bfkilledcheck:Bool = false;
@@ -870,7 +870,7 @@ class PlayState extends MusicBeatState
 	public var shaderUpdates:Array<Float->Void> = [];
 
 	// UNO color indicator sprite
-	var unoColorIndicator:FlxSprite;
+	var unoColorIndicator:FlxSprite = cast null;
 	var currentUnoColor:Int = 0xFFFF0000; // Default red
 
 	// Gameplay Mechanics
@@ -891,12 +891,12 @@ class PlayState extends MusicBeatState
 
 	//Various things from other engines
 	public var visual:AudioDisplay = cast null;
-	public var vocalvisual:AudioDisplay = null;
-	public var oppvisual:AudioDisplay = null;
+	public var vocalvisual:Null<AudioDisplay> = null;
+	public var oppvisual:Null<AudioDisplay> = null;
 
 	#if MECHANICS_MOD_ALLOWED
 	// Mechanics Mod
-	public static var mechanicsMod:MechanicsPlaystate;
+	public static var mechanicsMod:MechanicsPlaystate = cast null;
 	public var shapeGroup:FlxTypedGroup<Shape> = cast null;
 
 	public static var moveStrumSections:Array<Null<Bool>> = [];
@@ -1063,7 +1063,7 @@ class PlayState extends MusicBeatState
 		#if ARCHIPELAGO_ALLOWED
 		if (inArchipelagoMode && !(this is archipelago.APPlayState) && !isLegacyLuaTest && !options.legacylua.LegacyLuaFreeplayState.inLegacyLuaMode)
 		{
-			LoadingState.loadAndSwitchState(new archipelago.APPlayState(curPlaylist, curSonglist));
+			LoadingState.loadAndSwitchState(new archipelago.APPlayState(cast curPlaylist, curSonglist));
 		}
 		#end
 		if (isWarmUp || isPlaylist) {
@@ -1658,9 +1658,10 @@ class PlayState extends MusicBeatState
 		healthBar.visible = (curHealthMode != "Lives");
 
 		if (mechanicsMod != null) {
-			healthBarShader = new ColorSwap();
-			healthBar.shader = healthBarShader.shader;
-			healthBarShader.brightness = -1;
+			var shader = new ColorSwap();
+			healthBarShader = shader;
+			healthBar.shader = shader.shader;
+			shader.brightness = -1;
 		}
 
 		if (curHealthMode == "Double" || curHealthMode == "Amalgam") {
@@ -1965,12 +1966,16 @@ class PlayState extends MusicBeatState
 		currentRate = playbackRate;
 
 		// if none of the loaded scripts/stages changed it, use the default
-		if (startCallback == null) startCallback = (hasModchart() && allowModchartCutscene ? showModchartWarning : startCountdown);
+		var callback = startCallback;
+		if (callback == null) {
+			callback = (hasModchart() && allowModchartCutscene ? showModchartWarning : startCountdown);
+			startCallback = callback;
+		}
 
 		super.create();
 
 		trace("Running Start Callback");
-		startCallback();
+		callback();
 		trace("Callback Complete");
 
 		trace("Adding Event Overlays/Underlays/Effects");
@@ -2186,8 +2191,8 @@ class PlayState extends MusicBeatState
 
 			dodgeText = new FlxText(0, 0, FlxG.width * 0.9, "", 24);
 			var dodgeBinds = ClientPrefs.keyBinds.get('dodge');
-			var dodgeKey1 = dodgeBinds != null && dodgeBinds.length > 0 ? dodgeBinds[0] : FlxKey.NONE;
-			var dodgeKey2 = dodgeBinds != null && dodgeBinds.length > 1 ? dodgeBinds[1] : FlxKey.NONE;
+			var dodgeKey1:FlxKey = dodgeBinds != null && dodgeBinds.length > 0 ? (dodgeBinds[0] ?? FlxKey.NONE) : FlxKey.NONE;
+			var dodgeKey2:FlxKey = dodgeBinds != null && dodgeBinds.length > 1 ? (dodgeBinds[1] ?? FlxKey.NONE) : FlxKey.NONE;
 			dodgeText.text = 'Press ${dodgeKey1.toString()}${(dodgeKey2 != FlxKey.NONE ? "or" + dodgeKey2.toString() : "")} to dodge!';
 			dodgeText.setFormat(Paths.font("vcr.ttf"), 24, 0xFFFFFFFF, CENTER, OUTLINE, 0xFF000000);
 			dodgeText.borderSize = 2.5;
@@ -2279,7 +2284,7 @@ class PlayState extends MusicBeatState
 					iconP1.scale.set(1.2, 1.2);
 					iconP2.scale.set(1.2, 1.2);
 
-					if (dad2 != null)
+					if (dad2 != null && iconP22 != null)
 						iconP22.scale.set(1.2, 1.2);
 					if (iconP12 != null)
 						iconP12.scale.set(1.2, 1.2);
@@ -2288,7 +2293,7 @@ class PlayState extends MusicBeatState
 					iconP1.scale.set(1.2, 1.2);
 					iconP2.scale.set(1.2, 1.2);
 
-					if (dad2 != null)
+					if (dad2 != null && iconP22 != null)
 						iconP22.scale.set(1.2, 1.2);
 					if (iconP12 != null)
 						iconP12.scale.set(1.2, 1.2);
@@ -2450,7 +2455,7 @@ class PlayState extends MusicBeatState
 
 			iconP1.updateHitbox();
 			iconP2.updateHitbox();
-			if (dad2 != null)
+			if (dad2 != null && iconP22 != null)
 				iconP22.updateHitbox();
 			if (iconP12 != null)
 				iconP12.updateHitbox();
@@ -3219,7 +3224,7 @@ class PlayState extends MusicBeatState
 	}
 
 	var startTimer:FlxTimer = cast null;
-	var finishTimer:FlxTimer = null;
+	var finishTimer:Null<FlxTimer> = null;
 
 	// For being able to mess with the sprites on Lua
 	public var countdownReady:FlxSprite = cast null;
@@ -3883,7 +3888,9 @@ class PlayState extends MusicBeatState
 
 	public function startNextDialogue() {
 		@:privateAccess
-		dialogueCount = psychDialogue.currentText;
+		var dialogue = psychDialogue;
+		if (dialogue == null) return;
+		dialogueCount = dialogue.currentText;
 		callOnScripts('onNextDialogue', [dialogueCount]);
 		stagesFunc(function(stage:BaseStage) stage.startNextDialogue(dialogueCount));
 	}
@@ -3918,21 +3925,23 @@ class PlayState extends MusicBeatState
 			var playerVocals = Paths.voices(SONG.song, (boyfriend.vocalsFile == null || boyfriend.vocalsFile.length < 1) ? 'Player' : boyfriend.vocalsFile);
 			if (SONG.needsVoices) {
 				if ((generalVocals != null && generalVocals.length > 1) || (playerVocals != null && playerVocals.length > 1)) {
-					vocalvisual = new AudioDisplay(vocals, healthBar.x, healthBar.y + 30, Std.int(healthBar.width), Std.int(FlxG.height / 12), 50, 2, FlxColor.fromRGB(boyfriend.healthColorArray[0], boyfriend.healthColorArray[1], boyfriend.healthColorArray[2]));
-					vocalvisual.scrollFactor.set(0, 0);
-					vocalvisual.flipY = true;
-					addBehindHUD(vocalvisual);
-					vocalvisual.cameras = [camHUD];
-					vocalvisual.alpha = 0.7;
+					var playerVisual = new AudioDisplay(vocals, healthBar.x, healthBar.y + 30, Std.int(healthBar.width), Std.int(FlxG.height / 12), 50, 2, FlxColor.fromRGB(boyfriend.healthColorArray[0], boyfriend.healthColorArray[1], boyfriend.healthColorArray[2]));
+					vocalvisual = playerVisual;
+					playerVisual.scrollFactor.set(0, 0);
+					playerVisual.flipY = true;
+					addBehindHUD(playerVisual);
+					playerVisual.cameras = [camHUD];
+					playerVisual.alpha = 0.7;
 				}
 
 				if (opponentVocals != null && opponentVocals.length > 1) {
-					oppvisual = new AudioDisplay(opponentVocals, healthBar.x, healthBar.y + 30, Std.int(healthBar.width), Std.int(FlxG.height / 12), 50, 2, FlxColor.fromRGB(dad.healthColorArray[0], dad.healthColorArray[1], dad.healthColorArray[2]));
-					oppvisual.scrollFactor.set(0, 0);
-					oppvisual.flipY = true;
-					addBehindHUD(oppvisual);
-					oppvisual.cameras = [camHUD];
-					oppvisual.alpha = 0.7;
+					var opponentVisual = new AudioDisplay(opponentVocals, healthBar.x, healthBar.y + 30, Std.int(healthBar.width), Std.int(FlxG.height / 12), 50, 2, FlxColor.fromRGB(dad.healthColorArray[0], dad.healthColorArray[1], dad.healthColorArray[2]));
+					oppvisual = opponentVisual;
+					opponentVisual.scrollFactor.set(0, 0);
+					opponentVisual.flipY = true;
+					addBehindHUD(opponentVisual);
+					opponentVisual.cameras = [camHUD];
+					opponentVisual.alpha = 0.7;
 				}
 
 				if (vocalvisual != null && oppvisual == null) {
@@ -4745,7 +4754,9 @@ class PlayState extends MusicBeatState
 									healthBarTween.cancel();
 
 								try {
-									healthBarTween = FlxTween.tween(healthBarShader, {brightness: 0, hue: 0.5}, 1, {ease: FlxEase.cubeOut});
+									var shader = healthBarShader;
+									if (shader != null)
+										healthBarTween = FlxTween.tween(shader, {brightness: 0, hue: 0.5}, 1, {ease: FlxEase.cubeOut});
 								} catch(e) {}
 							}
 						}
@@ -4755,7 +4766,9 @@ class PlayState extends MusicBeatState
 							if (healthBarTween != null)
 								healthBarTween.cancel();
 							try {
-								healthBarTween = FlxTween.tween(healthBarShader, {brightness: -1, hue: 0}, 1, {ease: FlxEase.cubeOut});
+								var shader = healthBarShader;
+								if (shader != null)
+									healthBarTween = FlxTween.tween(shader, {brightness: -1, hue: 0}, 1, {ease: FlxEase.cubeOut});
 							} catch(e) {}
 						}
 					}
@@ -6476,7 +6489,7 @@ class PlayState extends MusicBeatState
 										gf.visible = false;
 										}
 									dad2.alpha = lastAlpha;
-									iconP22.changeIcon(dad2.healthIcon);
+									if (iconP22 != null) iconP22.changeIcon(dad2.healthIcon);
 								}
 							}
 							setOnScripts('dad2Name', dad2.curCharacter);
@@ -6495,7 +6508,7 @@ class PlayState extends MusicBeatState
 									bf2.shader = cast null;
 									bf2 = nextBF2;
 									bf2.alpha = lastAlpha;
-									iconP12.changeIcon(bf2.healthIcon);
+									if (iconP12 != null) iconP12.changeIcon(bf2.healthIcon);
 								}
 							}
 							setOnScripts('bf2Name', bf2.curCharacter);
@@ -7205,10 +7218,12 @@ class PlayState extends MusicBeatState
 		gfVocals.pause();
 
 		if(ClientPrefs.data.noteOffset <= 0 || ignoreNoteOffset) {
-			endCallback();
+			var callback = endCallback;
+			if (callback != null) callback();
 		} else {
 			finishTimer = new FlxTimer().start(ClientPrefs.data.noteOffset / 1000, function(tmr:FlxTimer) {
-				endCallback();
+				var callback = endCallback;
+				if (callback != null) callback();
 			});
 		}
 	}
@@ -7338,7 +7353,7 @@ class PlayState extends MusicBeatState
 					}, 10);
 
 					if(!isGameplaySettingEnabled('practice') && !isGameplaySettingEnabled('botplay') && !isGameplaySettingEnabled('showcase') && !archipelago.APInfo.inArchipelagoMode) {
-						Highscore.savePlaylistScore(curPlaylist.playlistName, campaignScore);
+						if (curPlaylist != null) Highscore.savePlaylistScore(curPlaylist.playlistName, campaignScore);
 						FlxG.save.flush();
 					}
 
@@ -7783,12 +7798,13 @@ class PlayState extends MusicBeatState
 
 		var isPlaylist:Bool = (gameplayArea == "Playlist" || gameplayArea == "Warmup");
 
+		var resultPlaylistName = curPlaylist != null ? curPlaylist.playlistName : (isWarmUp ? "Warmup" : "Playlist");
 		var res:substates.ResultState = new substates.ResultState({
 			storyMode: isStoryMode,
 			playlistMode: isPlaylist,
 			songId: curSong,
 			difficultyId: Difficulty.getString(),
-			title: isPlaylist ? '${curPlaylist.playlistName} complete!' : (isStoryMode ? ('${storyCampaignTitle}') : fpText),
+			title: isPlaylist ? '${resultPlaylistName} complete!' : (isStoryMode ? ('${storyCampaignTitle}') : fpText),
 			scoreData: scoreData,
 			prevScoreRank: prevScoreRank,
 			isNewHighscore: isNewHighscore,
@@ -7806,11 +7822,11 @@ class PlayState extends MusicBeatState
 	public var showRating:Bool = true;
 
 	// Stores Ratings and Combo Sprites in a group
-	public var comboGroup:FlxSpriteGroup;
+	public var comboGroup:FlxSpriteGroup = cast null;
 	// Stores HUD Objects in a Group
-	public var uiGroup:FlxSpriteGroup;
+	public var uiGroup:FlxSpriteGroup = cast null;
 	// Stores Note Objects in a Group
-	public var noteGroup:FlxTypedGroup<FlxBasic>;
+	public var noteGroup:FlxTypedGroup<FlxBasic> = cast null;
 
 	private function cachePopUpScore()
 	{
