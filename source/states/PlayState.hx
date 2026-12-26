@@ -45,7 +45,7 @@ import yutautil.PyScript;
 
 	EDIT: not EXACTLY how it works but its a good enough summary
 */
-
+@:nullSafety
 class PlayState extends MusicBeatState
 {
 	public var dad(get, set):Character;
@@ -3767,8 +3767,8 @@ class PlayState extends MusicBeatState
 	{
 		FlxG.sound.music.pause();
 		vocals.pause();
-		opponentVocals.pause();
-		gfVocals.pause();
+		if (opponentVocals != null) opponentVocals.pause();
+		if (gfVocals != null) gfVocals.pause();
 
 		FlxG.sound.music.time = time - conductor.musicPositionOffset;
 		#if FLX_PITCH FlxG.sound.music.pitch = playbackRate; #end
@@ -3782,21 +3782,25 @@ class PlayState extends MusicBeatState
 		}
 		else vocals.pause();
 
-		if (conductor.musicPosition < opponentVocals.length)
-		{
-			opponentVocals.time = time - conductor.musicPositionOffset;
-			#if FLX_PITCH opponentVocals.pitch = playbackRate; #end
-			opponentVocals.play();
+		if (opponentVocals != null) {
+			if (conductor.musicPosition < opponentVocals.length)
+			{
+				opponentVocals.time = time - conductor.musicPositionOffset;
+				#if FLX_PITCH opponentVocals.pitch = playbackRate; #end
+				opponentVocals.play();
+			}
+			else opponentVocals.pause();
 		}
-		else opponentVocals.pause();
 
-		if (conductor.musicPosition < gfVocals.length)
-		{
-			gfVocals.time = time - conductor.musicPositionOffset;
-			#if FLX_PITCH gfVocals.pitch = playbackRate; #end
-			gfVocals.play();
+		if (gfVocals != null) {
+			if (conductor.musicPosition < gfVocals.length)
+			{
+				gfVocals.time = time - conductor.musicPositionOffset;
+				#if FLX_PITCH gfVocals.pitch = playbackRate; #end
+				gfVocals.play();
+			}
+			else gfVocals.pause();
 		}
-		else gfVocals.pause();
 	}
 
 	public function startNextDialogue() {
@@ -3822,8 +3826,8 @@ class PlayState extends MusicBeatState
 		FlxG.sound.music.onComplete = finishSong.bind();
 		conductor.target = FlxG.sound.music;
 		vocals.play();
-		opponentVocals.play();
-		gfVocals.play();
+		if (opponentVocals != null) opponentVocals.play();
+		if (gfVocals != null) gfVocals.play();
 
 		if (ClientPrefs.data.allowVis && ClientPrefs.data.healthVis) {
 			visual = new AudioDisplay(FlxG.sound.music, healthBar.x, healthBar.y + 20, Std.int(healthBar.width), Std.int(FlxG.height / 6), 50, 2, FlxColor.WHITE);
