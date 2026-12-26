@@ -1221,7 +1221,7 @@ class Paths
 		return null;
 	}
 
-	inline static public function font(key:String)
+	static public function font(key:String):String
 	{
 		var folderKey:String = Language.getFileTranslation('fonts/$key');
 
@@ -1321,7 +1321,7 @@ class Paths
 		return parentFrames;
 	}
 
-	inline static public function getSparrowAtlas(key:String, ?parentFolder:String = null, ?allowGPU:Bool = true):FlxAtlasFrames
+	static public function getSparrowAtlas(key:String, ?parentFolder:String = null, ?allowGPU:Bool = true):FlxAtlasFrames
 	{
 		if(key.contains('psychic')) trace(key, parentFolder, allowGPU);
 		var imageLoaded:FlxGraphic = image(key, parentFolder, allowGPU);
@@ -1498,7 +1498,7 @@ class Paths
 	inline static public function modsImagesJson(key:String)
 		return modFolders('images/' + key + '.json');
 
-	static public function modFolders(key:String, ?modFolder:String = '', ?useAlt:Bool = false)
+	static public function modFolders(key:String, ?modFolder:String = '', ?useAlt:Bool = false):String
 	{
 		#if ARCHIPELAGO_ALLOWED
 		// Check High Quality Trap temp folder first if actively in use
@@ -1546,7 +1546,7 @@ class Paths
 		return checkNamedModPath(key, modFolder);
 	}
 
-	private static function checkNamedModPath(key:String, modName:String):Null<String>
+	private static function checkNamedModPath(key:String, modName:String):String
 	{
 		var basePath = key != "" ? '$modName/$currentLevel/' : '';
 		// Load from level folder in a mod

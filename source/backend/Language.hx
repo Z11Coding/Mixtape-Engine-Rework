@@ -55,7 +55,7 @@ class Language
 		#end
 	}
 
-	inline public static function getPhrase(key:String, ?defaultPhrase:String, values:Array<Dynamic> = null):String
+	public static function getPhrase(key:String, ?defaultPhrase:String, values:Array<Dynamic> = null):String
 	{
 		#if TRANSLATIONS_ALLOWED
 		//trace(formatKey(key));

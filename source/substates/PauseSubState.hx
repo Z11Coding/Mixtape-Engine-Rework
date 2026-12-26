@@ -57,7 +57,7 @@ class PauseSubState extends MusicBeatSubstate
 	var cutscene_resetTxt:String = 'lol';
 	var cutscene_skipTxt:String = 'lol';
 
-	public static var songName:String = null;
+	public static var songName:Null<String> = null;
 	public function new(inCutscene:Bool = false,type:PauseType = PauseType.CUTSCENE) {
 		super();
 		cutscene_branding = switch(type){

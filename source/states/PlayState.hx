@@ -91,41 +91,48 @@ class PlayState extends MusicBeatState
 	public var dadMap(get, default):Map<String, Character> = new Map<String, Character>();
 	public var dadMap2(get, default):Map<String, Character> = new Map<String, Character>();
 	public var gfMap(get, default):Map<String, Character> = new Map<String, Character>();
-	private function get_boyfriendMap():Map<String, Character> {
-		return mcm.characterMap.get("boyfriendMap");
+	private function getCharacterMap(name:String):Map<String, Character> {
+		var map = mcm.characterMap.get(name);
+		if (map == null) {
+			var created = new Map<String, Character>();
+			mcm.characterMap.set(name, created);
+			return created;
+		}
+		return map;
 	}
-	private function get_boyfriendMap2():Map<String, Character> {
-		return mcm.characterMap.get("boyfriendMap2");
-	}
-	private function get_dadMap():Map<String, Character> {
-		return mcm.characterMap.get("dadMap");
-	}
-	private function get_dadMap2():Map<String, Character> {
-		return mcm.characterMap.get("dadMap2");
-	}
-	private function get_gfMap():Map<String, Character> {
-		return mcm.characterMap.get("gfMap");
-	}
+	private function get_boyfriendMap():Map<String, Character> return getCharacterMap("boyfriendMap");
+	private function get_boyfriendMap2():Map<String, Character> return getCharacterMap("boyfriendMap2");
+	private function get_dadMap():Map<String, Character> return getCharacterMap("dadMap");
+	private function get_dadMap2():Map<String, Character> return getCharacterMap("dadMap2");
+	private function get_gfMap():Map<String, Character> return getCharacterMap("gfMap");
 
-	public var boyfriendGroup(get, default):FlxSpriteGroup;
-	public var boyfriendGroup2(get, default):FlxSpriteGroup;
-	public var dadGroup(get, default):FlxSpriteGroup;
-	public var dadGroup2(get, default):FlxSpriteGroup;
-	public var gfGroup(get, default):FlxSpriteGroup;
+	public var boyfriendGroup(get, default):FlxSpriteGroup = cast null;
+	public var boyfriendGroup2(get, default):FlxSpriteGroup = cast null;
+	public var dadGroup(get, default):FlxSpriteGroup = cast null;
+	public var dadGroup2(get, default):FlxSpriteGroup = cast null;
+	public var gfGroup(get, default):FlxSpriteGroup = cast null;
+	private function getCharacterGroup(name:String, x:Float, y:Float):FlxSpriteGroup {
+		var group = mcm.characterGroupMap.get(name);
+		if (group == null) {
+			group = new FlxSpriteGroup(x, y);
+			mcm.characterGroupMap.set(name, group);
+		}
+		return group;
+	}
 	private function get_boyfriendGroup():FlxSpriteGroup {
-		return mcm.characterGroupMap.get("boyfriendGroup");
+		return getCharacterGroup("boyfriendGroup", mcm.BF_X, mcm.BF_Y);
 	}
 	private function get_boyfriendGroup2():FlxSpriteGroup {
-		return mcm.characterGroupMap.get("boyfriendGroup2");
+		return getCharacterGroup("boyfriendGroup2", mcm.BF2_X, mcm.BF2_Y);
 	}
 	private function get_dadGroup():FlxSpriteGroup {
-		return mcm.characterGroupMap.get("dadGroup");
+		return getCharacterGroup("dadGroup", mcm.DAD_X, mcm.DAD_Y);
 	}
 	private function get_dadGroup2():FlxSpriteGroup {
-		return mcm.characterGroupMap.get("dadGroup2");
+		return getCharacterGroup("dadGroup2", mcm.DAD2_X, mcm.DAD2_Y);
 	}
 	private function get_gfGroup():FlxSpriteGroup {
-		return mcm.characterGroupMap.get("gfGroup");
+		return getCharacterGroup("gfGroup", mcm.GF_X, mcm.GF_Y);
 	}
 
 	public var BF_X(get, set):Float;
@@ -214,9 +221,9 @@ class PlayState extends MusicBeatState
 	public var playerStrumline(get, set):Strumline;
 
 	// For Psych Compat.
-	public var strumLineNotes(get, default):FlxTypedSpriteGroup<StrumNote>;
-	public var opponentStrums(get, default):FlxTypedSpriteGroup<StrumNote>;
-	public var playerStrums(get, default):FlxTypedSpriteGroup<StrumNote>;
+	public var strumLineNotes(get, default):FlxTypedSpriteGroup<StrumNote> = cast null;
+	public var opponentStrums(get, default):FlxTypedSpriteGroup<StrumNote> = cast null;
+	public var playerStrums(get, default):FlxTypedSpriteGroup<StrumNote> = cast null;
 	public var grpNoteSplashes(get, set):FlxTypedGroup<NoteSplash>;
 
 	public var cpuControlled(get, set):Bool;
@@ -418,13 +425,13 @@ class PlayState extends MusicBeatState
 	}
 
 	// 0.6.X - 0.7.X variables
-	public var modchartTweens(get, default):Map<String, FlxTween>;
-	public var modchartSprites(get, default):Map<String, ModchartSprite>;
-	public var modchartTimers(get, default):Map<String, FlxTimer>;
-	public var modchartSounds(get, default):Map<String, FlxSound>;
-	public var modchartTexts(get, default):Map<String, FlxText>;
-	public var modchartSaves(get, default):Map<String, FlxSave>;
-	public var modchartObjects(get, default):Map<String, FlxSprite>;
+	public var modchartTweens(get, default):Map<String, FlxTween> = cast null;
+	public var modchartSprites(get, default):Map<String, ModchartSprite> = cast null;
+	public var modchartTimers(get, default):Map<String, FlxTimer> = cast null;
+	public var modchartSounds(get, default):Map<String, FlxSound> = cast null;
+	public var modchartTexts(get, default):Map<String, FlxText> = cast null;
+	public var modchartSaves(get, default):Map<String, FlxSave> = cast null;
+	public var modchartObjects(get, default):Map<String, FlxSprite> = cast null;
 
 	private function get_modchartTweens():Map<String, FlxTween> {
 		return scripts.modchartTweens;
@@ -521,15 +528,15 @@ class PlayState extends MusicBeatState
 	private var _uiGroupIndex:Int = -1;
 
 	// Cached strings for performance
-	private var _cachedSongName:String;
+	private var _cachedSongName:String = "";
 	public static var curStage:String = '';
 	public static var stageUI(default, set):String = "normal";
 	public static var uiPrefix:String = "";
 	public static var uiPostfix:String = "";
 	public static var isPixelStage(get, never):Bool;
-	var raveLight:FlxSprite;
-	var raveLightsColors:Array<Int>;
-	var ravemode:Bool;
+	var raveLight:FlxSprite = cast null;
+	var raveLightsColors:Array<Int> = [];
+	var ravemode:Bool = false;
 
 	// 	public static function testSpeedEvent(input:Dynamic):Null<SpeedEvent>
 	// {
@@ -562,7 +569,7 @@ class PlayState extends MusicBeatState
 	//Playlist Stuff
 	public static var isWarmUp:Bool = false;
 	public static var isPlaylist:Bool = false;
-	public var curPlaylist:PlaylistMetadata = null;
+	public var curPlaylist:Null<PlaylistMetadata> = null;
 	public var curSonglist:Array<PlaylistSongMetadata> = [];
 
 	// ! new shit P-Slice
@@ -572,13 +579,13 @@ class PlayState extends MusicBeatState
 
 	public var spawnTime:Float = 2000;
 
-	public var inst:FlxSound;
-	public var vocals:FlxSound;
-	public var opponentVocals:FlxSound;
-	public var gfVocals:FlxSound;
+	public var inst:FlxSound = cast null;
+	public var vocals:FlxSound = cast null;
+	public var opponentVocals:FlxSound = cast null;
+	public var gfVocals:FlxSound = cast null;
 
-	public var camFollow:FlxObject;
-	private static var prevCamFollow:FlxObject;
+	public var camFollow:FlxObject = cast null;
+	private static var prevCamFollow:Null<FlxObject> = null;
 
 	public var camZooming:Bool = false;
 	public var camZoomingMult:Float = 1;
@@ -604,11 +611,11 @@ class PlayState extends MusicBeatState
 	private var healthBarTween:FlxTween;
 
 	private var healthBarShader:ColorSwap;
-	public var healthBar:Bar;
-	public var healthBarOverflow:Bar;
-	public var healthBarBlock:FlxSprite;
-	public var minBarBlock:FlxSprite;
-	public var timeBar:Bar;
+	public var healthBar:Bar = cast null;
+	public var healthBarOverflow:Bar = cast null;
+	public var healthBarBlock:FlxSprite = cast null;
+	public var minBarBlock:FlxSprite = cast null;
+	public var timeBar:Bar = cast null;
 	var songPercent:Float = 0;
 
 	private var generatedMusic:Bool = false;
@@ -628,24 +635,24 @@ class PlayState extends MusicBeatState
 	public var pressMissDamage:Float = 0.05;
 
 	public var botplaySine:Float = 0;
-	public var botplayTxt:FlxText;
-	public var legacyLuaTestTxt:FlxText; // Text to indicate Legacy Lua testing mode
+	public var botplayTxt:FlxText = cast null;
+	public var legacyLuaTestTxt:FlxText = cast null; // Text to indicate Legacy Lua testing mode
 
-	public var iconP1:HealthIcon;
-	public var iconP2:HealthIcon;
-	public var iconP12:HealthIcon;
-	public var iconP22:HealthIcon;
+	public var iconP1:HealthIcon = cast null;
+	public var iconP2:HealthIcon = cast null;
+	public var iconP12:Null<HealthIcon> = null;
+	public var iconP22:Null<HealthIcon> = null;
 
-	public var camHUD:FlxCamera;
-	public var camGame:FlxCamera;
-	public var camCredit:FlxCamera;
-	public var camOther:FlxCamera;
-	public var camCOD:FlxCamera;
+	public var camHUD:FlxCamera = cast null;
+	public var camGame:FlxCamera = cast null;
+	public var camCredit:FlxCamera = cast null;
+	public var camOther:FlxCamera = cast null;
+	public var camCOD:FlxCamera = cast null;
 	public var cameraSpeed:Float = 1;
 
-	public var scoreTxt:FlxText;
-	var timeTxt:FlxText;
-	var modchartDebugTxt:FlxText;
+	public var scoreTxt:FlxText = cast null;
+	var timeTxt:FlxText = cast null;
+	var modchartDebugTxt:FlxText = cast null;
 	var scoreTxtTween:Null<FlxTween>;
 
 	public static var campaignScore:Int = 0;
@@ -722,7 +729,7 @@ class PlayState extends MusicBeatState
 	// Lua shit
 	public static var instance:PlayState;
 	public var introSoundsSuffix:String = '';
-	public var songName:String;
+	public var songName:String = "";
 
 	// Callbacks for stages
 	public var startCallback:Void->Void = null;
@@ -737,36 +744,36 @@ class PlayState extends MusicBeatState
 	public static var savedTime:Float = 0;
 	public static var playAsGF:Bool = false;
 	public static var inSecretSong:Bool = false;
-	private var specialOverlays:FlxTypedGroup<FlxSprite>;
+	private var specialOverlays:FlxTypedGroup<FlxSprite> = cast null;
 	@:allow(managers.PlayfieldManager)
-	private var timerExtensions:Array<Float>;
-	public var introStageBar:FlxSprite;
-	public var introStageText:FlxTypedGroup<FlxText>;
-	public var introStageStuff:FlxTypedGroup<Dynamic>;
+	private var timerExtensions:Array<Float> = [];
+	public var introStageBar:FlxSprite = cast null;
+	public var introStageText:FlxTypedGroup<FlxText> = cast null;
+	public var introStageStuff:FlxTypedGroup<Dynamic> = cast null;
 	public var mashViolations:Int = 0;
 	public var mashing:Int = 0;
 	public var maskedSongLength:Float = -1;
-	public var lyrics:FlxText;
+	public var lyrics:FlxText = cast null;
 	public var rainIntensity:Float = 0;
-	public var skipTxt:FlxText;
+	public var skipTxt:FlxText = cast null;
 	public var curHealthMode:String = "Mixtape";
 	var allowSkip:Bool = false;
 	var lastUpdateTime:Float = 0.0;
 	var endingTimeLimit:Int = 20;
-	var metadata:MetadataFile;
+	var metadata:MetadataFile = cast null;
 	var hasMetadataFile:Bool = false;
 	var Text:Array<String> = [];
-	var whiteBG:FlxSprite;
+	var whiteBG:FlxSprite = cast null;
 	var needSkip:Bool = false;
 	var skipActive:Bool = false;
 	var skipTo:Float;
-	var blackOverlay:FlxSprite;
-	var blackUnderlay:FlxSprite;
+	var blackOverlay:FlxSprite = cast null;
+	var blackUnderlay:FlxSprite = cast null;
 	var credText:Array<String> = [];
-	var songTxt:FlxText;
-	var artistTxt:FlxText;
-	var charterTxt:FlxText;
-	var modTxt:FlxText;
+	var songTxt:FlxText = cast null;
+	var artistTxt:FlxText = cast null;
+	var charterTxt:FlxText = cast null;
+	var modTxt:FlxText = cast null;
 	var healthmoderandomizer:Array<Chance> = [
 		{item: "OG", chance: 14.28},
 		{item: "Mixtape", chance: 14.28},
@@ -777,14 +784,14 @@ class PlayState extends MusicBeatState
 		{item: "Lives + HealthBar", chance: 14.28},
 		{item: "Amalgam", chance: 2.5}, /// ooo secret mode ooo
 	];
-	var rank:RankingManager;
+	var rank:RankingManager = cast null;
 
 	// Thank you mic'ed up engine, for making my life SO much easier lol
 	public var hearts:FlxTypedGroup<FlxSprite>;
 	public var lives:Int = 1;
 
 	//THE MANAGERS
-	public var comboManager:ComboManager;
+	public var comboManager:ComboManager = cast null;
 
 	public var ratingsData(get, never):Array<Rating>;
 	public var combo(get, set):Int;
@@ -836,10 +843,10 @@ class PlayState extends MusicBeatState
 	// things from trials
 	public var bfkilledcheck:Bool = false;
 	var justmissed:Bool = false;
-	var middlecircle:FlxSprite;
+	var middlecircle:FlxSprite = cast null;
 	var hasGlow:Bool = false;
 	var strumFocus:Bool = false;
-	var daStatic:FlxSprite;
+	var daStatic:FlxSprite = cast null;
 	var thunderON:Bool = false;
 	var gfScared:Bool = false;
 
@@ -847,9 +854,9 @@ class PlayState extends MusicBeatState
 	public var camCurTarget:Null<Character> = null;
 	public var zoomEveryBeat:Int = 1;
 	public var holdsGiveHP:Bool = false;
-	public var playerScoreTxt:FlxText;
-	public var opponentScoreTxt:FlxText;
-	var aiText:String;
+	public var playerScoreTxt:FlxText = cast null;
+	public var opponentScoreTxt:FlxText = cast null;
+	var aiText:String = "";
 
 	public var camGamefilters:Array<BitmapFilter> = [];
 	public var camHUDfilters:Array<BitmapFilter> = [];
@@ -866,10 +873,10 @@ class PlayState extends MusicBeatState
 	var currentUnoColor:Int = 0xFFFF0000; // Default red
 
 	// Gameplay Mechanics
-	public var loopMode:Bool = ClientPrefs.getGameplaySetting('loopMode', false);
-	public var loopModeChallenge:Bool = ClientPrefs.getGameplaySetting('loopModeC', false);
-	public var loopPlayMult:Float = ClientPrefs.getGameplaySetting('loopPlayMult', 1.05);
-	public var maniaMode:Bool = ClientPrefs.getGameplaySetting('maniaMode', false);
+	public var loopMode:Bool = ClientPrefs.getGameplaySetting('loopMode', false) == true;
+	public var loopModeChallenge:Bool = ClientPrefs.getGameplaySetting('loopModeC', false) == true;
+	public var loopPlayMult:Float = getGameplaySettingFloatValue('loopPlayMult', 1.05);
+	public var maniaMode:Bool = ClientPrefs.getGameplaySetting('maniaMode', false) == true;
 	public var gimmicksAllowed:Bool = false;
 	public var mixupMode:Bool = false;
 
@@ -882,28 +889,28 @@ class PlayState extends MusicBeatState
 	public static var resettingState:Bool = false;
 
 	//Various things from other engines
-	public var visual:AudioDisplay;
+	public var visual:AudioDisplay = cast null;
 	public var vocalvisual:AudioDisplay = null;
 	public var oppvisual:AudioDisplay = null;
 
 	#if MECHANICS_MOD_ALLOWED
 	// Mechanics Mod
 	public static var mechanicsMod:MechanicsPlaystate;
-	public var shapeGroup:FlxTypedGroup<Shape>;
+	public var shapeGroup:FlxTypedGroup<Shape> = cast null;
 
 	public static var moveStrumSections:Array<Null<Bool>> = [];
 	public var mechanicInfo:Map<String, {description:String, value:Float}> = [];
-	public var sleepFog:FlxSprite;
-	public var dodgeFog:FlxSprite;
-	public var dodgeText:FlxText;
+	public var sleepFog:FlxSprite = cast null;
+	public var dodgeFog:FlxSprite = cast null;
+	public var dodgeText:FlxText = cast null;
 	public var lastKill:Int = -1;
-	public var barCursor:FlxSprite;
-	public var mouseCursor:FlxSprite;
-	var shapeTmr:FlxTimer;
+	public var barCursor:FlxSprite = cast null;
+	public var mouseCursor:FlxSprite = cast null;
+	var shapeTmr:FlxTimer = cast null;
 	#end
 
 	//JS Engine shenanigans
-	public var renderedTxt:FlxText;
+	public var renderedTxt:FlxText = cast null;
 	var limitNC = 0;
 	public var amountOfRenderedNotes:Float = 0;
 	public var maxRenderedNotes:Float = 0;
@@ -915,17 +922,17 @@ class PlayState extends MusicBeatState
 
 	//Plus Engine
 	// StepMania UI
-	var smScoreTxt:FlxText;
-	var smAccuracyTxt:FlxText;
-	var smRatingTxt:FlxText;
-	var smScoreTween:FlxTween;
+	var smScoreTxt:FlxText = cast null;
+	var smAccuracyTxt:FlxText = cast null;
+	var smRatingTxt:FlxText = cast null;
+	var smScoreTween:Null<FlxTween> = null;
 	var smDisplayedScore:Float = 0; // Score shown (animated)
 	var isStepManiaChart:Bool = false;
 
 	// StepMania Judgements
-	var smJudgement:FlxSprite;
+	var smJudgement:FlxSprite = cast null;
 	var smJudgementTween:Null<FlxTween>;
-	var judgementCounter:JudCounter;
+	var judgementCounter:Null<JudCounter> = null;
 
 	// TPS/NPS System
 	var notesHitArray:Array<Date> = [];
@@ -944,9 +951,21 @@ class PlayState extends MusicBeatState
 	var isNotITG:Bool = false;
 
 	// End of Mixtape Engine's large amount of bull
+	private static inline function getGameplaySettingFloatValue(name:String, defaultValue:Float):Float {
+		var value:Dynamic = ClientPrefs.getGameplaySetting(name, defaultValue);
+		if (value == null) return defaultValue;
+		var parsed:Float = Std.parseFloat(Std.string(value));
+		return Math.isNaN(parsed) ? defaultValue : parsed;
+	}
+
 	private inline function isGameplaySettingEnabled(name:String, defaultValue:Bool = false):Bool {
 		var value:Dynamic = ClientPrefs.getGameplaySetting(name, defaultValue);
-		return value == true;
+		return value == null ? defaultValue : value == true;
+	}
+
+	private inline function getGameplaySettingString(name:String, defaultValue:String):String {
+		var value:Dynamic = ClientPrefs.getGameplaySetting(name, defaultValue);
+		return value == null ? defaultValue : Std.string(value);
 	}
 
 	private inline function getGameplaySettingFloat(name:String, defaultValue:Float):Float {
@@ -1008,7 +1027,7 @@ class PlayState extends MusicBeatState
 	{
 		super.create();
 		// Cache frequently used values for performance
-		_cachedSongName = SONG?.song?.toLowerCase();
+		_cachedSongName = SONG?.song?.toLowerCase() ?? "";
 
 		// if (SONG != null)
 		// {
@@ -1130,7 +1149,7 @@ class PlayState extends MusicBeatState
 						tmr.reset(FlxG.random.float(5, 20));
 				};
 
-				spawnShapes(null);
+				spawnShapes(cast null);
 
 				shapeTmr.start(FlxG.random.float(5, 10), spawnShapes);
 
@@ -1178,7 +1197,7 @@ class PlayState extends MusicBeatState
 		comboManager = new ComboManager();
 
 		PauseSubState.songName = null; //Reset to default
-		playbackRate = ClientPrefs.getGameplaySetting('songspeed');
+		playbackRate = getGameplaySettingFloat('songspeed', 1);
 
 		// Initialize TPS/NPS system
 		notesHitArray = [];
@@ -1190,20 +1209,20 @@ class PlayState extends MusicBeatState
 			FlxG.sound.music.stop();
 
 		// Gameplay settings
-		healthGain = ClientPrefs.getGameplaySetting('healthgain');
-		healthLoss = ClientPrefs.getGameplaySetting('healthloss');
-		instakillOnMiss = ClientPrefs.getGameplaySetting('instakill');
+		healthGain = getGameplaySettingFloat('healthgain', 1);
+		healthLoss = getGameplaySettingFloat('healthloss', 1);
+		instakillOnMiss = isGameplaySettingEnabled('instakill');
 		practiceMode = isGameplaySettingEnabled('practice');
 		cpuControlled = isGameplaySettingEnabled('botplay');
-		chartModifier = ClientPrefs.getGameplaySetting('chartModifier', 'Normal');
+		chartModifier = getGameplaySettingString('chartModifier', 'Normal');
 		trace("Chart Modifier: " + chartModifier);
-		bothMode = ClientPrefs.getGameplaySetting('bothMode', false);
-		mixupMode = (ClientPrefs.getGameplaySetting('mixMode', false) || SONG.song == "Small Argument" && inSecretSong && !inArchipelagoMode) && !bothMode;
-		opponentmode = ClientPrefs.getGameplaySetting('opponentplay', false) && !bothMode;
-		playAsGF = ClientPrefs.getGameplaySetting('gfMode', false) && !bothMode && !opponentmode; // dont do it to yourself its not worth it
-		holdsGiveHP = ClientPrefs.getGameplaySetting('holdsgivehp', holdsGiveHP);
+		bothMode = isGameplaySettingEnabled('bothMode');
+		mixupMode = (isGameplaySettingEnabled('mixMode') || SONG.song == "Small Argument" && inSecretSong && !inArchipelagoMode) && !bothMode;
+		opponentmode = isGameplaySettingEnabled('opponentplay') && !bothMode;
+		playAsGF = isGameplaySettingEnabled('gfMode') && !bothMode && !opponentmode; // dont do it to yourself its not worth it
+		holdsGiveHP = isGameplaySettingEnabled('holdsgivehp', holdsGiveHP);
 		guitarHeroSustains = ClientPrefs.data.guitarHeroSustains;
-		playfield.oppDifficulty = (SONG.song == "Small Argument" && inSecretSong && !inArchipelagoMode) ? "Baby Mode" : ClientPrefs.getGameplaySetting('oppDifficulty', 'Average FNF Player');
+		playfield.oppDifficulty = (SONG.song == "Small Argument" && inSecretSong && !inArchipelagoMode) ? "Baby Mode" : getGameplaySettingString('oppDifficulty', 'Average FNF Player');
 		gimmicksAllowed = ClientPrefs.data.gimmicksAllowed;
 		guitarHeroSustains = ClientPrefs.data.guitarHeroSustains;
 
@@ -2165,7 +2184,10 @@ class PlayState extends MusicBeatState
 			uiGroup.add(dodgeFog);
 
 			dodgeText = new FlxText(0, 0, FlxG.width * 0.9, "", 24);
-			dodgeText.text = 'Press ${ClientPrefs.keyBinds['dodge'][0].toString()}${(ClientPrefs.keyBinds['dodge'][1] != NONE ? "or" + ClientPrefs.keyBinds['dodge'][1].toString() : "")} to dodge!';
+			var dodgeBinds = ClientPrefs.keyBinds.get('dodge');
+			var dodgeKey1 = dodgeBinds != null && dodgeBinds.length > 0 ? dodgeBinds[0] : NONE;
+			var dodgeKey2 = dodgeBinds != null && dodgeBinds.length > 1 ? dodgeBinds[1] : NONE;
+			dodgeText.text = 'Press ${dodgeKey1.toString()}${(dodgeKey2 != NONE ? "or" + dodgeKey2.toString() : "")} to dodge!';
 			dodgeText.setFormat(Paths.font("vcr.ttf"), 24, 0xFFFFFFFF, CENTER, OUTLINE, 0xFF000000);
 			dodgeText.borderSize = 2.5;
 			dodgeText.antialiasing = ClientPrefs.data.antialiasing;
@@ -2220,20 +2242,21 @@ class PlayState extends MusicBeatState
 		// Add all manager-related stuff here
 		conductor.addSectionCallback((curSec:Int, backward:Bool) ->
 		{
-			if (SONG.notes[curSec] != null)
+			var section = SONG.notes[curSec];
+			if (section != null)
 			{
 				if (generatedMusic && !endingSong && !isCameraOnForcedPos)
 					moveCameraSection();
 
-				if (SONG.notes[curSec].changeBPM)
+				if (section.changeBPM == true)
 				{
 					setOnScripts('curBpm', conductor.currentBpm);
 					setOnScripts('crochet', conductor.currentBeatTime);
 					setOnScripts('stepCrochet', conductor.currentStepTime);
 				}
-				setOnScripts('mustHitSection', SONG.notes[curSec].mustHitSection);
-				setOnScripts('altAnim', SONG.notes[curSec].altAnim);
-				setOnScripts('gfSection', SONG.notes[curSec].gfSection);
+				setOnScripts('mustHitSection', section.mustHitSection);
+				setOnScripts('altAnim', section.altAnim);
+				setOnScripts('gfSection', section.gfSection);
 			}
 
 			setOnScripts('curSection', curSec);
@@ -2828,7 +2851,7 @@ class PlayState extends MusicBeatState
 
 	function loadSingleStageFile(stageName:String, reloadStageData:Bool = false)
 	{
-		var stageData:StageFile = null;
+		var stageData:Null<StageFile> = null;
 
 		// When called during a stage change event, handle group removal, stage data reload, and group re-add
 		if (reloadStageData) {
@@ -2844,6 +2867,7 @@ class PlayState extends MusicBeatState
 			curStage = stageName;
 			isNotITG = (curStage == 'notitg');
 			stageData = StageData.getStageFile(curStage);
+			if (stageData == null) stageData = StageData.dummy();
 			defaultCamZoom = stageData.defaultZoom;
 			defaultStageZoom = defaultCamZoom;
 			if (defaultCamHudZoom == 0) defaultCamHudZoom = 1;
@@ -2901,9 +2925,8 @@ class PlayState extends MusicBeatState
 		}
 
 		// Get stageData for initial load case (non-reload)
-		if (stageData == null) {
-			stageData = StageData.getStageFile(stageName);
-		}
+		if (stageData == null) stageData = StageData.getStageFile(stageName);
+		if (stageData == null) stageData = StageData.dummy();
 
 		var stageFileLoaded:String = "";
 
@@ -2982,8 +3005,8 @@ class PlayState extends MusicBeatState
 	function startCharacterPos(char:Character, ?gfCheck:Bool = false)
 		mcm.startCharacterPos(char, gfCheck);
 
-	public var videoCutscene:VideoSprite = null;
-	public function startVideo(name:String, forMidSong:Bool = false, canSkip:Bool = true, loop:Bool = false, playOnLoad:Bool = true)
+	public var videoCutscene:Null<VideoSprite> = null;
+	public function startVideo(name:String, forMidSong:Bool = false, canSkip:Bool = true, loop:Bool = false, playOnLoad:Bool = true):Null<VideoSprite>
 	{
 		#if FEATURE_VIDEO_PLAYBACK
 		inCutscene = !forMidSong;
@@ -3001,8 +3024,10 @@ class PlayState extends MusicBeatState
 
 		if (foundFile)
 		{
-			videoCutscene = new VideoSprite(fileName, forMidSong, canSkip, loop);
-			if(forMidSong) videoCutscene.videoSprite.bitmap.rate = playbackRate;
+			var currentVideo = new VideoSprite(fileName, forMidSong, canSkip, loop);
+			videoCutscene = currentVideo;
+			if (forMidSong && currentVideo.videoSprite != null && currentVideo.videoSprite.bitmap != null)
+				currentVideo.videoSprite.bitmap.rate = playbackRate;
 
 			// Finish callback
 			if (!forMidSong)
@@ -3019,15 +3044,15 @@ class PlayState extends MusicBeatState
 					inCutscene = false;
 					startAndEnd();
 				}
-				videoCutscene.finishCallback = onVideoEnd;
-				videoCutscene.onSkip = onVideoEnd;
+				currentVideo.finishCallback = onVideoEnd;
+				currentVideo.onSkip = onVideoEnd;
 			}
-			if (GameOverSubstate.instance != null && isDead) GameOverSubstate.instance.add(videoCutscene);
-			else add(videoCutscene);
+			if (GameOverSubstate.instance != null && isDead) GameOverSubstate.instance.add(currentVideo);
+			else add(currentVideo);
 
 			if (playOnLoad)
-				videoCutscene.play();
-			return videoCutscene;
+				currentVideo.play();
+			return currentVideo;
 		}
 		#if (LUA_ALLOWED || HSCRIPT_ALLOWED)
 		else addTextToDebug("Video not found: " + fileName, FlxColor.RED);
@@ -3045,7 +3070,7 @@ class PlayState extends MusicBeatState
 	public var syncedVideos:Array<SyncedVideoSprite> = [];
 	public var queuedSyncedVideos:Array<{video: SyncedVideoSprite, startTime: Float}> = [];
 
-	public function makeSyncedVideoSprite(name:String, ?x:Float = 0, ?y:Float = 0, ?syncOffset:Float = 0, ?canSkip:Bool = false, ?shouldLoop:Bool = false, ?addBehind:String = 'none'):SyncedVideoSprite
+	public function makeSyncedVideoSprite(name:String, ?x:Float = 0, ?y:Float = 0, ?syncOffset:Float = 0, ?canSkip:Bool = false, ?shouldLoop:Bool = false, ?addBehind:String = 'none'):Null<SyncedVideoSprite>
 	{
 		#if FEATURE_VIDEO_PLAYBACK
 		var foundFile:Bool = false;
@@ -3061,15 +3086,15 @@ class PlayState extends MusicBeatState
 		if (foundFile)
 		{
 			var syncedVideo = new SyncedVideoSprite(fileName, false, canSkip, shouldLoop, syncOffset, true);
-			syncedVideo.x = x;
-			syncedVideo.y = y;
+			syncedVideo.x = x ?? 0;
+			syncedVideo.y = y ?? 0;
 
 			syncedVideos.push(syncedVideo);
 
 			if (GameOverSubstate.instance != null && isDead)
 				GameOverSubstate.instance.add(syncedVideo);
 			else {
-				switch(addBehind.toLowerCase()){
+				switch((addBehind ?? 'none').toLowerCase()){
 					case "bf" | "boyfriend": addBehindBF(syncedVideo);
 					case "gf" | "girlfriend": addBehindGF(syncedVideo);
 					case "dad" | "opponent": addBehindDad(syncedVideo);
@@ -3091,7 +3116,7 @@ class PlayState extends MusicBeatState
 		return null;
 	}
 
-	public function queueSyncedVideoSprite(name:String, startTime:Float, ?x:Float = 0, ?y:Float = 0, ?syncOffset:Float = 0, ?canSkip:Bool = false, ?shouldLoop:Bool = false, ?addBehind:String = 'none'):SyncedVideoSprite
+	public function queueSyncedVideoSprite(name:String, startTime:Float, ?x:Float = 0, ?y:Float = 0, ?syncOffset:Float = 0, ?canSkip:Bool = false, ?shouldLoop:Bool = false, ?addBehind:String = 'none'):Null<SyncedVideoSprite>
 	{
 		#if FEATURE_VIDEO_PLAYBACK
 		var foundFile:Bool = false;
@@ -3107,8 +3132,8 @@ class PlayState extends MusicBeatState
 		if (foundFile)
 		{
 			var syncedVideo = new SyncedVideoSprite(fileName, false, canSkip, shouldLoop, syncOffset, false);
-			syncedVideo.x = x;
-			syncedVideo.y = y;
+			syncedVideo.x = x ?? 0;
+			syncedVideo.y = y ?? 0;
 			syncedVideo.queueStart(startTime);
 
 			syncedVideos.push(syncedVideo);
@@ -3117,7 +3142,7 @@ class PlayState extends MusicBeatState
 			if (GameOverSubstate.instance != null && isDead)
 				GameOverSubstate.instance.add(syncedVideo);
 			else {
-				switch(addBehind.toLowerCase()){
+				switch((addBehind ?? 'none').toLowerCase()){
 					case "bf" | "boyfriend": addBehindBF(syncedVideo);
 					case "gf" | "girlfriend": addBehindGF(syncedVideo);
 					case "dad" | "opponent": addBehindDad(syncedVideo);
@@ -3160,7 +3185,7 @@ class PlayState extends MusicBeatState
 	}
 
 	var dialogueCount:Int = 0;
-	public var psychDialogue:DialogueBoxPsych;
+	public var psychDialogue:Null<DialogueBoxPsych> = null;
 	//You don't have to add a song, just saying. You can just do "startDialogue(DialogueBoxPsych.parseDialogue(Paths.json(songName + '/dialogue')))" and it should load dialogue.json
 	public function startDialogue(dialogueFile:DialogueFile, ?song:String = null):Void
 	{
@@ -3192,13 +3217,13 @@ class PlayState extends MusicBeatState
 		}
 	}
 
-	var startTimer:FlxTimer;
+	var startTimer:FlxTimer = cast null;
 	var finishTimer:FlxTimer = null;
 
 	// For being able to mess with the sprites on Lua
-	public var countdownReady:FlxSprite;
-	public var countdownSet:FlxSprite;
-	public var countdownGo:FlxSprite;
+	public var countdownReady:FlxSprite = cast null;
+	public var countdownSet:FlxSprite = cast null;
+	public var countdownGo:FlxSprite = cast null;
   public function startReceptorIntro():Void
   {
     if (playerStrumline != null) playerStrumline.fadeInArrows();
@@ -3294,9 +3319,12 @@ class PlayState extends MusicBeatState
 			if (chartModifier == "ManiaConverter") {
 				trace("Setting the mania");
 				playfield.changeMania(convertMania, isStoryMode || playfield.skipArrowStartTween);
-			} else if (SONG.startMania != null && SONG.startMania != mania) {
-				trace("Fixing Mania");
-				playfield.changeMania(SONG.startMania, isStoryMode || playfield.skipArrowStartTween);
+			} else {
+				var songStartMania = SONG.startMania;
+				if (songStartMania != null && songStartMania != mania) {
+					trace("Fixing Mania");
+					playfield.changeMania(songStartMania, isStoryMode || playfield.skipArrowStartTween);
+				}
 			}
 			else if (SONG.mania != null && SONG.mania != mania) {
 				trace("Fixing Mania");
@@ -3597,7 +3625,7 @@ class PlayState extends MusicBeatState
 
 		if (!resettingState && ClientPrefs.data.showScoreText) { // to prevernt a very stupid crash for songswitching
 			var col:String = '';
-			var str:String = Language.getPhrase('rating_${comboManager.ratingName}', comboManager.ratingName) ?? comboManager.ratingName;
+			var str:String = Language.getPhrase('rating_${comboManager.ratingName}', comboManager.ratingName);
 			if(comboManager.totalPlayed != 0)
 			{
 				var percent:Float = CoolUtil.floorDecimal(comboManager.ratingPercent * 100, 2);
@@ -3619,7 +3647,7 @@ class PlayState extends MusicBeatState
 				else
 					col = "&";
 
-				str = '${Language.getPhrase('rating_${comboManager.ratingName}', comboManager.ratingName) ?? comboManager.ratingName} $col(${percent}%) $col - ${Language.getPhrase(comboManager.ratingFC) ?? comboManager.ratingFC}';
+				str = '${Language.getPhrase('rating_${comboManager.ratingName}', comboManager.ratingName)} $col(${percent}%) $col - ${Language.getPhrase(comboManager.ratingFC)}';
 				rank.updateRank();
 			}
 
@@ -3631,12 +3659,12 @@ class PlayState extends MusicBeatState
 			else {
 				var tempScore:String;
 				if(!instakillOnMiss) {
-					var missLabel:String = ClientPrefs.data.badShitBreakCombo ? (Language.getPhrase('combo_breaks', 'Combo Breaks') ?? 'Combo Breaks') : (Language.getPhrase('misses', 'Misses') ?? 'Misses');
+					var missLabel:String = ClientPrefs.data.badShitBreakCombo ? Language.getPhrase('combo_breaks', 'Combo Breaks') : Language.getPhrase('misses', 'Misses');
 					var missCount:Int = ClientPrefs.data.badShitBreakCombo ? comboManager.comboBreaks : comboManager.songMisses;
 					tempScore = '${if (ClientPrefs.data.showScore) 'Score: ${comboManager.songScore} | ' else ""}${if (ClientPrefs.data.showMisses) 'Misses: ${comboManager.songMisses} | ' else ""}${if (ClientPrefs.data.showRating) 'Rating: ${str} | ' else ""}${if (ClientPrefs.data.showNPS) 'NPS: ${nps}/${maxNPS}' else ""}';
 				}
 				else {
-					tempScore = Language.getPhrase('score_text_instakill', '${if (ClientPrefs.data.showScore) 'Score: {1} | ' else ""}${if (ClientPrefs.data.showRating) 'Rating: {2} | ' else ""}${if (ClientPrefs.data.showNPS) 'NPS: {3}/{4}' else ""}', [comboManager.songScore, str, nps, maxNPS]) ?? '';
+					tempScore = Language.getPhrase('score_text_instakill', '${if (ClientPrefs.data.showScore) 'Score: {1} | ' else ""}${if (ClientPrefs.data.showRating) 'Rating: {2} | ' else ""}${if (ClientPrefs.data.showNPS) 'NPS: {3}/{4}' else ""}', [comboManager.songScore, str, nps, maxNPS]);
 					scoreTxt.borderColor = FlxColor.fromRGB(255, 0, 0);
 				}
 				var healthTxt:String = '100';
@@ -3993,7 +4021,7 @@ class PlayState extends MusicBeatState
 			skipTxt.setBorderStyle(FlxTextBorderStyle.OUTLINE, FlxColor.BLACK, 2, 1);
 			skipTxt.cameras = [camHUD];
 			skipTxt.alpha = 0;
-			skipTxt.font = Paths.font('comboFont.ttf') ?? 'assets/fonts/vcr.ttf';
+			skipTxt.font = Paths.font('comboFont.ttf');
 			FlxTween.tween(skipTxt, {alpha: 1}, 0.2);
 			add(skipTxt);
 		}
@@ -4339,7 +4367,7 @@ class PlayState extends MusicBeatState
 		} catch(e){}
 	}
 
-	public var initY:Float;
+	public var initY:Float = 0;
 	var lastHealth:Float = -1;
 	public var forceModSyncOff:Bool = false;
 	override public function update(elapsed:Float)
@@ -5419,8 +5447,8 @@ class PlayState extends MusicBeatState
 	}
 
 	var iconsAnimations:Bool = true;
-	public var karmaTmr:FlxTimer;
-	public var karmaBarTmr:FlxTimer;
+	public var karmaTmr:Null<FlxTimer> = null;
+	public var karmaBarTmr:Null<FlxTimer> = null;
 	public var karmaActive:Bool = false;
 	public var noTriggerKarma:Bool = false; // helper variable to prevent other mechanics
 	function set_health(value:Float):Float // You can alter how icon animations work here
@@ -5889,7 +5917,7 @@ class PlayState extends MusicBeatState
 
 	public var isDead:Bool = false; //Don't mess with this on Lua!!!
 	public var gameOverTimer:Null<FlxTimer>;
-	var killPlayer:Bool;
+	var killPlayer:Bool = false;
 	public function doDeathCheck(?skipHealthCheck:Bool = false) {
 		switch (curHealthMode) {
 			case "OG":
@@ -7015,9 +7043,10 @@ class PlayState extends MusicBeatState
 		if(sec == null) sec = conductor.currentMeasure;
 		if(sec < 0) sec = 0;
 
-		if(SONG.notes[sec] == null) return;
+		var currentSection = SONG.notes[sec];
+		if (currentSection == null) return;
 
-		if (gf != null && SONG.notes[sec].gfSection)
+		if (gf != null && currentSection.gfSection == true)
 		{
 			camFollow.setPosition(gf.getMidpoint().x, gf.getMidpoint().y);
 			camFollow.x += gf.cameraPosition[0] + girlfriendCameraOffset[0];
@@ -7028,7 +7057,7 @@ class PlayState extends MusicBeatState
 			return;
 		}
 
-		if (dad2 != null && SONG.notes[conductor.currentMeasure].exSection && !SONG.notes[conductor.currentMeasure].mustHitSection)
+		if (dad2 != null && currentSection.exSection == true && currentSection.mustHitSection != true)
 		{
 			camFollow.setPosition(dad2.getMidpoint().x, dad2.getMidpoint().y);
 			camFollow.x += dad2.cameraPosition[0] + opponent2CameraOffset[0];
@@ -7040,7 +7069,7 @@ class PlayState extends MusicBeatState
 			return;
 		}
 
-		if (bf2 != null && SONG.notes[conductor.currentMeasure].exSection && SONG.notes[conductor.currentMeasure].gfSection != true && SONG.notes[conductor.currentMeasure].mustHitSection)
+		if (bf2 != null && currentSection.exSection == true && currentSection.gfSection != true && currentSection.mustHitSection == true)
 		{
 			camFollow.setPosition(bf2.getMidpoint().x, bf2.getMidpoint().y);
 			camFollow.x += bf2.cameraPosition[0] + boyfriend2CameraOffset[0];
@@ -7052,7 +7081,7 @@ class PlayState extends MusicBeatState
 			return;
 		}
 
-		var isDad:Bool = (SONG.notes[conductor.currentMeasure].exSection != true && SONG.notes[sec].mustHitSection != true);
+		var isDad:Bool = (currentSection.exSection != true && currentSection.mustHitSection != true);
 		moveCamera(isDad);
 		if (isDad)
 			callOnScripts('onMoveCamera', ['dad']);
@@ -7648,7 +7677,7 @@ class PlayState extends MusicBeatState
 							oldRank: prevScoreRank,
 							newRank: fpRank,
 							songId: curSong,
-							difficultyId: (Difficulty.getString() ?? Difficulty.getDefault()),
+							difficultyId: Difficulty.getString(),
 							playRankAnim: !botplay
 						};
 						FlxG.switchState(() -> states.freeplay.VSliceFreeplayState.build());
@@ -7665,7 +7694,7 @@ class PlayState extends MusicBeatState
 					playRankAnim: false,
 					newRank: fpRank,
 					songId: curSong,
-					difficultyId: (Difficulty.getString() ?? Difficulty.getDefault())
+					difficultyId: Difficulty.getString()
 				};
 				openSubState(new StickerSubState(null, (sticker) -> states.freeplay.VSliceFreeplayState.build(null, sticker)));
 			}
@@ -7758,7 +7787,7 @@ class PlayState extends MusicBeatState
 			storyMode: isStoryMode,
 			playlistMode: isPlaylist,
 			songId: curSong,
-			difficultyId: (Difficulty.getString() ?? Difficulty.getDefault()),
+			difficultyId: Difficulty.getString(),
 			title: isPlaylist ? '${curPlaylist.playlistName} complete!' : (isStoryMode ? ('${storyCampaignTitle}') : fpText),
 			scoreData: scoreData,
 			prevScoreRank: prevScoreRank,
@@ -8607,7 +8636,7 @@ class PlayState extends MusicBeatState
 
 		// play character anims
 		var char:Character = boyfriend;
-		if((note != null && note.gfNote == true) || (SONG.notes[conductor.currentMeasure] != null && SONG.notes[conductor.currentMeasure].gfSection)) char = gf;
+		if((note?.gfNote == true) || (SONG.notes[conductor.currentMeasure] != null && SONG.notes[conductor.currentMeasure].gfSection)) char = gf;
 		if (note != null) {
 			if (opponentmode || !note.mustPress)
 				char = dad;
@@ -9725,10 +9754,10 @@ class PlayState extends MusicBeatState
 						unlock = (!usedPractice && comboManager.ratingFC == "[Ok I guess...]");
 
 					case 'erect':
-						unlock = (!usedPractice && ((Difficulty.getString(storyDifficulty) ?? Difficulty.getDefault()).toLowerCase() == 'erect' || (Difficulty.getString(storyDifficulty) ?? Difficulty.getDefault()).toLowerCase() == 'nightmare'));
+						unlock = (!usedPractice && (Difficulty.getString(storyDifficulty).toLowerCase() == 'erect' || Difficulty.getString(storyDifficulty).toLowerCase() == 'nightmare'));
 
 					case 'nightmare':
-						unlock = (!usedPractice && (Difficulty.getString(storyDifficulty) ?? Difficulty.getDefault()).toLowerCase() == 'nightmare' && CoolUtil.floorDecimal(comboManager.ratingPercent * 100, 2) >= 100);
+						unlock = (!usedPractice && Difficulty.getString(storyDifficulty).toLowerCase() == 'nightmare' && CoolUtil.floorDecimal(comboManager.ratingPercent * 100, 2) >= 100);
 
 					case 'challenger':
 						unlock = (!usedPractice && ClientPrefs.data.safeFrames == 2);
@@ -9800,7 +9829,7 @@ class PlayState extends MusicBeatState
 			}
 			else // any FC achievements, name should be "weekFileName_nomiss", e.g: "week3_nomiss";
 			{
-				if(isStoryMode && campaignMisses + comboManager.songMisses < 1 && (Difficulty.getString() ?? Difficulty.getDefault()).toUpperCase() == 'HARD'
+				if(isStoryMode && campaignMisses + comboManager.songMisses < 1 && Difficulty.getString().toUpperCase() == 'HARD'
 					&& storyPlaylist.length <= 1 && !changedDifficulty && !usedPractice)
 					unlock = true;
 			}

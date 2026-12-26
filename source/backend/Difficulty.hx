@@ -80,7 +80,7 @@ class Difficulty
 		list = diffs.copy();
 	}
 
-	inline public static function getString(?num:Null<Int> = null, ?canTranslate:Bool = true):String
+	public static function getString(?num:Null<Int> = null, ?canTranslate:Bool = true):String
 	{
 		var diffName:String = list[num == null ? PlayState.storyDifficulty : num];
 		if(diffName == null) diffName = defaultDifficulty;
