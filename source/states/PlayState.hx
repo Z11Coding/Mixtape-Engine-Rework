@@ -2193,7 +2193,7 @@ class PlayState extends MusicBeatState
 			var dodgeBinds = ClientPrefs.keyBinds.get('dodge');
 			var dodgeKey1:FlxKey = dodgeBinds != null && dodgeBinds.length > 0 ? (dodgeBinds[0] ?? FlxKey.NONE) : FlxKey.NONE;
 			var dodgeKey2:FlxKey = dodgeBinds != null && dodgeBinds.length > 1 ? (dodgeBinds[1] ?? FlxKey.NONE) : FlxKey.NONE;
-			dodgeText.text = 'Press ${dodgeKey1.toString()}${(dodgeKey2 != FlxKey.NONE ? "or" + dodgeKey2.toString() : "")} to dodge!';
+			dodgeText.text = 'Press ${(dodgeKey1 != FlxKey.NONE ? dodgeKey1.toString() : "SPACE").toString()}${(dodgeKey2 != FlxKey.NONE ? "or" + dodgeKey2.toString() : "")} to dodge!';
 			dodgeText.setFormat(Paths.font("vcr.ttf"), 24, 0xFFFFFFFF, CENTER, OUTLINE, 0xFF000000);
 			dodgeText.borderSize = 2.5;
 			dodgeText.antialiasing = ClientPrefs.data.antialiasing;
