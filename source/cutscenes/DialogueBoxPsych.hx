@@ -48,6 +48,9 @@ class DialogueBoxPsych extends FlxSpriteGroup
 	var arrayCharacters:Array<DialogueCharacter> = [];
 
 	var currentText:Int = 0;
+
+	/** Returns the index of the dialogue line currently being displayed. */
+	public inline function getCurrentText():Int return currentText;
 	var skipText:FlxText;
 
 	var textBoxTypes:Array<String> = ['normal', 'angry'];

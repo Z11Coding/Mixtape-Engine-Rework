@@ -3887,10 +3887,9 @@ class PlayState extends MusicBeatState
 	}
 
 	public function startNextDialogue() {
-		@:privateAccess
 		var dialogue = psychDialogue;
 		if (dialogue == null) return;
-		dialogueCount = dialogue.currentText;
+		dialogueCount = dialogue.getCurrentText();
 		callOnScripts('onNextDialogue', [dialogueCount]);
 		stagesFunc(function(stage:BaseStage) stage.startNextDialogue(dialogueCount));
 	}
