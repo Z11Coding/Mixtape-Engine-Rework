@@ -444,7 +444,9 @@ class PauseSubState extends MusicBeatSubstate
 					PlayState.instance.botplaySine = 0;
 				case 'Options':
 					PlayState.instance.paused = true; // For lua
-					PlayState.instance.vocals.volume = 0;
+					if (PlayState.instance.vocals != null) PlayState.instance.vocals.volume = 0;
+					if (PlayState.instance.opponentVocals != null) PlayState.instance.opponentVocals.volume = 0;
+					if (PlayState.instance.gfVocals != null) PlayState.instance.gfVocals.volume = 0;
 					PlayState.instance.canResync = false;
 					MusicBeatState.switchState(new OptionsState(true));
 					if(ClientPrefs.data.pauseMusic != 'None')
@@ -574,7 +576,9 @@ class PauseSubState extends MusicBeatSubstate
 	{
 		PlayState.instance.paused = true; // For lua
 		FlxG.sound.music.volume = 0;
-		PlayState.instance.vocals.volume = 0;
+		if (PlayState.instance.vocals != null) PlayState.instance.vocals.volume = 0;
+		if (PlayState.instance.opponentVocals != null) PlayState.instance.opponentVocals.volume = 0;
+		if (PlayState.instance.gfVocals != null) PlayState.instance.gfVocals.volume = 0;
 
 		if(noTrans)
 		{

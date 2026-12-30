@@ -1,12 +1,15 @@
 package options;
 
+import lime.ui.WindowVSyncMode;
 import objects.Character;
 
 class GraphicsSettingsSubState extends BaseOptionsMenu
 {
 	var antialiasingOption:Int;
 	var boyfriend:Character = null;
+	var fpsOption:Option;
 	var perfOpt:Option;
+	var syncOption:Option;
 	public function new()
 	{
 		title = Language.getPhrase('graphics_menu', 'Graphics Settings');
@@ -98,6 +101,16 @@ class GraphicsSettingsSubState extends BaseOptionsMenu
     option.onChange = onChangeResolution;
     #end
 
+		#if sys
+		var option:Option = new Option('VSync',
+			'If checked, it enables VSync, fixing any screen tearing\nat the cost of capping the FPS to screen refresh rate.',
+			'vsync',
+			BOOL);
+		option.onChange = onChangeVSync;
+		addOption(option);
+		syncOption = option;
+		#end
+
 		//Apparently other framerates isn't correctly supported on Browser? Probably it has some V-Sync shit enabled by default, idk
 		var option:Option = new Option('Framerate',
 			"Pretty self explanatory, isn't it?",
@@ -111,6 +124,7 @@ class GraphicsSettingsSubState extends BaseOptionsMenu
 		option.defaultValue = Std.int(FlxMath.bound(refreshRate, option.minValue, option.maxValue));
 		option.displayFormat = '%v FPS';
 		option.onChange = onChangeFramerate;
+		fpsOption = option;
 
 		var option:Option = new Option('Max FPS', //Name
 			"If checked, the FPS limit will be set to 1000.\nThis setting makes the input timing more accurate, but in cost of minor graphical issues.", //Description
@@ -229,6 +243,7 @@ class GraphicsSettingsSubState extends BaseOptionsMenu
 			return;
 		}
 
+		fpsOption.scrollSpeed = interpolate(30, 1000, (holdTime - 0.5) / 5, 3);
 		if(ClientPrefs.data.framerate > FlxG.drawFramerate)
 		{
 			if (ClientPrefs.data.fpsRework)
@@ -339,6 +354,20 @@ class GraphicsSettingsSubState extends BaseOptionsMenu
     }
     #end
   }
+
+	#if sys
+	function onChangeVSync()
+	{
+		// #if linux
+		var file:String = StorageUtil.rootDir + "vsync.txt";
+		if(FileSystem.exists(file))
+			FileSystem.deleteFile(file);
+		File.saveContent(file, Std.string(ClientPrefs.data.vsync));
+		// #else
+		FlxG.stage.application.window.setVSyncMode(syncOption.getValue() == true ? WindowVSyncMode.ON : WindowVSyncMode.OFF);
+		// #end
+	}
+	#end
 
 	override function changeSelection(change:Int = 0)
 	{

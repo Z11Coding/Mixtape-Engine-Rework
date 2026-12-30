@@ -358,8 +358,8 @@ import states.TitleState;
 	public var sortNotes:String = "After Note Finalized";
 	public var processFirst:Bool = true;
 	public var nanoPosition:Bool = false;
-	public var limitNotes:Int = 0;
 	public var fastSort:Bool = true;
+	public var vsync:Bool = false;
 
 	// H-Slice note-spawning and rendering options.
 	public var showAfter:Bool = true;

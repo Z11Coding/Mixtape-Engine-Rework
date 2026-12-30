@@ -723,7 +723,7 @@ class MusicBeatState extends FlxState
 			super.openSubState(nextSubstate);
 		}
 
-		if (ClientPrefs.data.trashMode) {
+		if (ClientPrefs.data.ultratrashMode) {
 			if (FlxG.sound.music != null && FlxG.sound.music.playing) {
 				afm.applyFilter(FlxG.sound.music);
 			}

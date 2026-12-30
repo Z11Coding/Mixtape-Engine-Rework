@@ -157,44 +157,44 @@ class TitleState extends MusicBeatState
 			var hasWarmup:Bool = warmupPlaylists.length > 0;
 			var playlist:PlaylistMetadata = hasWarmup ? warmupPlaylists[FlxG.random.int(0, warmupPlaylists.length - 1)] : null;
 
-		// Rare chance to offer a challenge (10% chance, INDEPENDENT of warmup existence)
-		var offerChallenge:Bool = FlxG.random.float() < 0.1;
+			// Rare chance to offer a challenge (10% chance, INDEPENDENT of warmup existence)
+			var offerChallenge:Bool = FlxG.random.float() < 0.1;
 
-		if (offerChallenge) {
-			closedState = true;
-			transitioning = true;
-			var challenge = new haxe.ui.containers.dialogs.MessageBox();
-			challenge.title = "Challenge Time!";
-			challenge.text = "We have a challenge for you. Wanna try it?";
-			challenge.buttons = haxe.ui.containers.dialogs.Dialog.DialogButton.YES | haxe.ui.containers.dialogs.Dialog.DialogButton.NO;
+			if (offerChallenge) {
+				closedState = true;
+				transitioning = true;
+				var challenge = new haxe.ui.containers.dialogs.MessageBox();
+				challenge.title = "Challenge Time!";
+				challenge.text = "We have a challenge for you. Wanna try it?";
+				challenge.buttons = haxe.ui.containers.dialogs.Dialog.DialogButton.YES | haxe.ui.containers.dialogs.Dialog.DialogButton.NO;
 
-			challenge.onDialogClosed = function(event:haxe.ui.containers.dialogs.Dialog.DialogEvent)
-			{
-				if (event.button == haxe.ui.containers.dialogs.Dialog.DialogButton.YES)
+				challenge.onDialogClosed = function(event:haxe.ui.containers.dialogs.Dialog.DialogEvent)
 				{
-					closedState = false;
-					transitioning = false;
-					MusicManager.playMenuMusic(1);
+					if (event.button == haxe.ui.containers.dialogs.Dialog.DialogButton.YES)
+					{
+						closedState = false;
+						transitioning = false;
+						MusicManager.playMenuMusic(1);
 
-					// Generate random song count between 3 and 15 and run challenge
-					var randomSongCount:Int = FlxG.random.int(3, 15);
-					FlxG.switchState(new ChallengeRunnerState(randomSongCount));
-				}
-				else
-				{
-					closedState = false;
-					transitioning = false;
-					// Challenge declined, proceed with normal warmup flow
-					proceedWithWarmupCheck(hasWarmup, playlist, allLists, warmupPlaylists);
-				}
-			};
+						// Generate random song count between 3 and 15 and run challenge
+						var randomSongCount:Int = FlxG.random.int(3, 15);
+						FlxG.switchState(new ChallengeRunnerState(randomSongCount));
+					}
+					else
+					{
+						closedState = false;
+						transitioning = false;
+						// Challenge declined, proceed with normal warmup flow
+						proceedWithWarmupCheck(hasWarmup, playlist, allLists, warmupPlaylists);
+					}
+				};
 
-			challenge.show();
-			Cursor.show();
-		} else {
-			// Challenge not offered, proceed directly with warmup check
-			proceedWithWarmupCheck(hasWarmup, playlist, allLists, warmupPlaylists);
-		}
+				challenge.show();
+				Cursor.show();
+			} else {
+				// Challenge not offered, proceed directly with warmup check
+				proceedWithWarmupCheck(hasWarmup, playlist, allLists, warmupPlaylists);
+			}
 		} else if(FlxG.save.data.flashing == null && !FlashingState.leftState)
 		{
 			FlxTransitionableState.skipNextTransIn = true;
@@ -902,7 +902,7 @@ class TitleState extends MusicBeatState
 		}
 	}
 
-	public var sickBeats:Int = -2; //Basically curBeat but won't be skipped if you hold the tab or resize the screen
+	public var sickBeats:Int = -4; //Basically curBeat but won't be skipped if you hold the tab or resize the screen
 	public static var closedState:Bool = false;
 	var skippedIntro:Bool = false;
 	var increaseVolume:Bool = false;

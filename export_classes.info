@@ -1483,6 +1483,7 @@ class openfl.net._internal.websocket.AcceptedWebSocket
 class openfl.net._internal.websocket._WebSocket.WebSocketOpcode_Impl_
 class openfl.net._internal.websocket._WebSocket.WebSocketHeaderMask_Impl_
 class openfl.net._internal.websocket.WebSocket
+class openfl.utils._ByteArray.ByteArray_Impl_
 class openfl.net._internal.websocket._FlexSocket.FlexSocket_Impl_
 class openfl.net.XMLSocket
 class openfl.net._URLVariables.URLVariables_Impl_
@@ -2088,6 +2089,7 @@ class lime.system.JNIStaticField
 class lime.system.JNIMemberField
 class lime.system.JNI
 class lime.system.FileWatcher
+enum lime.system.Endian
 class lime.system.DisplayMode
 class lime.system.Display
 class lime.system.Clipboard
@@ -2281,6 +2283,7 @@ class lime.graphics.cairo._CairoFTFontFace.CairoFTFontFace_Impl_
 class lime.graphics.cairo.Cairo
 class lime.graphics._WebGLRenderContext.WebGLRenderContext_Impl_
 class lime.graphics._WebGL2RenderContext.WebGL2RenderContext_Impl_
+class lime.utils.BytePointerData
 class lime.graphics.RenderContext
 class lime.graphics._OpenGLRenderContext.OpenGLRenderContext_Impl_
 class lime.graphics._OpenGLES3RenderContext.OpenGLES3RenderContext_Impl_
@@ -3350,6 +3353,7 @@ class haxe.iterators.ArrayIterator
 enum haxe._Template.TemplateExpr
 class haxe.Serializer
 class haxe._Rest.Rest_Impl_
+class haxe.Resource
 class haxe.MainLoop
 class haxe.MainEvent
 class haxe.Json
@@ -3528,14 +3532,7 @@ class flixel.system.debug.watch.Tracker
 class flixel.system.debug.watch.Watch
 class flixel.system.debug.watch.WatchBase
 class flixel.system.debug.watch.EditableTextField
-class flixel.system.debug.stats.StatsGraph
-class flixel.system.debug.stats.Stats
 class flixel.system.debug.log.LogStyle
-class flixel.system.debug.log.Log
-enum flixel.system.debug.log._BitmapLog.State
-class flixel.system.debug.log.Footer
-class flixel.system.debug.log.Header
-class flixel.system.debug.log.BitmapLog
 enum flixel.system.debug.interaction.tools._Transform.TransformAction
 enum flixel.system.debug.interaction.tools._Transform.State
 class flixel.system.debug.interaction.tools._Transform.TransformTooltip_Impl_
@@ -3554,24 +3551,17 @@ class flixel.system.debug.interaction.Interaction
 class flixel.system.debug.console._ConsoleUtil.Interp
 class flixel.system.debug.console.ConsoleUtil
 class flixel.system.debug.console.ConsoleHistory
-class flixel.system.debug.console.ConsoleCommands
-class flixel.system.debug.console.Console
 class flixel.system.debug.completion.CompletionListScrollBar
 class flixel.system.debug.completion.CompletionListEntry
 class flixel.system.debug.completion.CompletionList
 class flixel.system.debug.completion.CompletionHandler
 class flixel.system.debug.Window
-class flixel.system.debug.VCR
 class flixel.system.debug.TooltipOverlay
 class flixel.system.debug.Tooltip
 enum flixel.system.debug._ScrollSprite.ScrollState
 class flixel.system.debug.ScrollBar
 class flixel.system.debug.ScrollSprite
 class flixel.system.debug.Icon
-class haxe.Resource
-enum lime.system.Endian
-class openfl.utils._ByteArray.ByteArray_Impl_
-class lime.utils.BytePointerData
 class flixel.system.debug._Icon.Stop
 class flixel.system.debug._Icon.Step
 class flixel.system.debug._Icon.Restart
@@ -4979,6 +4969,7 @@ class __ASSET__OPENFL__flixel_fonts_monsterrat_ttf
 class __ASSET__OPENFL__flixel_fonts_nokiafc22_ttf
 class __ASSET__OPENFL__assets_fonts_vcr_ttf
 class __ASSET__OPENFL__assets_fonts_undertale_wingdings_ttf
+class __ASSET__OPENFL__assets_fonts_tunic_otf
 class __ASSET__OPENFL__assets_fonts_splash_ttf
 class __ASSET__OPENFL__assets_fonts_quantico_regular_ttf
 class __ASSET__OPENFL__assets_fonts_pixel_otf
@@ -5004,6 +4995,7 @@ class __ASSET__OPENFL__assets_fonts_5by7_ttf
 class openfl.text.Font
 class __ASSET__assets_fonts_vcr_ttf
 class __ASSET__assets_fonts_undertale_wingdings_ttf
+class __ASSET__assets_fonts_tunic_otf
 class __ASSET__assets_fonts_splash_ttf
 class __ASSET__assets_fonts_quantico_regular_ttf
 class __ASSET__assets_fonts_pixel_otf
@@ -5084,8 +5076,6 @@ class flixel.util.FlxSave
 class flixel.math.FlxRandom
 class flixel.system.frontEnds.LogFrontEnd
 class flixel.system.frontEnds.InputFrontEnd
-class flixel.system.frontEnds.DebugWindowsFrontEnd
-class flixel.system.frontEnds.DebugToolsFrontEnd
 class flixel.system.frontEnds.DebuggerFrontEnd
 class flixel.system.frontEnds.ConsoleFrontEnd
 class flixel.FlxCamera
@@ -5863,14 +5853,11 @@ file flixel/system/debug/FlxDebugger.hx M:\\.haxelib\\flixel\\git\\flixel\\syste
 file flixel/system/debug/Icon.hx M:\\.haxelib\\flixel\\git\\flixel\\system\\debug\\Icon.hx
 file flixel/system/debug/ScrollSprite.hx M:\\.haxelib\\flixel\\git\\flixel\\system\\debug\\ScrollSprite.hx
 file flixel/system/debug/Tooltip.hx M:\\.haxelib\\flixel\\git\\flixel\\system\\debug\\Tooltip.hx
-file flixel/system/debug/VCR.hx M:\\.haxelib\\flixel\\git\\flixel\\system\\debug\\VCR.hx
 file flixel/system/debug/Window.hx M:\\.haxelib\\flixel\\git\\flixel\\system\\debug\\Window.hx
 file flixel/system/debug/completion/CompletionHandler.hx M:\\.haxelib\\flixel\\git\\flixel\\system\\debug\\completion\\CompletionHandler.hx
 file flixel/system/debug/completion/CompletionList.hx M:\\.haxelib\\flixel\\git\\flixel\\system\\debug\\completion\\CompletionList.hx
 file flixel/system/debug/completion/CompletionListEntry.hx M:\\.haxelib\\flixel\\git\\flixel\\system\\debug\\completion\\CompletionListEntry.hx
 file flixel/system/debug/completion/CompletionListScrollBar.hx M:\\.haxelib\\flixel\\git\\flixel\\system\\debug\\completion\\CompletionListScrollBar.hx
-file flixel/system/debug/console/Console.hx M:\\.haxelib\\flixel\\git\\flixel\\system\\debug\\console\\Console.hx
-file flixel/system/debug/console/ConsoleCommands.hx M:\\.haxelib\\flixel\\git\\flixel\\system\\debug\\console\\ConsoleCommands.hx
 file flixel/system/debug/console/ConsoleHistory.hx M:\\.haxelib\\flixel\\git\\flixel\\system\\debug\\console\\ConsoleHistory.hx
 file flixel/system/debug/console/ConsoleUtil.hx M:\\.haxelib\\flixel\\git\\flixel\\system\\debug\\console\\ConsoleUtil.hx
 file flixel/system/debug/interaction/Interaction.hx M:\\.haxelib\\flixel\\git\\flixel\\system\\debug\\interaction\\Interaction.hx
@@ -5882,11 +5869,7 @@ file flixel/system/debug/interaction/tools/ToggleBounds.hx M:\\.haxelib\\flixel\
 file flixel/system/debug/interaction/tools/Tool.hx M:\\.haxelib\\flixel\\git\\flixel\\system\\debug\\interaction\\tools\\Tool.hx
 file flixel/system/debug/interaction/tools/TrackObject.hx M:\\.haxelib\\flixel\\git\\flixel\\system\\debug\\interaction\\tools\\TrackObject.hx
 file flixel/system/debug/interaction/tools/Transform.hx M:\\.haxelib\\flixel\\git\\flixel\\system\\debug\\interaction\\tools\\Transform.hx
-file flixel/system/debug/log/BitmapLog.hx M:\\.haxelib\\flixel\\git\\flixel\\system\\debug\\log\\BitmapLog.hx
-file flixel/system/debug/log/Log.hx M:\\.haxelib\\flixel\\git\\flixel\\system\\debug\\log\\Log.hx
 file flixel/system/debug/log/LogStyle.hx M:\\.haxelib\\flixel\\git\\flixel\\system\\debug\\log\\LogStyle.hx
-file flixel/system/debug/stats/Stats.hx M:\\.haxelib\\flixel\\git\\flixel\\system\\debug\\stats\\Stats.hx
-file flixel/system/debug/stats/StatsGraph.hx M:\\.haxelib\\flixel\\git\\flixel\\system\\debug\\stats\\StatsGraph.hx
 file flixel/system/debug/watch/EditableTextField.hx M:\\.haxelib\\flixel\\git\\flixel\\system\\debug\\watch\\EditableTextField.hx
 file flixel/system/debug/watch/Tracker.hx M:\\.haxelib\\flixel\\git\\flixel\\system\\debug\\watch\\Tracker.hx
 file flixel/system/debug/watch/Watch.hx M:\\.haxelib\\flixel\\git\\flixel\\system\\debug\\watch\\Watch.hx

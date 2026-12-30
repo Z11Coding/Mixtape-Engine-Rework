@@ -524,8 +524,6 @@ class Strumline extends FlxSpriteGroup
 
     currSus.resize(8); prevSus.resize(8);
 
-		if (limitNotes == 0) limitNotes = 2147483647;
-
   }
 
   override function set_y(value:Float):Float
@@ -1259,7 +1257,6 @@ class Strumline extends FlxSpriteGroup
   var hideOverlapped:Float = ClientPrefs.data.hideOverlapped;
   var spawnNoteEvent:Bool = ClientPrefs.data.spawnNoteEvent;
   var processFirst:Bool = ClientPrefs.data.processFirst;
-  var limitNotes:Int = ClientPrefs.data.limitNotes;
 
   var totalCnt:Int = 0;
   var skipTotalCnt:Float = 0;
@@ -1290,7 +1287,6 @@ class Strumline extends FlxSpriteGroup
   var availNoteData:Int = 0;
   var currSus:Array<Bool> = [];
 	var prevSus:Array<Bool> = [];
-  var limitCount:Int = 0;
 
   var targetNote:PreloadNotes = null;
   var oldNote:Note = null;
@@ -1299,7 +1295,7 @@ class Strumline extends FlxSpriteGroup
   var spawnTime:Float = 1500;
   public function noteSpawn()
 	{
-    spawnTime = (ClientPrefs.data.dynamicSpawnTime ? (1600 / MegaManager.playfield.songSpeed) : 1600 * ClientPrefs.data.noteSpawnTime);
+    spawnTime = (ClientPrefs.data.dynamicSpawnTime ? (1600 * MegaManager.playfield.songSpeed) : 1600) * ClientPrefs.data.noteSpawnTime;
 		timeout = nanoPosition ? CoolUtil.getNanoTime() : Timer.stamp();
 
 		lDist = []; dist = [];
@@ -1322,7 +1318,7 @@ class Strumline extends FlxSpriteGroup
 			shownRealTime = shownTime / 1000;
 			isDisplay = targetNote.strumTime - fixedPosition < shownTime;
 
-			while (isDisplay && limitCount < limitNotes)
+			while (isDisplay && limitNC < noteLimit)
 			{
 				canBeHit = fixedPosition > targetNote.strumTime; // false is before, true is after
 				tooLate = fixedPosition > targetNote.strumTime + PlayState.instance.noteKillOffset;
@@ -1395,7 +1391,6 @@ class Strumline extends FlxSpriteGroup
                 ++shownCnt;
               }
             } else ++shownCnt;
-            ++limitCount;
           } else {
             dunceNote.cameras = cameras;
             dunceNote.cullMode = getByColumn(targetNote.noteData)?.strumExtraModData?.cullModeNotes ?? "none";
@@ -1432,7 +1427,6 @@ class Strumline extends FlxSpriteGroup
                 ++shownCnt;
               }
             } else ++shownCnt;
-            ++limitCount;
           }
 				} else {
           if (PlayState.instance.startedSong && targetNote != null && !targetNote.wasHit)

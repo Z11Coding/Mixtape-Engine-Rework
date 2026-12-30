@@ -1,12 +1,12 @@
 package states;
 
 import backend.funkin.util.GRhythmUtil;
+import flixel.input.keyboard.FlxKey;
 import objects.notes.BaseNote;
 import objects.notes.NoteGroup;
 import objects.notes.Strumline;
 import objects.notes.SustainGroup;
 import objects.notes.SustainNote;
-import flixel.input.keyboard.FlxKey;
 import yutautil.PyScript;
 
 /**
@@ -3851,7 +3851,7 @@ class PlayState extends MusicBeatState
 	public function setSongTime(time:Float)
 	{
 		FlxG.sound.music.pause();
-		vocals.pause();
+		if (vocals != null) vocals.pause();
 		if (opponentVocals != null) opponentVocals.pause();
 		if (gfVocals != null) gfVocals.pause();
 
@@ -3859,13 +3859,15 @@ class PlayState extends MusicBeatState
 		#if FLX_PITCH FlxG.sound.music.pitch = playbackRate; #end
 		FlxG.sound.music.play();
 
-		if (conductor.musicPosition < vocals.length)
-		{
-			vocals.time = time - conductor.musicPositionOffset;
-			#if FLX_PITCH vocals.pitch = playbackRate; #end
-			vocals.play();
+		if (vocals != null) {
+			if (conductor.musicPosition < vocals.length)
+			{
+				vocals.time = time - conductor.musicPositionOffset;
+				#if FLX_PITCH vocals.pitch = playbackRate; #end
+				vocals.play();
+			}
+			else vocals.pause();
 		}
-		else vocals.pause();
 
 		if (opponentVocals != null) {
 			if (conductor.musicPosition < opponentVocals.length)
@@ -3911,7 +3913,7 @@ class PlayState extends MusicBeatState
 		#if FLX_PITCH FlxG.sound.music.pitch = playbackRate; #end
 		FlxG.sound.music.onComplete = finishSong.bind();
 		conductor.target = FlxG.sound.music;
-		vocals.play();
+		if (vocals != null) vocals.play();
 		if (opponentVocals != null) opponentVocals.play();
 		if (gfVocals != null) gfVocals.play();
 
@@ -4174,9 +4176,9 @@ class PlayState extends MusicBeatState
 			if (FlxG.sound.music != null)
 			{
 				FlxG.sound.music.pause();
-				vocals.pause();
-				opponentVocals.pause();
-				gfVocals.pause();
+				if (vocals != null) vocals.pause();
+				if (opponentVocals != null) opponentVocals.pause();
+				if (gfVocals != null) gfVocals.pause();
 			}
 			FlxTimer.globalManager.forEach(function(tmr:FlxTimer) if(!tmr.finished) tmr.active = false);
 			FlxTween.globalManager.forEach(function(twn:FlxTween) if(!twn.finished) twn.active = false);
@@ -5703,9 +5705,9 @@ class PlayState extends MusicBeatState
 
 		if(FlxG.sound.music != null) {
 			FlxG.sound.music.pause();
-			vocals.pause();
-			opponentVocals.pause();
-			gfVocals.pause();
+			if (vocals != null) vocals.pause();
+			if (opponentVocals != null) opponentVocals.pause();
+			if (gfVocals != null) gfVocals.pause();
 		}
 
 		if(!cpuControlled && !isGameplaySettingEnabled('showcase'))
@@ -5733,9 +5735,9 @@ class PlayState extends MusicBeatState
 
 		if(FlxG.sound.music != null) {
 			FlxG.sound.music.pause();
-			vocals.pause();
-			opponentVocals.pause();
-			gfVocals.pause();
+			if (vocals != null) vocals.pause();
+			if (opponentVocals != null) opponentVocals.pause();
+			if (gfVocals != null) gfVocals.pause();
 		}
 
 		if(!cpuControlled && !isGameplaySettingEnabled('showcase'))
@@ -7211,12 +7213,18 @@ class PlayState extends MusicBeatState
 		updateTime = false;
 		FlxG.sound.music.volume = 0;
 
-		vocals.volume = 0;
-		vocals.pause();
-		opponentVocals.volume = 0;
-		opponentVocals.pause();
-		gfVocals.volume = 0;
-		gfVocals.pause();
+		if (vocals != null) {
+			vocals.volume = 0;
+			vocals.pause();
+		}
+		if (opponentVocals != null) {
+			opponentVocals.volume = 0;
+			opponentVocals.pause();
+		}
+		if (gfVocals != null) {
+			gfVocals.volume = 0;
+			gfVocals.pause();
+		}
 
 		if(ClientPrefs.data.noteOffset <= 0 || ignoreNoteOffset) {
 			var callback = endCallback;
@@ -7856,7 +7864,7 @@ class PlayState extends MusicBeatState
 	private function popUpScore(note:Note):Void
 	{
 		var noteDiff:Float = Math.abs(note.strumTime - conductor.musicPosition + ClientPrefs.data.ratingOffset);
-		vocals.volume = 1 * (vocalVolumeMultiplier * vocalVolumeMultiplierHardMode);
+		if (vocals != null) vocals.volume = 1 * (vocalVolumeMultiplier * vocalVolumeMultiplierHardMode);
 
 		if (!ClientPrefs.data.comboStacking && comboGroup.members.length > 0 || comboGroup.members.length > 1000)
 		{
@@ -8847,7 +8855,8 @@ class PlayState extends MusicBeatState
 				}
 			}
 
-			if(opponentVocals.length <= 0) vocals.volume = 1 * (vocalVolumeMultiplier * vocalVolumeMultiplierHardMode);
+			if(vocals != null && vocals.length >= 0) vocals.volume = 1 * (vocalVolumeMultiplier * vocalVolumeMultiplierHardMode);
+			if(opponentVocals != null && opponentVocals.length >= 0) opponentVocals.volume = 1 * (vocalVolumeMultiplier * vocalVolumeMultiplierHardMode);
 			if (ClientPrefs.data.opponentLightStrum)
 			{
 				strumPlayAnim((customStrummer ?? (note.parentStrumline ?? playerStrumline)), note.noteData, calculateResetTime(), note.isSustainNote, (note.rgbShader != null ? [note.rgbShader.r, note.rgbShader.g, note.rgbShader.b] : null));
@@ -9050,7 +9059,7 @@ class PlayState extends MusicBeatState
 				} else if (ClientPrefs.data.playerLightStrum && !cpuControlled) {
 					strumPlayAnim((customStrummer ?? (note.parentStrumline ?? playerStrumline)), note.noteData, 0, note.isSustainNote, (note.rgbShader != null ? [note.rgbShader.r, note.rgbShader.g, note.rgbShader.b] : null));
 				}
-				vocals.volume = 1 * (vocalVolumeMultiplier * vocalVolumeMultiplierHardMode);
+				if (vocals != null) vocals.volume = 1 * (vocalVolumeMultiplier * vocalVolumeMultiplierHardMode);
 
 				if (!note.isSustainNote)
 				{
@@ -10078,14 +10087,14 @@ class PlayState extends MusicBeatState
 		else
 		{*/
 			// Standard inst loading logic
-			try
-			{
+		try
+		{
 
-				inst = new FlxSound(); #if debug trace('Alt inst: ${altInstrumentals ?? "None"}'); #end
-				try { inst.loadEmbedded(Paths.inst(altInstrumentals ?? songData.song)); }
-				catch (e:Dynamic) {}
-			}
+			inst = new FlxSound(); #if debug trace('Alt inst: ${altInstrumentals ?? "None"}'); #end
+			try { inst.loadEmbedded(Paths.inst(altInstrumentals ?? songData.song)); }
 			catch (e:Dynamic) {}
+		}
+		catch (e:Dynamic) {}
 		//}
 		FlxG.sound.list.add(inst);
 

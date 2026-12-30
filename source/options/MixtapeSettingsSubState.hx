@@ -7,6 +7,8 @@ class MixtapeSettingsSubState extends BaseOptionsMenu
 	var perfOpt:Option;
 	var lastSourceAccessDebug:Bool;
 	var lastSourceAccessResourceMode:String;
+	var ghostRate:Option;
+	var timerMethod:Option;
 	public function new()
 	{
 		lastSourceAccessDebug = ClientPrefs.data.sourceAccessDebug;
@@ -93,37 +95,6 @@ class MixtapeSettingsSubState extends BaseOptionsMenu
 			"If checked, makes spamming much easier to do.", 'ezSpam', BOOL);
 		addOption(option);
 
-		var option:Option = new Option('Automatic Note Spawn Time',
-			"If checked, the Notes' spawn time will instead depend on the scroll speed. \nUseful if you don't want notes just spawning out of thin air.", 'dynamicSpawnTime', BOOL);
-		addOption(option);
-
-		final option:Option = new Option('Note Spawn Time', // Name
-      'Changes how early/close a note needs to be before it appears on screen.', // Description
-      'noteSpawnTime', // Save data variable name
-      FLOAT); // Variable type
-    option.scrollSpeed = 2;
-    option.minValue = 0.01;
-    option.maxValue = 10;
-    option.changeValue = 0.1;
-    option.displayFormat = '%vX';
-    addOption(option);
-
-		final option:Option = new Option('Max Rendered Notes: ',
-			"The max amount of notes that the game can render onscreen.\nTo remove this limit, set it to 0.",
-			'maxNotes',
-			INT);
-    addOption(option);
-    option.scrollSpeed = 2000;
-    option.minValue = 0;
-    option.maxValue = 99999;
-    option.displayFormat = '%v Notes';
-
-		final option:Option = new Option('Enable Note Colors',
-		'If unchecked, notes won\'t be able to use your currently set colors.',
-		'enableColorShader',
-    BOOL);
-    addOption(option);
-
 		var option:Option = new Option('Ranking System',
 		"The ranking system you wish to use.\nMixtape: Accuracy-Based ranking system with more through ranks.\nV-Slice: Score, Accuracy and Miss based ranking system with simplistic ranks.\n(Keep in mind, both systems save separately, so your score on one system wont transfer to the other!)",
 		'ranking',
@@ -205,6 +176,153 @@ class MixtapeSettingsSubState extends BaseOptionsMenu
 		);
 		//addOption(option);
 		option.displayFormat = '< %v >';
+
+		var option:Option = new Option('---NOTE RENDERING---',
+			"Change how the engine handles all dem notes!",
+			'',
+			LABEL);
+		addOption(option);
+
+		var option:Option = new Option('Automatic Note Spawn Time',
+			"If checked, the Notes' spawn time will instead depend on the scroll speed. \nUseful if you don't want notes just spawning out of thin air.", 'dynamicSpawnTime', BOOL);
+		addOption(option);
+
+		final option:Option = new Option('Note Spawn Time', // Name
+      'Changes how early/close a note needs to be before it appears on screen.', // Description
+      'noteSpawnTime', // Save data variable name
+      FLOAT); // Variable type
+    option.scrollSpeed = 2;
+    option.minValue = 0.01;
+    option.maxValue = 10;
+    option.changeValue = 0.1;
+    option.displayFormat = '%vX';
+    addOption(option);
+
+		var option:Option = new Option('Better Recycling',
+			"If checked, the game will use NoteGroup's recycle system.\nIt boosts game performance massively.",
+			'betterRecycle',
+			BOOL);
+		addOption(option);
+
+		final option:Option = new Option('Max Rendered Notes: ',
+			"The max amount of notes that the game can render onscreen.\nTo remove this limit, set it to 0.",
+			'maxNotes',
+			INT);
+    addOption(option);
+    option.scrollSpeed = 2000;
+    option.minValue = 0;
+    option.maxValue = 99999;
+    option.displayFormat = '%v Notes';
+
+		var option:Option = new Option('Invisible overlapped notes:',
+			"I thought It would be nice because I implemented skipping feature\nI won't care about cheating anymore",
+			'hideOverlapped',
+			FLOAT);
+		option.displayFormat = "%v pixel";
+		option.scrollSpeed = 10.0;
+		option.minValue = 0.0;
+		option.maxValue = 10.0;
+		option.changeValue = 0.1;
+		option.decimals = 1;
+		addOption(option);
+
+		var option:Option = new Option('Process Notes before Spawning',
+			"If checked, it process notes before they spawn.\nIt boosts game performance massively.\nIt is recommended to enable this option.",
+			'processFirst',
+			BOOL);
+		addOption(option);
+
+		 var option:Option = new Option('Skip Process for Spawned Note',
+			"If checked, enables Skip Note Function.\nIt boosts game performance massively, but it only works in specific situations.\nIf you don't understand, enable this.",
+			'skipSpawnNote',
+			BOOL);
+		addOption(option);
+
+		 var option:Option = new Option('Optimize Process for Spawned Note',
+			"If checked, it judges whether or not to do hit process\nimmediately when a note spawned. It boosts game performance massively,\nbut it only works in specific situations. If you don't understand, enable this.",
+			'optimizeSpawnNote',
+			BOOL);
+		addOption(option);
+
+		var option:Option = new Option('spawnNoteEvent',
+			"If unchecked, the game will not send spawn event\non Lua/HScript for spawned notes. Improves performance.",
+			'spawnNoteEvent',
+			BOOL);
+		addOption(option);
+
+		var option:Option = new Option('Accurate Song Position',
+			"If checked, songPosition supports microSeconds.\nBut It doesn't support for very old CPUs.",
+			'nanoPosition',
+			BOOL);
+		option.onChange = onChangeCounterMethod;
+		timerMethod = option;
+		addOption(option);
+
+		var option:Option = new Option('Note Shaders', //Name
+			"If unchecked, disables note shaders.\nPlease use the noteSkin older than psych v0.6.x!", //Description
+			'noteShaders',
+			BOOL);
+		addOption(option);
+
+		final option:Option = new Option('Enable Note Colors',
+		'If unchecked, notes won\'t be able to use your currently set colors.',
+		'enableColorShader',
+    BOOL);
+    addOption(option);
+
+		var option:Option = new Option('Remove Overlapped Notes',
+			"If checked, the game will remove notes which are hidden behind the others.\nRange is controlled by the option below.",
+			'skipGhostNotes',
+			BOOL);
+		addOption(option);
+
+		var option:Option = new Option(' - Threshold:',
+			"Threshold of the option above.\nYou can set it in millisecond.",
+			'ghostRange',
+			FLOAT);
+		option.displayFormat = '%v ms';
+		option.scrollSpeed = 0.1;
+		option.minValue = 0.001;
+		option.maxValue = 1000;
+		option.changeValue = 0.001;
+		option.decimals = 3;
+		addOption(option);
+		option.onChange = onRangeUpdateRate;
+		ghostRate = option;
+
+		var option:Option = new Option('Faster Sort',
+			"If checked, It sorts only visible objects.",
+			'fastSort',
+			BOOL);
+		addOption(option);
+
+		var option:Option = new Option('Show Notes again after Skip',
+			"If checked, it tries preventing notes from showing only halfway through.",
+			'showAfter',
+			BOOL);
+		addOption(option);
+
+        var option:Option = new Option('Keep Notes in Screen',
+		 	"If checked, notes will display from top to bottom, even if they are skippable.\nIf unchecked, it improves performance, especially if a lot of notes are displayed.",
+		 	'keepNotes',
+		 	BOOL);
+		addOption(option);
+
+		var option:Option = new Option('Sort Notes:',
+			"If checked, the notes array is sorted every frame when notes are added.\nUnchecking improves performance, especially if a lot of notes are displayed.\nDefault: \"After Note Finalized\"",
+			'sortNotes',
+			STRING,
+			[
+				'Never',
+				'After Note Spawned',
+				'After Note Processed',
+				'After Note Finalized',
+				'Reversed',
+				'Chaotic',
+				'Random',
+				'Shuffle',
+			]); //Variable type
+		addOption(option);
 
 		var option:Option = new Option('---SCORE TEXT---',
 			"Make that giant line of text meet your needs and NOT take up the whole screen",
@@ -568,6 +686,12 @@ class MixtapeSettingsSubState extends BaseOptionsMenu
 			"Random Options that do various things.",
 			'',
 			LABEL);
+		addOption(option);
+
+		var option:Option = new Option('Three Digits Delimiter',
+			'If checked, it will improves the visibility of large numbers, such as 1000 or more.',
+			'numberFormat',
+			BOOL);
 		addOption(option);
 
 		var option:Option = new Option('Enable Garbage Collection',
@@ -1134,6 +1258,21 @@ class MixtapeSettingsSubState extends BaseOptionsMenu
 	function onChangeDJ(curSel:Int) {
 		FreeplayThings.curDirectory = curSel;
 		FreeplayThings.LAST_MOD = {mod_dir: FreeplayThings.getCurMod(), char_name: ClientPrefs.data.djCharacter}; // ? save selected character
+	}
+
+	function onRangeUpdateRate(){
+		ghostRate.scrollSpeed = interpolate(0.1, 1000.0, (holdTime - 0.5) / 8.0, 5.0);
+	}
+
+	function onChangeCounterMethod() {
+		if (timerMethod.getValue() == true) {
+			var check:Float = CoolUtil.getNanoTime();
+			if (check == 0) {
+				CoolUtil.showPopUp("This device doesn't support this feature.", "Error");
+				FlxG.sound.play(Paths.sound('cancelMenu'));
+				timerMethod.setValue(false);
+			}
+		}
 	}
 
 	override function update(e:Float)
