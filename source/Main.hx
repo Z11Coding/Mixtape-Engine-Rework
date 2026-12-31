@@ -250,13 +250,6 @@ class Main extends Sprite
 		} catch (e:Dynamic) {isConsoleAvailable = false;}
 
 		super();
-		#if (cpp && windows)
-    untyped __cpp__("
-			SetProcessDPIAware(); // allows for more crisp visuals
-			SetConsoleOutputCP(CP_UTF8);
-			DisableProcessWindowsGhosting(); // lets you move the window and such if it's not responding
-		");
-    #end
 
 		#if (cpp && windows)
 		backend.window.Native.fixScaling();

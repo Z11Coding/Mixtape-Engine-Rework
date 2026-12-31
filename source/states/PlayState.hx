@@ -5125,18 +5125,24 @@ class PlayState extends MusicBeatState
 			// clearNotesBefore(skipTo);
 			callOnScripts('onSkipIntro', [skipTo]);
 			pauseConductorTarget();
-			vocals.pause();
-			opponentVocals.pause();
-			gfVocals.pause();
+			if (vocals != null) vocals.pause();
+			if (opponentVocals != null) opponentVocals.pause();
+			if (gfVocals != null) gfVocals.pause();
 			setConductorTargetTime(skipTo);
 			playConductorTarget();
 
-			vocals.time = skipTo;
-			vocals.play();
-			opponentVocals.time = skipTo;
-			opponentVocals.play();
-			gfVocals.time = skipTo;
-			gfVocals.play();
+			if (vocals != null) {
+				vocals.time = skipTo;
+				vocals.play();
+			}
+			if (opponentVocals != null) {
+				opponentVocals.time = skipTo;
+				opponentVocals.play();
+			}
+			if (gfVocals != null) {
+				gfVocals.time = skipTo;
+				gfVocals.play();
+			}
 			FlxTween.tween(skipTxt, {alpha: 0}, 0.2/playbackRate, {
 				onComplete: function(tw)
 				{

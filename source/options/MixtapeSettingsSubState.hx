@@ -244,7 +244,7 @@ class MixtapeSettingsSubState extends BaseOptionsMenu
 			BOOL);
 		addOption(option);
 
-		var option:Option = new Option('spawnNoteEvent',
+		var option:Option = new Option('Enable Spawn Note Callback',
 			"If unchecked, the game will not send spawn event\non Lua/HScript for spawned notes. Improves performance.",
 			'spawnNoteEvent',
 			BOOL);
@@ -309,7 +309,7 @@ class MixtapeSettingsSubState extends BaseOptionsMenu
 		addOption(option);
 
 		var option:Option = new Option('Sort Notes:',
-			"If checked, the notes array is sorted every frame when notes are added.\nUnchecking improves performance, especially if a lot of notes are displayed.\nDefault: \"After Note Finalized\"",
+			"Choose which way the notes array is sorted every frame when notes are added.\nSetting to \'Never\' improves performance, especially if a lot of notes are displayed.\nDefault: \"After Note Finalized\"",
 			'sortNotes',
 			STRING,
 			[
