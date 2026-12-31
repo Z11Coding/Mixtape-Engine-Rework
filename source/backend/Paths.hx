@@ -374,53 +374,15 @@ class Paths
 
 	public static function crawlDirectoryOG(directoryPath:String, fileExtension:String, ?targetArray:Array<String>):Array<String> {
 		var result:Array<String> = targetArray != null ? targetArray : [];
-		var recurrsion = 0;
-		var fileCount = 0;
-		for (folder in FileSystem.readDirectory(FileSystem.absolutePath(directoryPath))) {
-			if (FileSystem.isDirectory('$directoryPath/$folder')) {
-				recurrsion++;
-				var subDirectoryResult = crawlDirectoryOG('$directoryPath/$folder', fileExtension, result);
-				if (targetArray == null) {
-					result = result.concat(subDirectoryResult);
-				}
-			} else {
-				if (folder.endsWith(fileExtension)) {
-					fileCount++;
-					result.push(directoryPath+'/'+folder);
-				}
-			}
-		}
-		//trace('Crawled directory: ${directoryPath}, and found ${fileCount} files with extension ${fileExtension}. Total files found: ${result.length}');
-		//trace('Files found: ${result}');
-		//trace('Recursion: $recurrsion');
+		for (file in AssetCatalog.listFiles(directoryPath, fileExtension))
+			if (!result.contains(file)) result.push(file);
 		return result;
 	}
 
 	public static function crawlDirectory(directoryPath:String, fileExtension:String, ?targetArray:Array<String> = null):Array<String> {
 		var result:Array<String> = targetArray != null ? targetArray : [];
-		var recursion = 0;
-		var fileCount = 0;
-		try {
-			for (folder in FileSystem.readDirectory(directoryPath)) {
-				var fullPath = directoryPath + '/' + folder; // Construct the full path
-				if (FileSystem.isDirectory(fullPath)) {
-					recursion++;
-					// Do not pass 'result' to the recursive call
-					var subDirectoryResult = crawlDirectory(fullPath, fileExtension);
-					// Concatenate the results after the call returns
-					result = result.concat(subDirectoryResult);
-				} else {
-					if (folder.endsWith(fileExtension)) {
-						fileCount++;
-						result.push(fullPath); // Add the full path to the result
-					}
-				}
-			}
-			//trace('Crawled directory: ${directoryPath}, and found ${fileCount} files with extension ${fileExtension}. Total files found: ${result.length}');
-			//trace('Recursion: $recursion');
-		} catch (e:Dynamic) {
-			//trace('Error crawling directory: $e');
-		}
+		for (file in AssetCatalog.listFiles(directoryPath, fileExtension))
+			if (!result.contains(file)) result.push(file);
 		return result;
 	}
 
@@ -457,27 +419,7 @@ class Paths
 	}
 
 	public static function crawlDirectoryAlt(directoryPath:String, fileExtension:String, ?targetArray:Array<String>):Array<String> {
-		// Helper function with an additional parameter for counting subdirectories
-		function crawl(directoryPath:String, fileExtension:String, result:Array<String>, subdirectoryCount:Int):Array<String> {
-			for (folder in FileSystem.readDirectory(FileSystem.absolutePath(directoryPath))) {
-				if (FileSystem.isDirectory('$directoryPath/$folder')) {
-					// Increment the subdirectory count
-					result = crawl('$directoryPath/$folder', fileExtension, result, subdirectoryCount + 1);
-				} else {
-					if (folder.endsWith(fileExtension)) {
-						result.push(directoryPath+'/'+folder);
-					}
-				}
-			}
-			// Trace the count at the root level of recursion
-			if (subdirectoryCount == 0) {
-			// trace('Total subdirectories crawled in: ${directoryPath} = ${subdirectoryCount}');
-			}
-			return result;
-		}
-
-		// Initialize the helper function with a subdirectory count of 0
-		return crawl(directoryPath, fileExtension, targetArray != null ? targetArray : [], 0);
+		return crawlDirectory(directoryPath, fileExtension, targetArray);
 	}
 
 	public static function url(url:String):String {
@@ -624,7 +566,7 @@ class Paths
 	{
 		#if MODS_ALLOWED
 		var file:String = modsVideo(key);
-		if(FileSystem.exists(file)) return file;
+		if(Paths.exists(file)) return file;
 		#end
 		return 'assets/videos/$key.$VIDEO_EXT';
 	}
@@ -658,12 +600,11 @@ class Paths
 
 	static public function exists(someString:String):Bool
 	{
-		var toRet:Bool = false;
-		if (#if MODS_ALLOWED FileSystem.exists(someString) #else OpenFlAssets.exists(someString) #end)
-		{
-			toRet = true;
-		}
-		return toRet;
+		#if MODS_ALLOWED
+		return AssetCatalog.exists(someString);
+		#else
+		return OpenFlAssets.exists(someString);
+		#end
 	}
 
 	/**
@@ -827,7 +768,7 @@ class Paths
 		// Check enabled mods first
 		if (Mods.currentModDirectory != null && Mods.currentModDirectory.length > 0) {
 			var modPath = 'mods/${Mods.currentModDirectory}/$filePath';
-			if (FileSystem.exists(modPath)) {
+			if (Paths.exists(modPath)) {
 				trace(modPath);
 				return {location: modPath, modded: true};
 			}
@@ -836,21 +777,21 @@ class Paths
 		if (!topModOnly) {
 			for (mod in Mods.parseList().enabled) {
 				var modPath = 'mods/$mod/$filePath';
-				if (FileSystem.exists(modPath)) {
+				if (Paths.exists(modPath)) {
 					trace(modPath);
 					return {location: modPath, modded: true};
 				}
 			}
 			for (mod in Mods.getGlobalMods()) {
 				var modPath = 'mods/$mod/$filePath';
-				if (FileSystem.exists(modPath)) {
+				if (Paths.exists(modPath)) {
 					trace(modPath);
 					return {location: modPath, modded: true};
 				}
 			}
 			// Check base mods folder (for loose files)
 			var looseModPath = 'mods/$filePath';
-			if (FileSystem.exists(looseModPath)) {
+			if (Paths.exists(looseModPath)) {
 				return {location: looseModPath, modded: true};
 			}
 		}
@@ -858,7 +799,7 @@ class Paths
 
 		// Fallback to shared assets
 		var assetPath = getSharedPath(filePath);
-		if (FileSystem.exists(assetPath)) {
+		if (Paths.exists(assetPath)) {
 			return {location: assetPath, modded: false};
 		}
 
@@ -923,7 +864,7 @@ class Paths
 		// Check enabled mods first
 		if (Mods.currentModDirectory != null && Mods.currentModDirectory.length > 0) {
 			var modPath = 'mods/${Mods.currentModDirectory}/$filePath';
-			if (FileSystem.exists(modPath)) {
+			if (Paths.exists(modPath)) {
 				trace(modPath);
 				return modPath;
 			}
@@ -932,21 +873,21 @@ class Paths
 		if (!topModOnly) {
 			for (mod in Mods.parseList().enabled) {
 				var modPath = 'mods/$mod/$filePath';
-				if (FileSystem.exists(modPath)) {
+				if (Paths.exists(modPath)) {
 					trace(modPath);
 					return modPath;
 				}
 			}
 			for (mod in Mods.getGlobalMods()) {
 				var modPath = 'mods/$mod/$filePath';
-				if (FileSystem.exists(modPath)) {
+				if (Paths.exists(modPath)) {
 					trace(modPath);
 					return modPath;
 				}
 			}
 			// Check base mods folder (for loose files)
 			var looseModPath = 'mods/$filePath';
-			if (FileSystem.exists(looseModPath)) {
+			if (Paths.exists(looseModPath)) {
 				return looseModPath;
 			}
 		}
@@ -954,7 +895,7 @@ class Paths
 
 		// Fallback to shared assets
 		var assetPath = getSharedPath(filePath);
-		if (FileSystem.exists(assetPath)) {
+		if (Paths.exists(assetPath)) {
 			return assetPath;
 		}
 
@@ -1019,7 +960,7 @@ class Paths
 		// Check enabled mods first
 		if (Mods.currentModDirectory != null && Mods.currentModDirectory.length > 0) {
 			var modPath = 'mods/${Mods.currentModDirectory}/$filePath';
-			if (FileSystem.exists(modPath)) {
+			if (Paths.exists(modPath)) {
 				trace(Mods.currentModDirectory);
 				return Mods.currentModDirectory;
 			}
@@ -1028,21 +969,21 @@ class Paths
 		if (!topModOnly) {
 			for (mod in Mods.parseList().enabled) {
 				var modPath = 'mods/$mod/$filePath';
-				if (FileSystem.exists(modPath)) {
+				if (Paths.exists(modPath)) {
 					trace(mod);
 					return mod;
 				}
 			}
 			for (mod in Mods.getGlobalMods()) {
 				var modPath = 'mods/$mod/$filePath';
-				if (FileSystem.exists(modPath)) {
+				if (Paths.exists(modPath)) {
 					trace(mod);
 					return mod;
 				}
 			}
 			// Check base mods folder (for loose files)
 			var looseModPath = 'mods/$filePath';
-			if (FileSystem.exists(looseModPath)) {
+			if (Paths.exists(looseModPath)) {
 				return '';
 			}
 		}
@@ -1050,7 +991,7 @@ class Paths
 
 		// Fallback to shared assets
 		var assetPath = getSharedPath(filePath);
-		if (FileSystem.exists(assetPath)) {
+		if (Paths.exists(assetPath)) {
 			return assetPath;
 		}
 
@@ -1233,7 +1174,7 @@ class Paths
 
 		#if MODS_ALLOWED
 		var file:String = modFolders(folderKey);
-		if(FileSystem.exists(file)) return file;
+		if(Paths.exists(file)) return file;
 		#end
 		return 'assets/$folderKey';
 	}
@@ -1247,10 +1188,10 @@ class Paths
 			if(parentFolder == 'songs') modKey = 'songs/$key';
 
 			for(mod in Mods.getGlobalMods())
-				if (FileSystem.exists(mods('$mod/$modKey')))
+				if (Paths.exists(mods('$mod/$modKey')))
 					return true;
 
-			if (FileSystem.exists(mods((useAlt ? Mods.currentModDirectoryAlt : Mods.currentModDirectory) + '/' + modKey)) || FileSystem.exists(mods(modKey)))
+			if (Paths.exists(mods((useAlt ? Mods.currentModDirectoryAlt : Mods.currentModDirectory) + '/' + modKey)) || Paths.exists(mods(modKey)))
 				return true;
 		}
 		#end
@@ -1264,10 +1205,10 @@ class Paths
 		if(parentFolder == 'songs') modKey = 'songs/$key';
 
 		for(mod in Mods.getGlobalMods())
-			if (FileSystem.exists(mods('$mod/$modKey')))
+			if (Paths.exists(mods('$mod/$modKey')))
 				return true;
 
-		if (FileSystem.exists(mods((useAlt ? Mods.currentModDirectoryAlt : Mods.currentModDirectory) + '/' + modKey)) || FileSystem.exists(mods(modKey)))
+		if (Paths.exists(mods((useAlt ? Mods.currentModDirectoryAlt : Mods.currentModDirectory) + '/' + modKey)) || Paths.exists(mods(modKey)))
 			return true;
 		#end
 		return false;
@@ -1279,7 +1220,7 @@ class Paths
 		var imageLoaded:FlxGraphic = image(key, parentFolder, allowGPU);
 
 		var myXml:Dynamic = getPath('images/$key.xml', TEXT, parentFolder, true);
-		if(OpenFlAssets.exists(myXml) #if MODS_ALLOWED || (FileSystem.exists(myXml) && (useMod = true)) #end )
+		if(OpenFlAssets.exists(myXml) #if MODS_ALLOWED || (Paths.exists(myXml) && (useMod = true)) #end )
 		{
 			#if MODS_ALLOWED
 			return FlxAtlasFrames.fromSparrow(imageLoaded, (useMod ? File.getContent(myXml) : myXml));
@@ -1290,7 +1231,7 @@ class Paths
 		else
 		{
 			var myJson:Dynamic = getPath('images/$key.json', TEXT, parentFolder, true);
-			if(OpenFlAssets.exists(myJson) #if MODS_ALLOWED || (FileSystem.exists(myJson) && (useMod = true)) #end )
+			if(OpenFlAssets.exists(myJson) #if MODS_ALLOWED || (Paths.exists(myJson) && (useMod = true)) #end )
 			{
 				#if MODS_ALLOWED
 				return FlxAtlasFrames.fromTexturePackerJson(imageLoaded, (useMod ? File.getContent(myJson) : myJson));
@@ -1329,7 +1270,7 @@ class Paths
 		var xmlExists:Bool = false;
 
 		var xml:String = modsXml(key);
-		if(FileSystem.exists(xml)) xmlExists = true;
+		if(Paths.exists(xml)) xmlExists = true;
 
 		return FlxAtlasFrames.fromSparrow(imageLoaded, (xmlExists ? File.getContent(xml) : getPath(Language.getFileTranslation('images/$key') + '.xml', TEXT, parentFolder)));
 		#else
@@ -1344,7 +1285,7 @@ class Paths
 		var txtExists:Bool = false;
 
 		var txt:String = modsTxt(key);
-		if(FileSystem.exists(txt)) txtExists = true;
+		if(Paths.exists(txt)) txtExists = true;
 
 		return FlxAtlasFrames.fromSpriteSheetPacker(imageLoaded, (txtExists ? File.getContent(txt) : getPath(Language.getFileTranslation('images/$key') + '.txt', TEXT, parentFolder)));
 		#else
@@ -1359,7 +1300,7 @@ class Paths
 		var jsonExists:Bool = false;
 
 		var json:String = modsImagesJson(key);
-		if(FileSystem.exists(json)) jsonExists = true;
+		if(Paths.exists(json)) jsonExists = true;
 
 		return FlxAtlasFrames.fromTexturePackerJson(imageLoaded, (jsonExists ? File.getContent(json) : getPath(Language.getFileTranslation('images/$key') + '.json', TEXT, parentFolder)));
 		#else
@@ -1578,15 +1519,15 @@ class Paths
 	 */
 	static function checkForRandomFileInFolder(path:String):Null<String>
 	{
-		if (FileSystem.exists(path)) {
-			if (FileSystem.isDirectory(path)) {
+		if (AssetCatalog.exists(path)) {
+			if (AssetCatalog.isDirectory(path)) {
 				// It's a folder - get a random file from it
 				try {
-					var files = FileSystem.readDirectory(path);
+					var files = AssetCatalog.readDirectory(path);
 					// Filter out directories and hidden files
 					files = files.filter(function(file) {
 						var fullPath = path + '/' + file;
-						return !FileSystem.isDirectory(fullPath) && !file.startsWith('.');
+						return !AssetCatalog.isDirectory(fullPath) && !file.startsWith('.');
 					});
 
 					if (files.length > 0) {
@@ -1674,7 +1615,7 @@ class Paths
 
 	public static inline function getContent(path:String) {
     #if sys
-		return (FileSystem.exists(path)) ? File.getContent(path) : null;
+		return (Paths.exists(path)) ? File.getContent(path) : null;
 		#else
 		return (OpenFlAssets.exists(path, TEXT)) ? Assets.getText(path) : null;
 		#end
@@ -1683,7 +1624,7 @@ class Paths
 	public static function readDirectory(directory:String):Array<String>
 	{
 		#if MODS_ALLOWED
-		return FileSystem.readDirectory(directory);
+		return AssetCatalog.readDirectory(directory);
 		#else
 		var dirs:Array<String> = [];
 		for(dir in Assets.list().filter(folder -> folder.startsWith(directory)))

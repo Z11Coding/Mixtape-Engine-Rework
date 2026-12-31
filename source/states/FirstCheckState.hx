@@ -225,8 +225,18 @@ class FirstCheckState extends MusicBeatState
 			Main.debugDisplay.backgroundOpacity = ClientPrefs.data.performanceBackground;
 		}
 
-		super.create();
+		// Build a shared inventory only after working-directory recovery above.
+		// This also selects the initial mod precedence before asset lookups begin.
+		#if MODS_ALLOWED
+		backend.Mods.parseList();
+		#if LUA_ALLOWED
+		backend.Mods.pushGlobalMods();
+		#end
+		backend.Mods.loadTopMod();
+		#end
+		backend.AssetCatalog.initialize();
 
+		super.create();
 		// OpenFL manages its asset list directly.
 		openfl.utils.Assets.cache.enabled = false;
 		//FunkinMemory.initialCache();
