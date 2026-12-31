@@ -4741,6 +4741,7 @@ class backend.ClientPrefs
 class backend.SaveVariables
 class backend.COD
 class backend.AudioSwitchFix
+class backend.AssetCatalog
 class backend.Achievements
 class backend.ALSoftConfig
 class backend.Finger
@@ -5373,6 +5374,7 @@ file archipelago/traps/games/APUnoTrapState.hx D:\\GitHub\\Mixtape-Engine-Rework
 file backend/AIPlayer.hx D:\\GitHub\\Mixtape-Engine-Rework\\source\\backend\\AIPlayer.hx
 file backend/ALSoftConfig.hx D:\\GitHub\\Mixtape-Engine-Rework\\source\\backend\\ALSoftConfig.hx
 file backend/Achievements.hx D:\\GitHub\\Mixtape-Engine-Rework\\source\\backend\\Achievements.hx
+file backend/AssetCatalog.hx D:\\GitHub\\Mixtape-Engine-Rework\\source\\backend\\AssetCatalog.hx
 file backend/AudioSwitchFix.hx D:\\GitHub\\Mixtape-Engine-Rework\\source\\backend\\AudioSwitchFix.hx
 file backend/COD.hx D:\\GitHub\\Mixtape-Engine-Rework\\source\\backend\\COD.hx
 file backend/ClientPrefs.hx D:\\GitHub\\Mixtape-Engine-Rework\\source\\backend\\ClientPrefs.hx

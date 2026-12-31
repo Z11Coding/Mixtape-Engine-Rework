@@ -1295,7 +1295,7 @@ class Strumline extends FlxSpriteGroup
   var spawnTime:Float = 1500;
   public function noteSpawn()
 	{
-    spawnTime = (ClientPrefs.data.dynamicSpawnTime ? (1600 * MegaManager.playfield.songSpeed) : 1600) * ClientPrefs.data.noteSpawnTime;
+    spawnTime = (ClientPrefs.data.dynamicSpawnTime ? (1600 * MegaManager.playfield.songSpeed) : 1600 * ClientPrefs.data.noteSpawnTime);
 		timeout = nanoPosition ? CoolUtil.getNanoTime() : Timer.stamp();
 
 		lDist = []; dist = [];
@@ -2137,7 +2137,7 @@ class Strumline extends FlxSpriteGroup
     // Reposition relative to the receptor each frame. Accumulating the delta
     // from the default lane location made splashes drift whenever it moved.
     splash.x = whichStrumNote.x;
-    splash.y = whichStrumNote.y;
+    splash.y = whichStrumNote.y + 15;
 
     splash.z = whichStrumNote.z; // copy Z!
 

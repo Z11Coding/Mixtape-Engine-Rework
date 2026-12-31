@@ -3551,13 +3551,15 @@ class PlayState extends MusicBeatState
 
 			i = strum.notes.length - 1;
 			var daNote:Note = strum.notes.members[i];
-			while (daNote.strumTime - noteKillOffset < time)
-			{
-				daNote.active = false;
-				daNote.visible = false;
-				daNote.ignoreNote = true;
-				invalidateNote(daNote);
-				daNote = strum.notes.members[i--];
+			if (daNote != null) {
+				while (daNote.strumTime - noteKillOffset < time)
+				{
+					daNote.active = false;
+					daNote.visible = false;
+					daNote.ignoreNote = true;
+					invalidateNote(daNote);
+					daNote = strum.notes.members[i--];
+				}
 			}
 
 			i = strum.sustainNotes.length - 1;
@@ -5181,7 +5183,7 @@ class PlayState extends MusicBeatState
 		noTriggerKarma = false;
 
 		if (ClientPrefs.data.showRenderText)
-			renderedTxt.text = 'Rendered Notes: ${formatNumber(amountOfRenderedNotes)}/${formatNumber(maxRenderedNotes)}\nActive P1 Notes: ${formatNumber(playerStrumline.notes.length)}/Sustains: ${formatNumber(opponentStrumline.notes.length)}\nActive P2 Notes: ${formatNumber(playerStrumline.sustainNotes.length)}/Sustains: ${formatNumber(opponentStrumline.sustainNotes.length)}';
+			renderedTxt.text = 'Rendered Notes: ${formatNumber(amountOfRenderedNotes)}/${formatNumber(maxRenderedNotes)}\nActive P1 Notes: ${formatNumber(playerStrumline.notes.countLiving())}/Sustains: ${formatNumber(playerStrumline.sustainNotes.countLiving())}\nActive P2 Notes: ${formatNumber(opponentStrumline.notes.countLiving())}/Sustains: ${formatNumber(opponentStrumline.sustainNotes.countLiving())}';
 
 		setOnScripts('cameraX', camFollow.x);
 		setOnScripts('cameraY', camFollow.y);
@@ -5260,6 +5262,7 @@ class PlayState extends MusicBeatState
 		}
 	}
 
+	// Listen, I hate this as much as you do, but it works so DON'T TOUCH IT!!!
 	function updateLiveNote(daNote:Dynamic):Void
 	{
 		if (daNote != null && daNote.exists)
@@ -5625,20 +5628,22 @@ class PlayState extends MusicBeatState
 		}
 		else
 		{
-			switch (iconP1.type)
-			{
-				case SINGLE:
-					iconP1.animation.curAnim.curFrame = 0;
-				case WINNING:
-					iconP1.animation.curAnim.curFrame = (healthBar.percent < 20 ? 2 : (healthBar.percent > 80 ? 0 : 1));
-				case ANIMSINGLE:
-					iconP1.animation.play('idle', true);
-				case ANIMDEFAULT:
-					iconP1.animation.play((healthBar.percent < 20 ? 'losing' : 'normal'), true);
-				case ANIMWINNING:
-					iconP1.animation.play((healthBar.percent < 20 ? 'losing' : (healthBar.percent > 80 ? 'winning' : 'normal')), true);
-				default:
-					iconP1.animation.curAnim.curFrame = (healthBar.percent < 20 ? 1 : 0);
+			if (iconP1 != null && iconP1.animation != null ) {
+				switch (iconP1.type)
+				{
+					case SINGLE:
+						iconP1.animation.curAnim.curFrame = 0;
+					case WINNING:
+						iconP1.animation.curAnim.curFrame = (healthBar.percent < 20 ? 2 : (healthBar.percent > 80 ? 0 : 1));
+					case ANIMSINGLE:
+						iconP1.animation.play('idle', true);
+					case ANIMDEFAULT:
+						iconP1.animation.play((healthBar.percent < 20 ? 'losing' : 'normal'), true);
+					case ANIMWINNING:
+						iconP1.animation.play((healthBar.percent < 20 ? 'losing' : (healthBar.percent > 80 ? 'winning' : 'normal')), true);
+					default:
+						iconP1.animation.curAnim.curFrame = (healthBar.percent < 20 ? 1 : 0);
+				}
 			}
 
 			switch (iconP2.type)
@@ -8799,7 +8804,7 @@ class PlayState extends MusicBeatState
 			{
 				var char:Character = dad;
 				var animToPlay:String = getSingAnimation(note.noteData) + note.animSuffix;
-				if (note.gfNote) char = gf;
+				if (note.gfNote || note.noteType == "GF Sing") char = gf;
 				if (note.exNote && !note.gfNote) char = (opponentmode ? bf2 : dad2);
 
 				if (!note.exNote && !note.gfNote && note.noteType == 'GF Duet') {
