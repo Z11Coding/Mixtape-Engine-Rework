@@ -1002,16 +1002,19 @@ class PlayState extends MusicBeatState
 	private inline function setConductorTargetTime(time:Float):Void {
 		var target = conductor.target;
 		if (target != null) target.time = time;
+		FlxG.sound.music.time = time; // Just in case
 	}
 
 	private inline function playConductorTarget():Void {
 		var target = conductor.target;
 		if (target != null) target.play();
+		FlxG.sound.music.play(); // Just in case
 	}
 
 	private inline function pauseConductorTarget():Void {
 		var target = conductor.target;
 		if (target != null) target.pause();
+		FlxG.sound.music.pause(); // Just in case
 	}
 
 	public function new(?playlist:PlaylistMetadata, ?songlist:Array<PlaylistSongMetadata>)
@@ -3564,13 +3567,15 @@ class PlayState extends MusicBeatState
 
 			i = strum.sustainNotes.length - 1;
 			var daSustain:SustainNote = strum.sustainNotes.members[i];
-			while (daSustain.strumTime - noteKillOffset < time)
-			{
-				daSustain.active = false;
-				daSustain.visible = false;
-				daSustain.ignoreNote = true;
-				invalidateNote(daSustain);
-				daSustain = strum.sustainNotes.members[i--];
+			if (daSustain != null) {
+				while (daSustain.strumTime - noteKillOffset < time)
+				{
+					daSustain.active = false;
+					daSustain.visible = false;
+					daSustain.ignoreNote = true;
+					invalidateNote(daSustain);
+					daSustain = strum.sustainNotes.members[i--];
+				}
 			}
 		}
 	}
@@ -5130,7 +5135,7 @@ class PlayState extends MusicBeatState
 			if (vocals != null) vocals.pause();
 			if (opponentVocals != null) opponentVocals.pause();
 			if (gfVocals != null) gfVocals.pause();
-			setConductorTargetTime(skipTo);
+			FlxG.sound.music.time = skipTo;
 			playConductorTarget();
 
 			if (vocals != null) {
@@ -6095,9 +6100,9 @@ class PlayState extends MusicBeatState
 				{
 					gameOverTimer = new FlxTimer().start(GameOverSubstate.deathDelay, function(_)
 					{
-						vocals.stop();
-						opponentVocals.stop();
-						gfVocals.stop();
+						if (vocals != null) vocals.stop();
+						if (opponentVocals != null) opponentVocals.stop();
+						if (gfVocals != null) gfVocals.stop();
 						FlxG.sound.music.stop();
 						openSubState(new GameOverSubstate(boyfriend));
 						gameOverTimer = null;
@@ -6105,9 +6110,9 @@ class PlayState extends MusicBeatState
 				}
 				else
 				{
-					vocals.stop();
-					opponentVocals.stop();
-					gfVocals.stop();
+					if (vocals != null) vocals.stop();
+					if (opponentVocals != null) opponentVocals.stop();
+					if (gfVocals != null) gfVocals.stop();
 					FlxG.sound.music.stop();
 					openSubState(new GameOverSubstate(boyfriend));
 				}
