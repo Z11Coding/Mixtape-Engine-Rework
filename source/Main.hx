@@ -114,18 +114,6 @@ class Main extends Sprite
 	{
 
 		flxSignalCrash = false;
-		try
-		{
-			trace(3.forceCast(Type.ValueType.TFloat));
-		}
-		catch (e:Dynamic)
-		{
-			trace("Error: " + e);
-		}
-		trace("Finished testing forceCast.");
-
-
-		trace("TypeTools ptrMap: " + TypeTools.ptrMap);
 
 		// YSComp Test - Testing YScript to Haxe compilation
 		#if macro
