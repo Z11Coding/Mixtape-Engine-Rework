@@ -164,8 +164,10 @@ class WindowsData
 	}
 
 	@:functionCode('
-        int darkMode = mode;
         HWND window = GetActiveWindow();
+        if (window == NULL || !IsWindow(window)) return;
+
+        int darkMode = mode;
         if (S_OK != DwmSetWindowAttribute(window, 19, &darkMode, sizeof(darkMode))) {
             DwmSetWindowAttribute(window, 20, &darkMode, sizeof(darkMode));
         }
@@ -200,13 +202,21 @@ class WindowsData
 
 	@:functionCode('
 	HWND window = GetActiveWindow();
-	SetWindowLong(window, GWL_EXSTYLE, GetWindowLong(window, GWL_EXSTYLE) ^ WS_EX_LAYERED);
+	if (window == NULL || !IsWindow(window)) return;
+
+	LONG_PTR exStyle = GetWindowLongPtr(window, GWL_EXSTYLE);
+	if ((exStyle & WS_EX_LAYERED) == 0) {
+		SetWindowLongPtr(window, GWL_EXSTYLE, exStyle | WS_EX_LAYERED);
+		SetWindowPos(window, NULL, 0, 0, 0, 0,
+			SWP_FRAMECHANGED | SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
+	}
 	')
 	@:noCompletion
 	public static function _setWindowLayered() {}
 
 	@:functionCode('
         HWND window = GetActiveWindow();
+        if (window == NULL || !IsWindow(window)) return;
 
 		float a = alpha;
 
@@ -232,8 +242,10 @@ class WindowsData
 
 	@:functionCode('
         HWND window = GetActiveWindow();
-        BYTE alpha;
-        DWORD flags;
+        if (window == NULL || !IsWindow(window)) return -1.0f;
+
+        BYTE alpha = 255;
+        DWORD flags = 0;
 
         if (GetLayeredWindowAttributes(window, NULL, &alpha, &flags)) {
             return (float)alpha / 255.0f;

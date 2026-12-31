@@ -417,12 +417,7 @@ class MusicBeatState extends FlxState
 
 		if (ClientPrefs.data.showInitialMemoryUsage && Sys.args().indexOf('-livereload') != -1)
 		{
-			debug.FPSCounter.initMemory = this.sizeIn(yutautil.CollectionUtils.Size.B, {
-				verbose: ClientPrefs.data.showProgressInCMD,
-				showObjects: false,
-				showStack: false,
-				showCurrent: false
-			});
+			debug.FPSCounter.initMemory = openfl.system.System.totalMemory;
 			trace('Initial memory usage: ' + debug.FPSCounter.initMemory);
 		}
 

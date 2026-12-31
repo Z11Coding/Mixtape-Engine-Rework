@@ -241,10 +241,6 @@ class Main extends Sprite
 	public function new()
 	{
 
-		#if windows
-		backend.window.CppAPI.setWindowOpacity(0);
-		#end
-
 		try {
 			Sys.stdout().writeString("Console Available!\n");
 		} catch (e:Dynamic) {isConsoleAvailable = false;}
@@ -257,6 +253,7 @@ class Main extends Sprite
 
 		#if windows
 		backend.window.CppAPI._setWindowLayered();
+		backend.window.CppAPI.setWindowOpacity(0);
 		backend.window.CppAPI.darkMode();
 		backend.window.CppAPI.allowHighDPI();
 		backend.window.CppAPI.setOld();

@@ -73,7 +73,7 @@ class FPSCounter extends TextField
 		this.x = x;
 		this.y = y;
 
-		initMemory = this.sizeIn(yutautil.CollectionUtils.Size.B);
+		initMemory = System.totalMemory;
 
 		currentFPS = 0;
 		selectable = false;

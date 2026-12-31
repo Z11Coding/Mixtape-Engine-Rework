@@ -46,8 +46,9 @@ BOOL CALLBACK findByPID(HWND handle, LPARAM lParam) {
 
 HWND curHandle = 0;
 void getHandle() {
-	if (curHandle == (HWND)0) {
-		HandleData data;
+	if (curHandle == (HWND)0 || !IsWindow(curHandle)) {
+		curHandle = (HWND)0;
+		HandleData data{};
 		data.pid = GetCurrentProcessId();
 		EnumWindows(findByPID, (LPARAM)&data);
 		curHandle = data.handle;
@@ -103,12 +104,15 @@ class Native
 
 		untyped __cpp__('
 			getHandle();
-			if (curHandle != (HWND)0) {
+			if (curHandle != (HWND)0 && IsWindow(curHandle)) {
 				HDC curHDC = GetDC(curHandle);
-				RECT curRect;
-				GetClientRect(curHandle, &curRect);
-				FillRect(curHDC, &curRect, (HBRUSH)GetStockObject(BLACK_BRUSH));
-				ReleaseDC(curHandle, curHDC);
+				if (curHDC != NULL) {
+					RECT curRect{};
+					if (GetClientRect(curHandle, &curRect)) {
+						FillRect(curHDC, &curRect, (HBRUSH)GetStockObject(BLACK_BRUSH));
+					}
+					ReleaseDC(curHandle, curHDC);
+				}
 			}
 		');
 		#end
