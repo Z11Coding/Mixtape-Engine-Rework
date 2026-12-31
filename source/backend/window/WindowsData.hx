@@ -216,7 +216,7 @@ class WindowsData
 
 	@:functionCode('
         HWND window = GetActiveWindow();
-        if (window == NULL || !IsWindow(window)) return;
+        if (window == NULL || !IsWindow(window)) return alpha;
 
 		float a = alpha;
 
