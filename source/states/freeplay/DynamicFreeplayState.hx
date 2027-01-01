@@ -698,10 +698,19 @@ class DynamicFreeplayState extends MusicBeatState
 			iconName = fpManager.songList[i].songCharacter;
 		}
 
-		var icon:HealthIcon = new HealthIcon(iconName);
-		icon.sprTracker = songText;
-		icon.visible = icon.active = false;
-		icon.alpha = 0.4; // Set transparency for non-selected items
+		var icon:HealthIcon = null;
+		try {
+			icon = new HealthIcon(iconName);
+			icon.sprTracker = songText;
+			icon.visible = icon.active = false;
+			icon.alpha = 0.4; // Set transparency for non-selected items
+		} catch(e) {
+			trace("ICON NOT FOUND! Going to default face icon!");
+			icon = new HealthIcon('face');
+			icon.sprTracker = songText;
+			icon.visible = icon.active = false;
+			icon.alpha = 0.4; // Set transparency for non-selected items
+		}
 		iconArray.push(icon);
 		iconList.add(icon);
 

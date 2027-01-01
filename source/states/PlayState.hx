@@ -5633,7 +5633,7 @@ class PlayState extends MusicBeatState
 		}
 		else
 		{
-			if (iconP1 != null && iconP1.animation != null ) {
+			if (iconP1 != null && iconP1.animation != null && iconP1.animation.curAnim != null) {
 				switch (iconP1.type)
 				{
 					case SINGLE:
@@ -5651,20 +5651,22 @@ class PlayState extends MusicBeatState
 				}
 			}
 
-			switch (iconP2.type)
-			{
-				case SINGLE:
-					iconP2.animation.curAnim.curFrame = 0;
-				case WINNING:
-					iconP2.animation.curAnim.curFrame = (healthBar.percent > 80 ? 1 : (healthBar.percent < 20 ? 2 : 0));
-				case ANIMSINGLE:
-					iconP2.animation.play('idle', true);
-				case ANIMDEFAULT:
-					iconP2.animation.play((healthBar.percent > 80 ? 'losing' : 'normal'), true);
-				case ANIMWINNING:
-					iconP2.animation.play((healthBar.percent > 80 ? 'losing' : (healthBar.percent < 20 ? 'winning' : 'normal')), true);
-				default:
-					iconP2.animation.curAnim.curFrame = (healthBar.percent > 80 ? 1 : 0);
+			if (iconP2 != null && iconP2.animation != null ) {
+				switch (iconP2.type)
+				{
+					case SINGLE:
+						iconP2.animation.curAnim.curFrame = 0;
+					case WINNING:
+						iconP2.animation.curAnim.curFrame = (healthBar.percent > 80 ? 1 : (healthBar.percent < 20 ? 2 : 0));
+					case ANIMSINGLE:
+						iconP2.animation.play('idle', true);
+					case ANIMDEFAULT:
+						iconP2.animation.play((healthBar.percent > 80 ? 'losing' : 'normal'), true);
+					case ANIMWINNING:
+						iconP2.animation.play((healthBar.percent > 80 ? 'losing' : (healthBar.percent < 20 ? 'winning' : 'normal')), true);
+					default:
+						iconP2.animation.curAnim.curFrame = (healthBar.percent > 80 ? 1 : 0);
+				}
 			}
 
 			if (iconP22 != null)

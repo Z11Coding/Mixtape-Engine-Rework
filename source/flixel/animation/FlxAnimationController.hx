@@ -782,23 +782,27 @@ class FlxAnimationController implements IFlxDestroyable
 
 	function findByPrefix(animFrames:Array<FlxFrame>, prefix:String, logError = true):Void
 	{
-		for (frame in _sprite.frames.frames)
-		{
-			if (frame.name != null && frame.name.startsWith(prefix))
+		try {
+			for (frame in _sprite.frames.frames)
 			{
-				animFrames.push(frame);
+				if (frame.name != null && frame.name.startsWith(prefix))
+				{
+					animFrames.push(frame);
+				}
 			}
+
+			// prevent and log errors for invalid frames
+			final invalidFrames = removeInvalidFrames(animFrames);
+			#if FLX_DEBUG
+			if (invalidFrames.length == 0 || !logError)
+				return;
+
+			final names = invalidFrames.map((f)->'"${f.name}"').join(", ");
+			FlxG.log.error('Attempting to use frames that belong to a destroyed graphic, frame names: $names');
+			#end
+		} catch(e) {
+			FlxG.log.error('Error adding prefix: $e');
 		}
-
-		// prevent and log errors for invalid frames
-		final invalidFrames = removeInvalidFrames(animFrames);
-		#if FLX_DEBUG
-		if (invalidFrames.length == 0 || !logError)
-			return;
-
-		final names = invalidFrames.map((f)->'"${f.name}"').join(", ");
-		FlxG.log.error('Attempting to use frames that belong to a destroyed graphic, frame names: $names');
-		#end
 	}
 
 	function removeInvalidFrames(frames:Array<FlxFrame>)
