@@ -1397,27 +1397,27 @@ class LegacyFunkinLua {
 		//stupid bietch ass functions
 		Lua_helper.add_callback(lua, "addScore", function(value:Int = 0) {
 			PlayState.instance.comboManager.songScore += value;
-			PlayState.instance.comboManager.RecalculateRating();
+			PlayState.instance.comboManager.recalculateRating();
 		});
 		Lua_helper.add_callback(lua, "addMisses", function(value:Int = 0) {
 			PlayState.instance.comboManager.songMisses += value;
-			PlayState.instance.comboManager.RecalculateRating();
+			PlayState.instance.comboManager.recalculateRating();
 		});
 		Lua_helper.add_callback(lua, "addHits", function(value:Int = 0) {
 			PlayState.instance.comboManager.songHits += value;
-			PlayState.instance.comboManager.RecalculateRating();
+			PlayState.instance.comboManager.recalculateRating();
 		});
 		Lua_helper.add_callback(lua, "setScore", function(value:Int = 0) {
 			PlayState.instance.comboManager.songScore = value;
-			PlayState.instance.comboManager.RecalculateRating();
+			PlayState.instance.comboManager.recalculateRating();
 		});
 		Lua_helper.add_callback(lua, "setMisses", function(value:Int = 0) {
 			PlayState.instance.comboManager.songMisses = value;
-			PlayState.instance.comboManager.RecalculateRating();
+			PlayState.instance.comboManager.recalculateRating();
 		});
 		Lua_helper.add_callback(lua, "setHits", function(value:Int = 0) {
 			PlayState.instance.comboManager.songHits = value;
-			PlayState.instance.comboManager.RecalculateRating();
+			PlayState.instance.comboManager.recalculateRating();
 		});
 		Lua_helper.add_callback(lua, "getScore", function() {
 			return PlayState.instance.comboManager.songScore;

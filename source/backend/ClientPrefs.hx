@@ -151,6 +151,10 @@ import states.TitleState;
 	public var editorMusic:String = 'None';
 	public var checkForUpdates:Bool = true;
 	public var comboStacking:Bool = true;
+	public var changeNotes:Bool = false;
+	public var showComboRating:Bool = true;
+	public var showComboNum:Bool = true;
+	public var showCombo:Bool = false;
 
 	// Setup Guide Settings
 	public var setupCompleted:Bool = false;
@@ -369,6 +373,9 @@ import states.TitleState;
 	public var skipSpawnNote:Bool = true;
 	public var optimizeSpawnNote:Bool = true;
 	public var spawnNoteEvent:Bool = true;
+	public var skipNoteEvent:Bool = true;
+	public var noteHitPreEvent:Bool = true;
+	public var noteHitEvent:Bool = true;
 	public var noteShaders:Bool = true;
 }
 

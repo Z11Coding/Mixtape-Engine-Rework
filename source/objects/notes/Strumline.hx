@@ -398,6 +398,9 @@ class Strumline extends FlxSpriteGroup
       case "notes":
         group = new NoteGroup();
         this.notes = group;
+      case "skipNotes":
+        group = new NoteGroup();
+        this.skipNotes = group;
       case "strumLineNotes":
         group = new FlxTypedSpriteGroup<StrumNote>();
         this.strumLineNotes = group;
@@ -651,10 +654,26 @@ class Strumline extends FlxSpriteGroup
 
   // This can be changed to make the arrowpath segment into smaller chunks, making it less likely to memory leak when really long and detailed
   public var pathPieces:Int = 3;
-
+  public static var nanoTime:Float = 0;
+	public static var elapsedNano:Float = 0;
+  var globalElapsed:Float = 0;
   override public function update(elapsed:Float):Void
   {
-    super.update(elapsed);
+    showAgain = false;
+		if (PlayState.instance.popUpHitNote != null) PlayState.instance.popUpHitNote = null;
+		skipHit = skipBf = skipOp = shownCnt = 0;
+
+    if (nanoPosition) {
+			if (frameCount <= 2) elapsedNano = FlxG.elapsed; // Sync the timing
+			else elapsedNano = CoolUtil.getNanoTime() - nanoTime;
+
+			globalElapsed = elapsedNano * PlayState.instance.playbackRate;
+			nanoTime = CoolUtil.getNanoTime();
+		} else {
+			globalElapsed = FlxG.elapsed * PlayState.instance.playbackRate;
+		}
+
+    super.update(globalElapsed);
     if (asleep) return;
 
     if (mods != null)
@@ -720,9 +739,9 @@ class Strumline extends FlxSpriteGroup
       mods.updateStrums();
       updateNotes();
       #if FEATURE_GHOST_TAPPING
-      updateGhostTapTimer(elapsed);
+      updateGhostTapTimer(globalElapsed);
       #end
-      updateArrowPaths(elapsed);
+      updateArrowPaths(globalElapsed);
       updateModDebug();
       for (cover in holdSplashes)
       {
@@ -744,10 +763,11 @@ class Strumline extends FlxSpriteGroup
     {
       updateNotes();
       #if FEATURE_GHOST_TAPPING
-      updateGhostTapTimer(elapsed);
+      updateGhostTapTimer(globalElapsed);
       #end
     }
 
+    ++frameCount;
   }
 
   // used for the reverse math (or any other math which needs to know the strumline position from PlayState).
@@ -1249,6 +1269,7 @@ class Strumline extends FlxSpriteGroup
 
   public var timeout:Float = ClientPrefs.data.nanoPosition ? CoolUtil.getNanoTime() : Timer.stamp();
   public var nanoPosition:Bool = ClientPrefs.data.nanoPosition;
+  var frameCount:Int = 0;
   var skipSpawnNote:Bool = ClientPrefs.data.skipSpawnNote;
   var keepNotes:Bool = ClientPrefs.data.keepNotes;
   var showAfter:Bool = ClientPrefs.data.showAfter;
@@ -2315,7 +2336,9 @@ class Strumline extends FlxSpriteGroup
 	var skipHitSearch:Int;
   var skipOpCNote:PreloadNotes;
 	var skipBfCNote:PreloadNotes;
-
+  var index:Int = 0;
+  var noteHitPreEvent:Bool = ClientPrefs.data.noteHitPreEvent;
+	var noteHitEvent:Bool = ClientPrefs.data.noteHitEvent;
 	public function noteFinalize() {
 		skipAnim.fill(false);
 		skipCnt = skipOp + skipBf;
@@ -2335,6 +2358,63 @@ class Strumline extends FlxSpriteGroup
       skipAnim[0] = skipCnt > 0;
       skipAnim[1] = skipOp > 0;
       skipAnim[2] = skipBf > 0;
+
+      if (skipAnim[0]) {
+				if (skipAnim[1]) {
+					if (betterRecycle) loopVector[0] = skipNotes.spawnNote(skipOpCNote);
+					else {
+						loopVector[0] = skipNotes.recycle(Note);
+						loopVector[0].setupNoteData(skipOpCNote);
+					}
+					PlayState.instance.playAnim(loopVector[0], PlayState.instance.dad);
+				}
+				if (skipAnim[2] && PlayState.instance.cpuControlled) {
+					if (betterRecycle) loopVector[1] = skipNotes.spawnNote(skipBfCNote);
+					else {
+						loopVector[1] = skipNotes.recycle(Note);
+						loopVector[1].setupNoteData(skipBfCNote);
+					}
+					PlayState.instance.playAnim(loopVector[1], PlayState.instance.boyfriend);
+				}
+
+        if (PlayState.instance.showPopups) {
+					if (!PlayState.instance.changePopup && skipAnim[2]) PlayState.instance.popUpHitNote = loopVector[1];
+					else if (PlayState.instance.changePopup && skipAnim[0]) {
+						PlayState.instance.popUpHitNote = skipAnim[2] ? loopVector[1] : loopVector[0];
+					}
+				}
+
+        if (ClientPrefs.data.skipNoteEvent) {
+					for (i in 0...loopVector.length) {
+						if (!skipAnim[i+1]) continue;
+						var daNote = loopVector[i];
+						var scriptTarget = [skipOp, skipBf];
+						skipArray = [0, Std.int(Math.abs(daNote.noteData)), daNote.noteType, daNote.isSustainNote];
+
+						var targetStr = index == 0 ? 'opponent' : 'good';
+						for (shit in 0...scriptTarget[index]) {
+							if (index != 1 || PlayState.instance.cpuControlled) {
+								if (noteHitPreEvent) {
+									skipResult = PlayState.instance.callOnLuas(targetStr + 'NoteHitPre', skipArray);
+
+									if (skipResult != LuaUtils.Function_Stop) {
+										if(skipResult != LuaUtils.Function_StopHScript && skipResult != LuaUtils.Function_StopAll)
+											skipResult = PlayState.instance.callOnHScript(targetStr + 'NoteHitPre', [daNote]);
+									}
+								}
+								if (noteHitEvent) {
+									skipResult = PlayState.instance.callOnLuas(targetStr + 'NoteHit', skipArray);
+
+									if (skipResult != LuaUtils.Function_Stop) {
+										if(skipResult != LuaUtils.Function_StopHScript && skipResult != LuaUtils.Function_StopAll)
+											skipResult = PlayState.instance.callOnHScript(targetStr + 'NoteHit', [daNote]);
+									}
+								}
+							} else break;
+						}
+					}
+				}
+      }
     }
 	}
 

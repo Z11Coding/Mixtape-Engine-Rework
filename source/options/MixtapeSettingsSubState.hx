@@ -177,6 +177,34 @@ class MixtapeSettingsSubState extends BaseOptionsMenu
 		//addOption(option);
 		option.displayFormat = '< %v >';
 
+		var option:Option = new Option('No Antimash',
+			"If checked, makes spamming much easier to do.", 'ezSpam', BOOL);
+		addOption(option);
+
+		var option:Option = new Option('Show Rating Pop-Up',
+			"If checked, \"Rating Pop-Up\" shows up every time you hit notes.\nUnchecking reduces a little bit of memory usage.",
+			'showComboRating',
+			BOOL);
+		addOption(option);
+
+		var option:Option = new Option('Show Combo Number Pop-Up',
+			"If checked, \"Combo Number Pop-Up\" shows up every time you hit notes.\nUnchecking reduces a little bit of memory usage.",
+			'showComboNum',
+			BOOL);
+		addOption(option);
+
+		var option:Option = new Option('Show Combo Pop-Up',
+			"If checked, \"Combo Pop-Up\" shows up every time you hit notes.\n(I don't think anyone checks this option)",
+			'showCombo',
+			BOOL);
+		addOption(option);
+
+		var option:Option = new Option('Combo <-> Notes',
+			"If checked, the score pop-up become a note counter instead combo.\nIt counts both opponent and player note hits.",
+			'changeNotes',
+			BOOL);
+		addOption(option);
+
 		var option:Option = new Option('---NOTE RENDERING---',
 			"Change how the engine handles all dem notes!",
 			'',
@@ -247,6 +275,24 @@ class MixtapeSettingsSubState extends BaseOptionsMenu
 		var option:Option = new Option('Enable Spawn Note Callback',
 			"If unchecked, the game will not send spawn event\non Lua/HScript for spawned notes. Improves performance.",
 			'spawnNoteEvent',
+			BOOL);
+		addOption(option);
+
+		var option:Option = new Option('noteHitEvents for Skipped Notes',
+			"If unchecked, the game will not send any hit event\non Lua/HScript for skipped notes. Improves performance.",
+			'skipNoteEvent',
+			BOOL);
+		addOption(option);
+
+		var option:Option = new Option('noteHitPreEvent',
+			"If unchecked, the game will not send any noteHitPreEvent on Lua/HScript.",
+			'noteHitPreEvent',
+			BOOL);
+		addOption(option);
+
+        var option:Option = new Option('noteHitEvent',
+			"If unchecked, the game will not send any noteHitEvent on Lua/HScript.\nNot recommended to disable this option.",
+			'noteHitEvent',
 			BOOL);
 		addOption(option);
 

@@ -102,27 +102,27 @@ class PlayStateFunctions {
     //stupid bietch ass functions
 		Lua_helper.add_callback(lua, "addScore", function(value:Int = 0) {
 			game.comboManager.songScore += value;
-			game.comboManager.RecalculateRating();
+			game.comboManager.recalculateRating();
 		});
 		Lua_helper.add_callback(lua, "addMisses", function(value:Int = 0) {
 			game.comboManager.songMisses += value;
-			game.comboManager.RecalculateRating();
+			game.comboManager.recalculateRating();
 		});
 		Lua_helper.add_callback(lua, "addHits", function(value:Int = 0) {
 			game.comboManager.songHits += value;
-			game.comboManager.RecalculateRating();
+			game.comboManager.recalculateRating();
 		});
 		Lua_helper.add_callback(lua, "setScore", function(value:Int = 0) {
 			game.comboManager.songScore = value;
-			game.comboManager.RecalculateRating();
+			game.comboManager.recalculateRating();
 		});
 		Lua_helper.add_callback(lua, "setMisses", function(value:Int = 0) {
 			game.comboManager.songMisses = value;
-			game.comboManager.RecalculateRating();
+			game.comboManager.recalculateRating();
 		});
 		Lua_helper.add_callback(lua, "setHits", function(value:Int = 0) {
 			game.comboManager.songHits = value;
-			game.comboManager.RecalculateRating();
+			game.comboManager.recalculateRating();
 		});
 		Lua_helper.add_callback(lua, "setHealth", function(value:Float = 1) game.health = value);
 		Lua_helper.add_callback(lua, "addHealth", function(value:Float = 0) game.health += value);

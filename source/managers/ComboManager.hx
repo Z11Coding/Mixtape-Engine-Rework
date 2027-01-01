@@ -70,17 +70,19 @@ class ComboManager {
 	public var itg_DP:Float = 0.0;        // Dance Points acumulativo
 
     public static var ratingStuff:Array<Dynamic> = [
-		['You Suck!', 0.2], //From 0% to 19%
-		['Shit', 0.4], //From 20% to 39%
-		['Bad', 0.5], //From 40% to 49%
-		['Bruh', 0.6], //From 50% to 59%
-		['Meh', 0.69], //From 60% to 68%
+		['Have you tried hitting the notes?', 0.2], //From 0% to 19%
+		[if (ClientPrefs.data.naughtyness) 'Shit' else 'Genuinely Dogwater', 0.4], //From 20% to 39%
+		['You can do better!', 0.5], //From 40% to 49%
+		['Eh.', 0.6], //From 50% to 59%
+		['Decent', 0.69], //From 60% to 68%
 		['Nice', 0.7], //69%
-		['Good', 0.8], //From 70% to 79%
-		['Great', 0.9], //From 80% to 89%
-		['Sick!', 1], //From 90% to 99%
-		['Perfect!!', 1] //The value on this one isn't used actually, since Perfect is always "1"
+		['Nice Job!', 0.8], //From 70% to 79%
+		['Heck Yeah!!', 0.9], //From 80% to 89%
+		['Perfection!!!', 1], //From 90% to 99%
+		['Rhythm Game God', 1] //The value on this one isn't used actually, since Perfect is always "1"
 	];
+    public var ratingImage:String = "";
+	public var forceMarv:Rating = new Rating('marv');
 
     public static function getRatingStuff():Array<Dynamic> {
 		return [
@@ -191,7 +193,7 @@ class ComboManager {
         }
     }
 
-    public function RecalculateRating(badHit:Bool = false, scoreBop:Bool = true) {
+    public function recalculateRating(badHit:Bool = false, scoreBop:Bool = true) {
 		PlayState.instance?.setOnScripts('score', songScore);
 		PlayState.instance?.setOnScripts('misses', songMisses);
 		PlayState.instance?.setOnScripts('hits', songHits);

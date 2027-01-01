@@ -74,6 +74,7 @@ class Paths
   public static var noteSkinFramesMap:Map<String, FlxFramesCollection> = new Map();
   public static var noteSkinAnimsMap:Map<String, FlxAnimationController> = new Map();
   public static var noteSkinAnimationMania:Map<String, Int> = new Map();
+	public static var popUpFramesMap:Map<String, FlxFramesCollection> = new Map();
 
   /** Animation aliases depend on the lane layout, even when the image is shared. */
   public static function ensureNoteSkin(noteSkin:String):Void

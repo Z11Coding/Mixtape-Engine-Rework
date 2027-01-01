@@ -1,7 +1,5 @@
 package managers;
 
-import haxe.Timer;
-import haxe.ds.Vector;
 import backend.Song.SwagSong;
 import backend.modchartSystem.*;
 import backend.pslice.ScaleMode;
@@ -10,6 +8,8 @@ import flixel.FlxState;
 import flixel.graphics.frames.FlxBitmapFont;
 import flixel.input.keyboard.FlxKey;
 import flixel.text.FlxBitmapText;
+import haxe.Timer;
+import haxe.ds.Vector;
 import objects.funkin.graphics.ZSprite;
 import objects.notes.BaseNote;
 import objects.notes.Note;
@@ -1003,7 +1003,7 @@ class PlayfieldManager {
 			var daBpm:Float = Conductor.bpm;
 
 			var cnt:Float = 0;
-			var notes:Float = 0;
+			var notesCount:Float = 0;
 
 			var sectionNoteCnt:Int = 0;
 			var shownProgress:Bool = false;
@@ -1042,9 +1042,9 @@ class PlayfieldManager {
 					if (Timer.stamp() - syncTime > updateTime || force)
 					{
 						if (numberDelimit)
-							Sys.stdout().writeString('\x1b[0GLoading ${formatD(cnt)}/${formatD(sectionsData.length)} (${formatD(notes + sectionNoteCnt)} notes)');
+							Sys.stdout().writeString('\x1b[0GLoading ${formatD(cnt)}/${formatD(sectionsData.length)} (${formatD(notesCount + sectionNoteCnt)} notes)');
 						else
-							Sys.stdout().writeString('\x1b[0GLoading $cnt/${sectionsData.length} (${notes + sectionNoteCnt} notes)');
+							Sys.stdout().writeString('\x1b[0GLoading $cnt/${sectionsData.length} (${notesCount + sectionNoteCnt} notes)');
 						syncTime = Timer.stamp();
 					}
 				}
@@ -1237,8 +1237,8 @@ class PlayfieldManager {
         }
         sectionsLoaded += 1;
 				showProgress();
-				notes += sectionNoteCnt;
-        notesLoadedRN += sectionNoteCnt;
+				notesCount += sectionNoteCnt;
+        notesLoadedRN += section.sectionNotes.length;
 			}
 
       if (ClientPrefs.data.noteColorStyle == 'Char-Based')
@@ -1262,15 +1262,15 @@ class PlayfieldManager {
 			var takenNoteTime = CoolUtil.getNanoTime() - loadNoteTime;
 
 			if (!numberDelimit) {
-				Sys.println('Loaded ${notes} notes!
+				Sys.println('Loaded ${notesCount} notes!
           Sustain notes amount: $sustainTotalCnt
           Taken time: ${numFormat(takenTime, 6)} sec
-          Average NPS in loading: ${numFormat(notes / takenNoteTime, 3)}');
+          Average NPS in loading: ${numFormat(notesCount / takenNoteTime, 3)}');
 			} else {
-				Sys.println('Loaded ${formatD(notes)} notes!
+				Sys.println('Loaded ${formatD(notesCount)} notes!
           Sustain notes amount: ${formatD(sustainTotalCnt)}
           Taken time: ${numFormat(takenTime, 6)} sec
-          Average NPS in loading: ${numFormat(notes / takenNoteTime, 3)}');
+          Average NPS in loading: ${numFormat(notesCount / takenNoteTime, 3)}');
 			}
 
 			if (ClientPrefs.data.skipGhostNotes) {
@@ -2930,6 +2930,7 @@ class PlayfieldManager {
             }
           }
         }
+        if (PlayState.instance.showPopups && PlayState.instance.popUpHitNote != null) PlayState.instance.popUpScore(funnyNote);
       }
       else {
         MegaManager.scriptManager.callOnScripts('onGhostTap', [key]);

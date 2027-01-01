@@ -2,6 +2,7 @@ package states;
 
 import backend.funkin.util.GRhythmUtil;
 import flixel.input.keyboard.FlxKey;
+import objects.hud.Popup;
 import objects.notes.BaseNote;
 import objects.notes.NoteGroup;
 import objects.notes.Strumline;
@@ -951,6 +952,16 @@ class PlayState extends MusicBeatState
 	public var allowModchartCutscene:Bool = true;
 	var isNotITG:Bool = false;
 
+	// H-Slice BS
+	public var showPopups:Null<Bool>;
+	public var showRating:Bool = ClientPrefs.data.showComboRating;
+	public var showComboNum:Bool = ClientPrefs.data.showComboNum;
+	public var showCombo:Bool = ClientPrefs.data.showCombo;
+	public var changePopup:Bool = ClientPrefs.data.changeNotes;
+
+	// Popup
+	public var popUpHitNote:Note = cast null;
+
 	// End of Mixtape Engine's large amount of bull
 	private static inline function getGameplaySettingFloatValue(name:String, defaultValue:Float):Float {
 		var value:Dynamic = ClientPrefs.getGameplaySetting(name, defaultValue);
@@ -1502,13 +1513,17 @@ class PlayState extends MusicBeatState
 		mcm.startCharListFromScripts([gf, dad, boyfriend, bf2, dad2]);
 		#end
 
+		showPopups = showRating || showComboNum || showCombo;
+		if (showPopups) {
+			popUpGroup = new FlxTypedSpriteGroup<Popup>();
+			add(popUpGroup);
+		}
+
 		addBehindGF(whiteBG);
 		addBehindGF(blackUnderlay);
 		uiGroup = new FlxSpriteGroup();
-		comboGroup = new FlxSpriteGroup();
 		noteGroup = new FlxTypedGroup<FlxBasic>();
 		hearts = new FlxTypedGroup<FlxSprite>();
-		add(comboGroup);
 		add(uiGroup);
 		add(hearts);
 		add(noteGroup);
@@ -1522,8 +1537,6 @@ class PlayState extends MusicBeatState
 			hearts.visible = true;
 		else
 			hearts.visible = false;
-
-		comboGroup.cameras = [if (ClientPrefs.data.inGameRatings) camGame else camHUD];
 
 		var showTime:Bool = (ClientPrefs.data.timeBarType != 'Disabled');
 		timeTxt = new FlxText(PlayfieldManager.STRUM_X + (FlxG.width / 2) - 248, 19, 400, "", 32);
@@ -1915,6 +1928,9 @@ class PlayState extends MusicBeatState
 		uiGroup.cameras = [camHUD];
 		hearts.cameras = [camHUD];
 		noteGroup.cameras = [camHUD];
+		if (showPopups) {
+			popUpGroup.cameras = [if (ClientPrefs.data.inGameRatings) camGame else camHUD];
+		}
 
 		startingSong = true;
 
@@ -1944,7 +1960,7 @@ class PlayState extends MusicBeatState
 
 		// Register dynamic song scripting functions after all scripts are loaded
 		//registerDynamicSongScripting();
-		comboManager.RecalculateRating(false, false);
+		comboManager.recalculateRating(false, false);
 
 		trace("Adding input to state");
 		playfield.addInput();
@@ -1974,6 +1990,7 @@ class PlayState extends MusicBeatState
 			callback = (hasModchart() && allowModchartCutscene ? showModchartWarning : startCountdown);
 			startCallback = callback;
 		}
+		if (cpuControlled) comboManager.ratingImage = comboManager.forceMarv.name;
 
 		super.create();
 
@@ -2243,6 +2260,12 @@ class PlayState extends MusicBeatState
 		// trace size with verbose settings.
 		// trace(this.realSizeOf());
 		// Paths.nukeMemory(true); // LIGHTLY nuke everything
+
+		if (ClientPrefs.data.garbageCollection) {
+			MemoryUtilBase.enable();
+			MemoryUtilBase.collect(true);
+			MemoryUtilBase.disable();
+		}
 
 		trace("Adding last-minute manager things");
 		doMegaManagerStuff(); // do it at the END
@@ -4231,6 +4254,7 @@ class PlayState extends MusicBeatState
 	#if DISCORD_ALLOWED
 	override public function onFocus():Void
 	{
+		if (FlxG.autoPause && nanoPosition) Strumline.nanoTime = CoolUtil.getNanoTime();
 		super.onFocus();
 		if (!paused && health > 0)
 		{
@@ -4240,6 +4264,7 @@ class PlayState extends MusicBeatState
 
 	override public function onFocusLost():Void
 	{
+		if (FlxG.autoPause && nanoPosition) Strumline.nanoTime = CoolUtil.getNanoTime();
 		super.onFocusLost();
 		if (!paused && health > 0 && autoUpdateRPC)
 		{
@@ -4498,6 +4523,11 @@ class PlayState extends MusicBeatState
 				health -= 0.001 * _cachedFramerateMultiplier;
 			}
 		}
+
+		if (showPopups && popUpHitNote != null) {
+			popUpScore(popUpHitNote);
+		}
+
 		super.update(elapsed);
 		if (vocals != null) vocals.volume *= (vocalVolumeMultiplier * vocalVolumeMultiplierHardMode);
 		FlxG.sound.music.volume = 1 * (instVolumeMultiplier * instVolumeMultiplierHardMode);
@@ -4683,7 +4713,10 @@ class PlayState extends MusicBeatState
 			COD.setPresetCOD('r');
 			trace("RESET = True");
 		}
-		doDeathCheck();
+		if (!practiceMode) doDeathCheck();
+
+		if (startedSong && !paused && canResync)
+			checkSync();
 
 		skippedCount = 0;
 
@@ -5136,6 +5169,9 @@ class PlayState extends MusicBeatState
 			if (opponentVocals != null) opponentVocals.pause();
 			if (gfVocals != null) gfVocals.pause();
 			FlxG.sound.music.time = skipTo;
+			@:nullSafety(Off)
+			conductor.target.time = skipTo;
+			conductor.update(skipTo);
 			playConductorTarget();
 
 			if (vocals != null) {
@@ -5880,7 +5916,7 @@ class PlayState extends MusicBeatState
 			comboManager.ratingPercent = 0;
 			comboManager.ratingName = "";
 			comboManager.ratingFC = "";
-			comboManager.RecalculateRating();
+			comboManager.recalculateRating();
 
 			AIPlayMap = AIPlayer.GeneratePlayMap(SONG, AIPlayer.diff);
 			comboManager.comboOpp = 0;
@@ -7844,12 +7880,8 @@ class PlayState extends MusicBeatState
 		// curSonglist = null;
 	}
 
-	public var showCombo:Bool = true;
-	public var showComboNum:Bool = true;
-	public var showRating:Bool = true;
-
 	// Stores Ratings and Combo Sprites in a group
-	public var comboGroup:FlxSpriteGroup = cast null;
+	public var popUpGroup:FlxTypedSpriteGroup<Popup> = cast null;
 	// Stores HUD Objects in a Group
 	public var uiGroup:FlxSpriteGroup = cast null;
 	// Stores Note Objects in a Group
@@ -7861,14 +7893,17 @@ class PlayState extends MusicBeatState
 		if (stageUI != "normal")
 			uiFolder = uiPrefix + "UI/";
 
-		for (rating in comboManager.ratingsData)
-			Paths.image(uiFolder + rating.image + uiPostfix);
-		for (i in 0...10)
-			Paths.image(uiFolder + 'num' + i + uiPostfix);
+		if (showPopups)
+		{
+			for (rating in comboManager.ratingsData)
+				Paths.image(uiFolder + rating.image + uiPostfix);
+			for (i in 0...10)
+				Paths.image(uiFolder + 'num' + i + uiPostfix);
 
-		// Cache miss sprites and broken combo (wont work if you dont have one though, obviously)
-		Paths.image(uiFolder + 'miss' + uiPostfix);
-		Paths.image(uiFolder + 'comboBroken' + uiPostfix);
+			// Cache miss sprites and broken combo (wont work if you dont have one though, obviously)
+			Paths.image(uiFolder + 'miss' + uiPostfix);
+			Paths.image(uiFolder + 'comboBroken' + uiPostfix);
+		}
 	}
 
 	private function calculateWife3Score(timingError:Float):Float
@@ -7879,90 +7914,154 @@ class PlayState extends MusicBeatState
 		return Math.max(0, Math.min(2.0, wife3Score));
 	}
 
-	private function popUpScore(note:Note):Void
+	var noteDiff:Null<Float>;
+	var score:Null<Float>;
+	var daRating:Null<Rating>;
+
+	inline private function addScore(note:Note = null):Void
 	{
-		var noteDiff:Float = Math.abs(note.strumTime - conductor.musicPosition + ClientPrefs.data.ratingOffset);
-		if (vocals != null) vocals.volume = 1 * (vocalVolumeMultiplier * vocalVolumeMultiplierHardMode);
+		if (note == null) return;
+		noteDiff = Math.abs(note.strumTime - conductor.musicPosition + ClientPrefs.data.ratingOffset);
+		if (!cpuControlled && bfVocal) vocals.volume = 1 * (vocalVolumeMultiplier * vocalVolumeMultiplierHardMode);
 
-		if (!ClientPrefs.data.comboStacking && comboGroup.members.length > 0 || comboGroup.members.length > 1000)
-		{
-			for (spr in comboGroup)
-			{
-				if(spr == null) continue;
-
-				comboGroup.remove(spr);
-				spr.destroy();
-			}
-		}
-		if (comboGroup.members.length > 200) comboGroup.clear();
-
-		var placement:Float = FlxG.width * 0.35;
-		var rating:FlxSprite = new FlxSprite();
-		var score:Int = 350;
+		score = 350;
 
 		//tryna do MS based judgment due to popular demand
-		var daRating:Rating = Conductor.judgeNote(comboManager.ratingsData, noteDiff / playbackRate);
+		daRating = Conductor.judgeNote(comboManager.ratingsData, noteDiff / playbackRate);
 		lastJudName = daRating.name;
 
 		// === ACCURACY SYSTEMS ===
 
-		// 1. Wife3 Accuracy System STANDARD (StepMania)
-		var noteDiff_ms:Float = Math.abs(noteDiff / playbackRate);
-		var noteWifeScore:Float = calculateWife3Score(noteDiff_ms);
-		comboManager.wife3Scores.push(noteWifeScore);
+		switch (ClientPrefs.data.accuracySystem) {
+			case "Wife3": // 1. Wife3 Accuracy System STANDARD (StepMania)
+				var noteDiff_ms:Float = Math.abs(noteDiff / playbackRate);
+				var noteWifeScore:Float = calculateWife3Score(noteDiff_ms);
+				comboManager.wife3Scores.push(noteWifeScore);
+			case "Psych": // 2. Psych Engine Accuracy System (Original)
+				comboManager.totalNotesHit += daRating.ratingMod;
+			case "Mixtape":
+				comboManager.totalNotesHit += daRating.ratingMod;
+			case "Simple": // 3. Simple Accuracy System
+				if (daRating.name == 'marv' || daRating.name == 'sick' || daRating.name == 'good') {
+					comboManager.notesHitSimple++;
+				}
 
-		// 2. Psych Engine Accuracy System (Original)
-		comboManager.totalNotesHit += daRating.ratingMod;
+			case "osu!mania": // 4. osu!mania Accuracy System
+				switch(daRating.name) {
+					case 'marv' | 'sick': comboManager.osuMania_n300++;
+					case 'good': comboManager.osuMania_n200++;
+					case 'bad': comboManager.osuMania_n100++;
+					case 'shit': comboManager.osuMania_n50++;
+				}
+			case "DJMAX": // 5. DJMAX Accuracy System
+				switch(daRating.name) {
+					case 'marv': comboManager.djmax_maxPerfect++;
+					case 'sick': comboManager.djmax_perfect++;
+					case 'good': comboManager.djmax_great++;
+					case 'bad': comboManager.djmax_good++;
+					case 'shit': comboManager.djmax_bad++;
+				}
 
-		// 3. Simple Accuracy System
-		if (daRating.name == 'marv' || daRating.name == 'sick' || daRating.name == 'good') {
-			comboManager.notesHitSimple++;
+			case "ITG": // 6. ITG (Dance Points) System
+				switch(daRating.name) {
+					case 'marv':
+						comboManager.itg_FantasticPlus++; // W0
+						comboManager.itg_DP += 10; // Max score
+					case 'sick':
+						comboManager.itg_Fantastic++; // W1
+						comboManager.itg_DP += 10;
+					case 'good':
+						comboManager.itg_Excellent++; // W2
+						comboManager.itg_DP += 9;
+					case 'bad':
+						comboManager.itg_Great++; // W3
+						comboManager.itg_DP += 5;
+					case 'shit':
+						comboManager.itg_Decent++; // W4
+						comboManager.itg_DP += 2;
+				}
 		}
-
-		// 4. osu!mania Accuracy System
-		switch(daRating.name) {
-			case 'marv' | 'sick': comboManager.osuMania_n300++;
-			case 'good': comboManager.osuMania_n200++;
-			case 'bad': comboManager.osuMania_n100++;
-			case 'shit': comboManager.osuMania_n50++;
-		}
-
-		// 5. DJMAX Accuracy System
-		switch(daRating.name) {
-			case 'marv': comboManager.djmax_maxPerfect++;
-			case 'sick': comboManager.djmax_perfect++;
-			case 'good': comboManager.djmax_great++;
-			case 'bad': comboManager.djmax_good++;
-			case 'shit': comboManager.djmax_bad++;
-		}
-
-		// 6. ITG (Dance Points) System
-		// Mapeo de ratings a ventanas ITG
-		switch(daRating.name) {
-			case 'marv':
-				comboManager.itg_FantasticPlus++; // W0
-				comboManager.itg_DP += 10; // Máximo score
-			case 'sick':
-				comboManager.itg_Fantastic++; // W1
-				comboManager.itg_DP += 10;
-			case 'good':
-				comboManager.itg_Excellent++; // W2
-				comboManager.itg_DP += 9;
-			case 'bad':
-				comboManager.itg_Great++; // W3
-				comboManager.itg_DP += 5;
-			case 'shit':
-				comboManager.itg_Decent++; // W4
-				comboManager.itg_DP += 2;
-		}
-
 		note.ratingMod = daRating.ratingMod;
 		if(!note.ratingDisabled) daRating.hits++;
 		note.rating = daRating.name;
 		score = daRating.score;
 
-		if(daRating.noteSplash && !note.noteSplashData.disabled && !note.isSustainNote)
-			playfield.spawnNoteSplashOnNote(note, false);
+		if(!practiceMode) {
+			comboManager.songScore += Math.ceil(score * MechanicManager.multiplier);
+			if(!note.ratingDisabled)
+			{
+				comboManager.songHits++;
+				comboManager.totalPlayed++;
+				comboManager.recalculateRating();
+			}
+		}
+	}
+
+	var ratingPop:Popup = cast null;
+	var comboPop:Popup = cast null;
+	var numScore:Popup = cast null;
+	var comboBreakPop:Popup = cast null;
+	var popUpAlive:Float = 0;
+	public function popUpScore(note:Note = null):Void
+	{
+		var daloop:Null<Int> = 0;
+
+		var seperatedScore:Array<Null<Float>> = [];
+		var tempCombo:Null<Float> = changePopup ? comboManager.combo + comboManager.comboOpp : comboManager.combo;
+		var tempNotes:Null<Float> = tempCombo;
+
+		var xThing:Null<Float> = 0;
+
+		if (!ClientPrefs.data.comboStacking && popUpGroup.members.length > 0) {
+			for (spr in popUpGroup) {
+				@:nullSafety(Off) {
+					spr.kill();
+					popUpGroup.remove(spr);
+				}
+			}
+		}
+		if (popUpGroup.members.length > 50) popUpGroup.clear();
+
+		if (showRating) {
+			comboManager.ratingImage = cpuControlled ? comboManager.forceMarv.image : daRating.image;
+
+			ratingPop = popUpGroup.recycle(Popup);
+			ratingPop.setupRatingData(uiPrefix + comboManager.ratingImage + uiPostfix, comboOffsetCustom);
+			ratingPop.ratingOtherStuff();
+			popUpGroup.add(ratingPop);
+		}
+
+		if (showCombo && comboManager.combo >= 10) {
+			comboPop = popUpGroup.recycle(Popup);
+			@:nullSafety(Off)
+			comboPop.setupComboData(uiPrefix + 'combo' + uiPostfix, comboOffsetCustom);
+			comboPop.comboOtherStuff();
+			popUpGroup.add(comboPop);
+		}
+
+		if (showComboNum) {
+			while(tempCombo >= 10) {
+				seperatedScore.unshift(Std.int(tempCombo / 10) % 10);
+				tempCombo = Std.int(tempCombo / 10);
+			}
+			seperatedScore.push(tempNotes % 10);
+
+			for (i in seperatedScore)
+			{
+				if (changePopup || combo >= 10 || combo == 0) {
+					numScore = popUpGroup.recycle(Popup);
+					@:nullSafety(Off)
+					numScore.setupNumberData(uiPrefix + 'num' + Std.int(i) + uiPostfix, daloop, tempNotes, comboOffsetCustom);
+
+					if (showComboNum) popUpGroup.add(numScore);
+
+					numScore.numberOtherStuff();
+
+					if (numScore.x > xThing) xThing = numScore.x;
+					++daloop;
+				}
+			}
+		}
 
 		if (judgementCounter != null) {
 			// Determine rating index based on name
@@ -7979,323 +8078,39 @@ class PlayState extends MusicBeatState
 			}
 		}
 
-		if(!cpuControlled) {
-			comboManager.songScore += Math.ceil(score * MechanicManager.multiplier);
-			if(!note.ratingDisabled)
-			{
-				comboManager.songHits++;
-				comboManager.totalPlayed++;
-				comboManager.RecalculateRating(false);
+		// sorting shits
+		// try {
+		popUpGroup.sort(
+			(order, p1, p2) -> {
+				if (p1 != null && p2 != null) {
+					return FlxSort.byValues(FlxSort.ASCENDING, p1.popUpTime, p2.popUpTime);
+				} else return 0;
 			}
-		}
+		);
+		// } catch (e:haxe.Exception) { trace(popUpGroup.length); } // idk why but popUpGroup became null some cases
+
+		for (i in seperatedScore) i = null;
+		daloop = null; tempCombo = xThing = null;
+
+		@:nullSafety(Off)
+		if(daRating.noteSplash && !note.noteSplashData.disabled && !note.isSustainNote)
+			playfield.spawnNoteSplashOnNote(note, false);
 
 		if (mechanicsMod != null) {
+			@:nullSafety(Off)
 			if (note.mustPress)
 				mechanicsMod.changeMorale(daRating.moraleFactor);
 		}
 
-		var uiFolder:String = "";
-		var antialias:Bool = ClientPrefs.data.antialiasing;
-		if (stageUI != "normal")
-		{
-			uiFolder = uiPrefix + "UI/";
-			antialias = !isPixelStage;
-		}
-
-		rating.loadGraphic(Paths.image(uiFolder + daRating.image + uiPostfix));
-		rating.screenCenter();
-		rating.x = placement - 40;
-		rating.y -= 60;
-		rating.acceleration.y = 550 * playbackRate * playbackRate;
-		rating.velocity.y -= FlxG.random.int(140, 175) * playbackRate;
-		rating.velocity.x -= FlxG.random.int(0, 10) * playbackRate;
-
 		// In StepMania charts, make the rating invisible by default
 		if (isStepManiaChart) {
 			showCombo = false;
-			rating.visible = false;
+			ratingPop.visible = false;
 			// Show StepMania judgment instead
 			showStepManiaJudgement(daRating.name);
 		} else {
-			rating.visible = (!ClientPrefs.data.hideHud && showRating);
+			ratingPop.visible = (!ClientPrefs.data.hideHud && showRating);
 		}
-
-		if (comboOffsetCustom != null) {
-			rating.x = comboOffsetCustom[0];
-			rating.y = comboOffsetCustom[1];
-		}
-		else {
-			rating.x += ClientPrefs.data.comboOffset[0];
-			rating.y -= ClientPrefs.data.comboOffset[1];
-		}
-		rating.antialiasing = antialias;
-
-		var comboSpr:FlxSprite = new FlxSprite();
-		comboSpr.loadGraphic(Paths.image(uiFolder + 'combo' + uiPostfix));
-		comboSpr.screenCenter();
-		comboSpr.x = placement;
-		comboSpr.acceleration.y = FlxG.random.int(200, 300) * playbackRate * playbackRate;
-		comboSpr.velocity.y -= FlxG.random.int(140, 160) * playbackRate;
-		comboSpr.visible = (!ClientPrefs.data.hideHud && showCombo);
-		comboSpr.antialiasing = antialias;
-		comboSpr.y += 60;
-		comboSpr.velocity.x += FlxG.random.int(1, 10) * playbackRate;
-		comboGroup.add(rating);
-
-		if (comboOffsetCustom != null) {
-			comboSpr.x = comboOffsetCustom[4];
-			comboSpr.y = comboOffsetCustom[5];
-		}
-		else {
-			comboSpr.x += ClientPrefs.data.comboOffset[4];
-			comboSpr.y -= ClientPrefs.data.comboOffset[5];
-		}
-
-		if (!PlayState.isPixelStage)
-		{
-			rating.setGraphicSize(Std.int(rating.width * 0.7));
-			comboSpr.setGraphicSize(Std.int(comboSpr.width * 0.7));
-		}
-		else
-		{
-			rating.setGraphicSize(Std.int(rating.width * daPixelZoom * 0.85));
-			comboSpr.setGraphicSize(Std.int(comboSpr.width * daPixelZoom * 0.85));
-		}
-
-		comboSpr.updateHitbox();
-		rating.updateHitbox();
-
-		var daLoop:Int = 0;
-		var xThing:Float = 0;
-		if (showCombo)
-			comboGroup.add(comboSpr);
-
-		var separatedScore:String = Std.string(comboManager.combo).lpad('0', 3);
-		for (i in 0...separatedScore.length)
-		{
-			var numScore:FlxSprite = new FlxSprite();
-			numScore.loadGraphic(Paths.image(uiFolder + 'num' + Std.parseInt(separatedScore.charAt(i)) + uiPostfix));
-			numScore.screenCenter();
-			numScore.x = placement + (43 * daLoop) - 90;
-			numScore.y += 80;
-			if (comboOffsetCustom != null) {
-				numScore.x = comboOffsetCustom[2] + (43 * daLoop);
-				numScore.y = comboOffsetCustom[3];
-			}
-			else {
-				numScore.x += ClientPrefs.data.comboOffset[2];
-				numScore.y -= ClientPrefs.data.comboOffset[3];
-			}
-
-			if (!PlayState.isPixelStage) numScore.setGraphicSize(Std.int(numScore.width * 0.5));
-			else numScore.setGraphicSize(Std.int(numScore.width * daPixelZoom));
-			numScore.updateHitbox();
-
-			numScore.acceleration.y = FlxG.random.int(200, 300) * playbackRate * playbackRate;
-			numScore.velocity.y -= FlxG.random.int(140, 160) * playbackRate;
-			numScore.velocity.x = FlxG.random.float(-5, 5) * playbackRate;
-			numScore.visible = !ClientPrefs.data.hideHud;
-			numScore.antialiasing = antialias;
-
-			//if (combo >= 10 || combo == 0)
-			if(showComboNum)
-				comboGroup.add(numScore);
-
-			FlxTween.tween(numScore, {alpha: 0, angle: FlxG.random.int(-25, 25)}, 0.2 / playbackRate, {
-				onComplete: function(tween:FlxTween)
-				{
-					if (numScore != null) {
-						comboGroup.remove(numScore);
-						numScore.destroy();
-					}
-				},
-				startDelay: conductor.beatLengthMs * 0.002 / playbackRate
-			});
-
-			daLoop++;
-			if(numScore.x > xThing) xThing = numScore.x;
-		}
-		//comboSpr.x = xThing + 50;
-		FlxTween.tween(rating, {alpha: 0, angle: FlxG.random.int(-25, 25)}, 0.2 / playbackRate, {
-			onComplete: function(tween:FlxTween)
-			{
-				if (rating != null) {
-					comboGroup.remove(rating);
-					rating.destroy();
-				}
-			},
-			startDelay: conductor.beatLengthMs * 0.001 / playbackRate
-		});
-
-		FlxTween.tween(comboSpr, {alpha: 0, angle: FlxG.random.int(-25, 25)}, 0.2 / playbackRate, {
-			onComplete: function(tween:FlxTween)
-			{
-				if (comboSpr != null) {
-					comboGroup.remove(comboSpr);
-					comboSpr.destroy();
-				}
-			},
-			startDelay: conductor.beatLengthMs * 0.002 / playbackRate
-		});
-	}
-
-	private function popUpScoreOpp(note:Note):Void
-	{
-		var noteDiff:Float = Math.abs(note.strumTime - conductor.musicPosition + ClientPrefs.data.ratingOffset);
-		if (!ClientPrefs.data.comboStacking && comboGroup.members.length > 0)
-		{
-			for (spr in comboGroup)
-			{
-				if(spr == null) continue;
-
-				comboGroup.remove(spr);
-				spr.destroy();
-			}
-		}
-
-		var placement:Float = FlxG.width * 0.35;
-		var rating:FlxSprite = new FlxSprite();
-		var score:Int = 350;
-
-		//tryna do MS based judgment due to popular demand
-		var daRating:Rating = Conductor.judgeNote(comboManager.ratingsData, noteDiff / playbackRate);
-
-		comboManager.totalNotesHit += daRating.ratingMod;
-		note.ratingMod = daRating.ratingMod;
-		if(!note.ratingDisabled) daRating.hits++;
-		note.rating = daRating.name;
-		score = daRating.score;
-
-		if(daRating.noteSplash && !note.noteSplashData.disabled && !note.isSustainNote)
-			playfield.spawnNoteSplashOnNote(note, true);
-
-		if(!cpuControlled) {
-			comboManager.songScore += score;
-			if(!note.ratingDisabled)
-			{
-				comboManager.songHits++;
-				comboManager.totalPlayed++;
-				comboManager.RecalculateRating(false);
-			}
-		}
-
-		// Check Bad and Shit if they break the combo
-		if (ClientPrefs.data.badShitBreakCombo && (daRating.name == 'bad' || daRating.name == 'shit'))
-		{
-			comboManager.combo = 0;
-			comboManager.comboBreaks++; // Increase combo breaks counter
-			showComboBreak(); // Show broken combo sprite
-		}
-
-		if (judgementCounter != null) {
-			judgementCounter.doComboBump();
-
-			// If it is a new maximum combo
-			if (comboManager.combo > comboManager.maxCombo) {
-				judgementCounter.doMaxComboBump();
-			}
-		}
-
-		var uiFolder:String = "";
-		var antialias:Bool = ClientPrefs.data.antialiasing;
-		if (stageUI != "normal")
-		{
-			uiFolder = uiPrefix + "UI/";
-			antialias = !isPixelStage;
-		}
-
-		rating.loadGraphic(Paths.image(uiFolder + daRating.image + uiPostfix));
-		rating.screenCenter();
-		rating.x = placement - 40;
-		rating.y -= 60;
-		rating.acceleration.y = 550 * playbackRate * playbackRate;
-		rating.velocity.y -= FlxG.random.int(140, 175) * playbackRate;
-		rating.velocity.x -= FlxG.random.int(0, 10) * playbackRate;
-		rating.visible = (!ClientPrefs.data.hideHud && showRating);
-		rating.x += ClientPrefs.data.comboOffset[0];
-		rating.y -= ClientPrefs.data.comboOffset[1];
-		rating.antialiasing = antialias;
-
-		var comboSpr:FlxSprite = new FlxSprite();
-		comboSpr.loadGraphic(Paths.image(uiFolder + 'combo' + uiPostfix));
-		comboSpr.screenCenter();
-		comboSpr.x = placement;
-		comboSpr.acceleration.y = FlxG.random.int(200, 300) * playbackRate * playbackRate;
-		comboSpr.velocity.y -= FlxG.random.int(140, 160) * playbackRate;
-		comboSpr.visible = (!ClientPrefs.data.hideHud && showCombo);
-		comboSpr.x += ClientPrefs.data.comboOffset[0];
-		comboSpr.y -= ClientPrefs.data.comboOffset[1];
-		comboSpr.antialiasing = antialias;
-		comboSpr.y += 60;
-		comboSpr.velocity.x += FlxG.random.int(1, 10) * playbackRate;
-		comboGroup.add(rating);
-
-		if (!PlayState.isPixelStage)
-		{
-			rating.setGraphicSize(Std.int(rating.width * 0.7));
-			comboSpr.setGraphicSize(Std.int(comboSpr.width * 0.7));
-		}
-		else
-		{
-			rating.setGraphicSize(Std.int(rating.width * daPixelZoom * 0.85));
-			comboSpr.setGraphicSize(Std.int(comboSpr.width * daPixelZoom * 0.85));
-		}
-
-		comboSpr.updateHitbox();
-		rating.updateHitbox();
-
-		var daLoop:Int = 0;
-		var xThing:Float = 0;
-		if (showCombo)
-			comboGroup.add(comboSpr);
-
-		var separatedScore:String = Std.string(comboManager.combo).lpad('0', 3);
-		for (i in 0...separatedScore.length)
-		{
-			var numScore:FlxSprite = new FlxSprite();
-			numScore.loadGraphic(Paths.image(uiFolder + 'num' + Std.parseInt(separatedScore.charAt(i)) + uiPostfix));
-			numScore.screenCenter();
-			numScore.x = placement + (43 * daLoop) - 90 + ClientPrefs.data.comboOffset[2];
-			numScore.y += 80 - ClientPrefs.data.comboOffset[3];
-
-			if (!PlayState.isPixelStage) numScore.setGraphicSize(Std.int(numScore.width * 0.5));
-			else numScore.setGraphicSize(Std.int(numScore.width * daPixelZoom));
-			numScore.updateHitbox();
-
-			numScore.acceleration.y = FlxG.random.int(200, 300) * playbackRate * playbackRate;
-			numScore.velocity.y -= FlxG.random.int(140, 160) * playbackRate;
-			numScore.velocity.x = FlxG.random.float(-5, 5) * playbackRate;
-			numScore.visible = !ClientPrefs.data.hideHud;
-			numScore.antialiasing = antialias;
-
-			//if (combo >= 10 || combo == 0)
-			if(showComboNum)
-				comboGroup.add(numScore);
-
-			FlxTween.tween(numScore, {alpha: 0}, 0.2 / playbackRate, {
-				onComplete: function(tween:FlxTween)
-				{
-					numScore.destroy();
-				},
-				startDelay: conductor.beatLengthMs * 0.002 / playbackRate
-			});
-
-			daLoop++;
-			if(numScore.x > xThing) xThing = numScore.x;
-		}
-		comboSpr.x = xThing + 50;
-		FlxTween.tween(rating, {alpha: 0}, 0.2 / playbackRate, {
-			startDelay: conductor.beatLengthMs * 0.001 / playbackRate
-		});
-
-		FlxTween.tween(comboSpr, {alpha: 0}, 0.2 / playbackRate, {
-			onComplete: function(tween:FlxTween)
-			{
-				comboSpr.destroy();
-				rating.destroy();
-			},
-			startDelay: conductor.beatLengthMs * 0.002 / playbackRate
-		});
 	}
 
 	private function showComboBreak():Void
@@ -8314,59 +8129,12 @@ class PlayState extends MusicBeatState
 			antialias = !isPixelStage;
 		}
 
-		var placement:Float = FlxG.width * 0.35;
-		var breakSprite:FlxSprite = new FlxSprite();
-
-		// Determine which image to use
-		var imageName:String = ClientPrefs.data.badShitBreakCombo ? 'comboBroken' : 'miss';
-		breakSprite.loadGraphic(Paths.image(uiFolder + imageName + uiPostfix));
-
-		breakSprite.screenCenter();
-		breakSprite.x = placement - 40;
-		breakSprite.y -= 60;
-		breakSprite.acceleration.y = 550 * playbackRate * playbackRate;
-		breakSprite.velocity.y -= FlxG.random.int(140, 175) * playbackRate;
-		breakSprite.velocity.x -= FlxG.random.int(0, 10) * playbackRate;
-		breakSprite.visible = !ClientPrefs.data.hideHud;
-		breakSprite.x += ClientPrefs.data.comboOffset[0];
-		breakSprite.y -= ClientPrefs.data.comboOffset[1];
-		breakSprite.antialiasing = antialias;
-
-		if (!PlayState.isPixelStage)
-		{
-			breakSprite.setGraphicSize(Std.int(breakSprite.width * 0.7));
-		}
-		else
-		{
-			breakSprite.setGraphicSize(Std.int(breakSprite.width * daPixelZoom * 0.85));
-		}
-
-		breakSprite.updateHitbox();
-
-		if (!PlayState.isPixelStage)
-		{
-			breakSprite.scale.set(0.3, 0.3);
-			FlxTween.tween(breakSprite.scale, {x: 0.7, y: 0.7}, 0.08, {
-				ease: FlxEase.circOut
-			});
-		}
-		else
-		{
-			breakSprite.scale.set(1, 1);
-			FlxTween.tween(breakSprite.scale, {x: 4.5, y: 4.5}, 0.08, {
-				ease: FlxEase.circOut
-			});
-		}
-
-		comboGroup.add(breakSprite);
-
-		FlxTween.tween(breakSprite, {alpha: 0}, 0.2 / playbackRate, {
-			onComplete: function(tween:FlxTween)
-			{
-				breakSprite.destroy();
-			},
-			startDelay: conductor.beatLengthMs * 0.002 / playbackRate
-		});
+		var imageName:String = ((comboManager.combo != 0) ? 'comboBroken' : 'miss');
+		comboBreakPop = popUpGroup.recycle(Popup);
+		@:nullSafety(Off)
+		comboBreakPop.setupComboBreakData(uiFolder + imageName + uiPostfix, comboOffsetCustom);
+		comboBreakPop.comboBreakOtherStuff();
+		popUpGroup.add(comboBreakPop);
 	}
 
 	// === PERFORMANCE OPTIMIZATION FUNCTIONS ===
@@ -8672,7 +8440,7 @@ class PlayState extends MusicBeatState
 		comboManager.itg_Miss++;
 		comboManager.itg_DP -= 12;
 
-		comboManager.RecalculateRating(true);
+		comboManager.recalculateRating(true);
 		if (judgementCounter != null) {
 			judgementCounter.doMissBump();
 		}
@@ -8794,13 +8562,6 @@ class PlayState extends MusicBeatState
 			if (_cachedSongName != 'tutorial')
 				camZooming = true;
 
-			if (AIPlayer.active && !note.isSustainNote)
-			{
-				comboManager.comboOpp += 1;
-				popUpScoreOpp(note);
-				// if(combo > 9999) combo = 9999;
-			}
-
 			if(note.noteType == 'Hey!' && dad.hasAnimation('hey'))
 			{
 				dad.playAnim('hey', true);
@@ -8888,7 +8649,12 @@ class PlayState extends MusicBeatState
 			var result:Dynamic = callOnLuas('opponentNoteHit', [(customStrummer ?? (note.parentStrumline ?? opponentStrumline)).notes.members.indexOf(note), Math.abs(note.noteData), note.noteType, note.isSustainNote]);
 			if(result != LuaUtils.Function_Stop && result != LuaUtils.Function_StopHScript && result != LuaUtils.Function_StopYScript && result != LuaUtils.Function_StopAll) callOnHScript('opponentNoteHit', [note]);
 			if(result != LuaUtils.Function_Stop && result != LuaUtils.Function_StopHScript && result != LuaUtils.Function_StopYScript && result != LuaUtils.Function_StopAll) callOnYScript('opponentNoteHit', [note]);
-			if (!(note is SustainNote)) invalidateNote(note);
+			if (!(note is SustainNote)) {
+				comboManager.comboOpp += 1;
+				if (showPopups && changePopup)
+					popUpHitNote = note;
+				invalidateNote(note);
+			}
 			return;
 		}
 
@@ -9087,8 +8853,6 @@ class PlayState extends MusicBeatState
 					// DJMAX combo tracking
 					comboManager.djmax_combo++;
 					if(comboManager.djmax_combo > comboManager.djmax_maxCombo) comboManager.djmax_maxCombo = comboManager.djmax_combo;
-
-					popUpScore(note);
 				}
 
 				if (ClientPrefs.data.inputSystem == "Mic'ed Up Engine")
@@ -9171,6 +8935,11 @@ class PlayState extends MusicBeatState
 							if (mechanicsMod.restoreActivated)
 								mechanicsMod.restoreNoteHit();
 					}
+				}
+
+				if (!note is SustainNote)
+				{
+					if (showPopups) popUpHitNote = note;
 				}
 			}
 			else //Notes that count as a miss if you hit them (Hurt notes for example)
@@ -9337,8 +9106,6 @@ class PlayState extends MusicBeatState
 					// DJMAX combo tracking
 					comboManager.djmax_combo++;
 					if(comboManager.djmax_combo > comboManager.djmax_maxCombo) comboManager.djmax_maxCombo = comboManager.djmax_combo;
-
-					//popUpScore(note);
 				}
 
 				if (ClientPrefs.data.inputSystem == "Mic'ed Up Engine")
@@ -9546,6 +9313,19 @@ class PlayState extends MusicBeatState
 
 	override function destroy() {
 		FlxG.camera.bgColor = 0xFF000000; // to fix mods that like to change its color (looking at you, 17bucks)
+		persistentUpdate = false;
+		persistentDraw = false;
+		savedTime = -1;
+		paused = true;
+		canResync = false;
+		canPause = false;
+		#if FEATURE_VIDEO_PLAYBACK
+		if(videoCutscene != null)
+		{
+			videoCutscene.destroy();
+			videoCutscene = cast null;
+		}
+		#end
 
 		if (psychlua.CustomSubstate.instance != null)
 		{
@@ -9556,6 +9336,7 @@ class PlayState extends MusicBeatState
 		conductor.reset();
 		scripts.destroyCurrentScripts();
 		stagesFunc(function(stage:BaseStage) stage.destroy());
+
 
 		// Clear character references
 		mcm.destroyAll();
@@ -9591,16 +9372,28 @@ class PlayState extends MusicBeatState
 		playfield.killDaNotes();
 		BaseNote.globalRgbShaders = [];
 		NoteTypesConfig.clearNoteTypesData();
+		NoteSplash.configs.clear();
 
 		NoteSplash.configs.clear();
 		playfield.resetFields();
 
 		// yutautil.MemoryHelper.freeMemory(this);
 		moveStrumSections = [];
-		instance = cast null;
 		variables.clear();
 		endingSong = true;
 		Paths.clearStoredWithoutStickers();
+
+		FlxTimer.globalManager.clear();
+		FlxTween.globalManager.clear();
+		FlxG.camera.filters = [];
+		FlxG.maxElapsed = 0.1;
+
+		Paths.noteSkinFramesMap.clear();
+		Paths.noteSkinAnimsMap.clear();
+		Paths.popUpFramesMap.clear();
+
+		@:nullSafety(Off)
+		instance = null; // WHERE DID THIS GO????
 
 		super.destroy();
 
@@ -9610,7 +9403,6 @@ class PlayState extends MusicBeatState
 			clientSaveData = null;
 		}
 		trace("Done destroy.");
-		Paths.nukeMemory(true); // LIGHTLY nuke everything
 	}
 
 	var ssLerpTween:Null<FlxTween> = null;

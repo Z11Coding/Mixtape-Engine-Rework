@@ -15,6 +15,10 @@ class NoteGroup extends FlxTypedSpriteGroup<Note>
 	var indexArr:Array<Int> = [];
 	var range:Int = 0;
 
+	public function clearGroup() {
+
+	}
+
 	public function push(n:Note)
 	{
 		pool.push(n);

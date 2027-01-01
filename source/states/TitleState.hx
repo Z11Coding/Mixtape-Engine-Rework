@@ -902,7 +902,7 @@ class TitleState extends MusicBeatState
 		}
 	}
 
-	public var sickBeats:Int = -4; //Basically curBeat but won't be skipped if you hold the tab or resize the screen
+	public var sickBeats:Int = -8; //Basically curBeat but won't be skipped if you hold the tab or resize the screen
 	public static var closedState:Bool = false;
 	var skippedIntro:Bool = false;
 	var increaseVolume:Bool = false;
