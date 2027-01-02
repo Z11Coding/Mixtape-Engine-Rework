@@ -968,7 +968,7 @@ class PlayState extends MusicBeatState
 	var isNotITG:Bool = false;
 
 	// H-Slice BS
-	public var showPopups:Null<Bool>;
+	public var showPopups:Bool = true;
 	public var showRating:Bool = ClientPrefs.data.showComboRating;
 	public var showComboNum:Bool = ClientPrefs.data.showComboNum;
 	public var showCombo:Bool = ClientPrefs.data.showCombo;
@@ -8048,9 +8048,11 @@ class PlayState extends MusicBeatState
 		if (popUpGroup.members.length > 50) popUpGroup.clear();
 
 		if (showRating) {
+			@:nullSafety(Off)
 			comboManager.ratingImage = cpuControlled ? comboManager.forceMarv.image : daRating.image;
 
 			ratingPop = popUpGroup.recycle(Popup);
+			@:nullSafety(Off)
 			ratingPop.setupRatingData(uiPrefix + comboManager.ratingImage + uiPostfix, comboOffsetCustom);
 			ratingPop.ratingOtherStuff();
 			popUpGroup.add(ratingPop);
@@ -8132,6 +8134,7 @@ class PlayState extends MusicBeatState
 			showCombo = false;
 			ratingPop.visible = false;
 			// Show StepMania judgment instead
+			@:nullSafety(Off)
 			showStepManiaJudgement(daRating.name);
 		} else {
 			ratingPop.visible = (!ClientPrefs.data.hideHud && showRating);
