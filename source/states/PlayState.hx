@@ -8985,6 +8985,7 @@ class PlayState extends MusicBeatState
 							if (mechanicsResult[0] != null)
 								mechanicsResult[0].value += note.missHealth * 10;
 							lastKill = 0;
+							COD.setCOD(null, (boyfriend.charName != null && boyfriend.charName != '???' && boyfriend.charName != '' ? '${boyfriend.charName} ' : '') + 'Hit one too many Hurt Notes.');
 						case 'Kill Note':
 							lastKill = 1;
 							FlxG.sound.play(Paths.sound('explosion'));
