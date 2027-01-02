@@ -953,6 +953,7 @@ class PlayState extends MusicBeatState
 	// TPS/NPS System
 	var notesHitArray:Array<Float> = [];
 	var notesHitArrayHead:Int = 0;
+	var _sungThisFrame:haxe.ds.ObjectMap<Character, Int> = new haxe.ds.ObjectMap();
 	public var nps:Int = 0;
 	public var maxNPS:Int = 0;
 	var npsCheck:Int = 0;
@@ -4432,6 +4433,10 @@ class PlayState extends MusicBeatState
 	public var forceModSyncOff:Bool = false;
 	override public function update(elapsed:Float)
 	{
+		_sungThisFrame.clear();
+		// Flush kills queued since last frame (key presses) before any spawn can reuse those sprites.
+		if (playfield.killNotes.length > 0)
+			destroyNotes();
 		amountOfRenderedNotes = 0;
 
 		// === PERFORMANCE OPTIMIZATION: Frame counter and batching ===
@@ -8574,13 +8579,13 @@ class PlayState extends MusicBeatState
 			var result:Dynamic;
 			if (opponentmode)
 			{
-				result = callOnLuas('goodNoteHitPre', [(customStrummer ?? (note.parentStrumline ?? opponentStrumline)).notes.members.indexOf(note), Math.abs(note.noteData), note.noteType, note.isSustainNote]);
+				result = callOnLuas('goodNoteHitPre', [(hasLuaScripts ? (customStrummer ?? (note.parentStrumline ?? opponentStrumline)).notes.members.indexOf(note) : -1), Math.abs(note.noteData), note.noteType, note.isSustainNote]);
 				if(result != LuaUtils.Function_Stop && result != LuaUtils.Function_StopHScript && result != LuaUtils.Function_StopYScript && result != LuaUtils.Function_StopAll) result = callOnHScript('goodNoteHitPre', [note]);
 				if(result != LuaUtils.Function_Stop && result != LuaUtils.Function_StopHScript && result != LuaUtils.Function_StopYScript && result != LuaUtils.Function_StopAll) callOnYScript('goodNoteHitPre', [note]);
 			}
 			else
 			{
-				result = callOnLuas('opponentNoteHitPre', [(customStrummer ?? (note.parentStrumline ?? opponentStrumline)).notes.members.indexOf(note), Math.abs(note.noteData), note.noteType, note.isSustainNote]);
+				result = callOnLuas('opponentNoteHitPre', [(hasLuaScripts ? (customStrummer ?? (note.parentStrumline ?? opponentStrumline)).notes.members.indexOf(note) : -1), Math.abs(note.noteData), note.noteType, note.isSustainNote]);
 				if(result != LuaUtils.Function_Stop && result != LuaUtils.Function_StopHScript && result != LuaUtils.Function_StopYScript && result != LuaUtils.Function_StopAll) result = callOnHScript('opponentNoteHitPre', [note]);
 				if(result != LuaUtils.Function_Stop && result != LuaUtils.Function_StopHScript && result != LuaUtils.Function_StopYScript && result != LuaUtils.Function_StopAll) callOnYScript('opponentNoteHitPre', [note]);
 			}
@@ -8674,7 +8679,7 @@ class PlayState extends MusicBeatState
 				playfield.spawnHoldSplashOnNote(note, true);
 
 			stagesFunc(function(stage:BaseStage) stage.opponentNoteHit(note));
-			var result:Dynamic = callOnLuas('opponentNoteHit', [(customStrummer ?? (note.parentStrumline ?? opponentStrumline)).notes.members.indexOf(note), Math.abs(note.noteData), note.noteType, note.isSustainNote]);
+			var result:Dynamic = callOnLuas('opponentNoteHit', [(hasLuaScripts ? (customStrummer ?? (note.parentStrumline ?? opponentStrumline)).notes.members.indexOf(note) : -1), Math.abs(note.noteData), note.noteType, note.isSustainNote]);
 			if(result != LuaUtils.Function_Stop && result != LuaUtils.Function_StopHScript && result != LuaUtils.Function_StopYScript && result != LuaUtils.Function_StopAll) callOnHScript('opponentNoteHit', [note]);
 			if(result != LuaUtils.Function_Stop && result != LuaUtils.Function_StopHScript && result != LuaUtils.Function_StopYScript && result != LuaUtils.Function_StopAll) callOnYScript('opponentNoteHit', [note]);
 			if (!(note is SustainNote)) {
@@ -8788,7 +8793,7 @@ class PlayState extends MusicBeatState
 			var leData:Int = Math.round(Math.abs(note.noteData));
 			var leType:String = note.noteType;
 
-			var result:Dynamic = callOnLuas('goodNoteHitPre', [(customStrummer ?? (note.parentStrumline ?? playerStrumline)).notes.members.indexOf(note), leData, leType, isSus]);
+			var result:Dynamic = callOnLuas('goodNoteHitPre', [(hasLuaScripts ? (customStrummer ?? (note.parentStrumline ?? playerStrumline)).notes.members.indexOf(note) : -1), leData, leType, isSus]);
 			if(result != LuaUtils.Function_Stop && result != LuaUtils.Function_StopHScript && result != LuaUtils.Function_StopAll) result = callOnHScript('goodNoteHitPre', [note]);
 			if(result != LuaUtils.Function_Stop && result != LuaUtils.Function_StopHScript && result != LuaUtils.Function_StopYScript && result != LuaUtils.Function_StopAll) callOnYScript('goodNoteHitPre', [note]);
 
@@ -9035,7 +9040,7 @@ class PlayState extends MusicBeatState
 
 
 			stagesFunc(function(stage:BaseStage) stage.goodNoteHit(note));
-			var result:Dynamic = callOnLuas('goodNoteHit', [(customStrummer ?? (note.parentStrumline ?? playerStrumline)).notes.members.indexOf(note), leData, leType, isSus]);
+			var result:Dynamic = callOnLuas('goodNoteHit', [(hasLuaScripts ? (customStrummer ?? (note.parentStrumline ?? playerStrumline)).notes.members.indexOf(note) : -1), leData, leType, isSus]);
 			if(result != LuaUtils.Function_Stop && result != LuaUtils.Function_StopHScript && result != LuaUtils.Function_StopAll) result = callOnHScript('goodNoteHit', [note]);
 			if(result != LuaUtils.Function_Stop && result != LuaUtils.Function_StopHScript && result != LuaUtils.Function_StopYScript && result != LuaUtils.Function_StopAll) callOnYScript('goodNoteHit', [note]);
 			if (!(note is SustainNote)) invalidateNote(note);
@@ -9286,8 +9291,8 @@ class PlayState extends MusicBeatState
 	}
 
 	public function invalidateNote(note:Dynamic):Void {
-		if (!playfield.killNotes.contains(note))
-			playfield.killNotes.push(note);
+		// no contains() check: it was O(n^2) in dense sections, and kill() twice is harmless
+		playfield.killNotes.push(note);
 	}
 
 	var noteKill:Null<Dynamic> = null;
@@ -9309,6 +9314,14 @@ class PlayState extends MusicBeatState
 		{
       var resolvedAnim:String = animToPlay ?? (getSingAnimation(note.noteData) + note.animSuffix);
       char.holdTimer = 0;
+      // Restarting the same lane's animation again in one frame changes nothing on screen.
+      if (!note.isSustainNote && (note.noteType == null || note.noteType == ''))
+      {
+        final laneBit:Int = 1 << (Std.int(Math.abs(note.noteData)) & 31);
+        final sung:Int = _sungThisFrame.get(char) ?? 0;
+        if (sung & laneBit != 0) return;
+        _sungThisFrame.set(char, sung | laneBit);
+      }
       final rows = playfield.noteRows[note.mustPress ? 0 : 1];
       final chord = note.row >= 0 && note.row < rows.length ? rows[note.row] : null;
       // Rows contain chart records; a recycled live sprite has a different identity.

@@ -302,7 +302,7 @@ class ScriptManager {
 	public function destroyCurrentScripts() {
 		#if LUA_ALLOWED
 		if (luaArray != null && luaArray.length > 0) { //if there's nothing, simply dont.
-			for (lua in luaArray)
+			for (lua in luaArray.copy())
 			{
 				if (lua != null) {
 					lua.call('onDestroy', []);
@@ -313,7 +313,7 @@ class ScriptManager {
 		}
 
 		if (legacyLuaArray != null && legacyLuaArray.length > 0) { //if there's nothing, simply dont.
-			for (lua in legacyLuaArray)
+			for (lua in legacyLuaArray.copy())
 			{
 				if (lua != null) {
 					lua.call('onDestroy', []);
@@ -329,7 +329,7 @@ class ScriptManager {
 
 		#if HSCRIPT_ALLOWED
 		if (hscriptArray != null && hscriptArray.length > 0) { //if there's nothing, simply dont.
-		for (script in hscriptArray)
+		for (script in hscriptArray.copy())
 			if(script != null)
 			{
 				if(script.exists('onDestroy')) script.call('onDestroy');
@@ -342,7 +342,7 @@ class ScriptManager {
 		#end
 
 		if (yscriptArray != null && yscriptArray.length > 0) { //if there's nothing, simply dont.
-		for (script in yscriptArray)
+		for (script in yscriptArray.copy())
 			if(script != null)
 			{
 				if(script.hasFunction('onDestroy')) script.callFunction('onDestroy');
@@ -352,6 +352,17 @@ class ScriptManager {
 		}
 
 		yscriptArray = [];
+
+		#if PYTHON_ALLOWED
+		if (pyScriptArray != null) {
+			for (script in pyScriptArray.copy())
+				if (script != null) {
+					if (script.exists('onDestroy')) script.call('onDestroy', []);
+					script.destroy();
+				}
+			pyScriptArray = [];
+		}
+		#end
 
 		// Clear tween managers
 		if (modchartTweens != null) {

@@ -17,7 +17,9 @@ class SustainGroup extends FlxTypedSpriteGroup<SustainNote>
 
 	public function push(n:SustainNote)
 	{
-		if (n != null && !pool.contains(n)) pool.push(n);
+		if (n == null || n.pooled) return;
+		n.pooled = true;
+		pool.push(n);
 	}
 
 	public function spawnSustain(castNote:PreloadNotes, ?oldNote:SustainNote, ?parentStrumline:Strumline):SustainNote
@@ -25,6 +27,7 @@ class SustainGroup extends FlxTypedSpriteGroup<SustainNote>
 		if (pool.length > 0)
 		{
 			_ecyc_e = pool.pop();
+			_ecyc_e.pooled = false;
 			_ecyc_e.revive();
 		}
 		else

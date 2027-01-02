@@ -470,6 +470,7 @@ class Strumline extends FlxSpriteGroup
     }
 
     setupNoteGroup("noteSplashes", 50);
+    skipNotes = new NoteGroup(); // animation-only notes, never drawn
 
     if (modchartSong)
     {
@@ -2430,11 +2431,21 @@ class Strumline extends FlxSpriteGroup
 					}
 				}
       }
+      // release the temporary notes so they can be reused
+      if (skipAnim[1]) loopVector[0].kill();
+      if (skipAnim[2] && PlayState.instance.cpuControlled) loopVector[1].kill();
     }
 	}
 
   var randomize = new FlxRandom();
 	var sortOrder = false;
+
+  override public function destroy():Void
+  {
+    if (skipNotes != null) skipNotes.destroy();
+    skipNotes = null;
+    super.destroy();
+  }
 	inline function noteSortShortCut(reverse:Bool) {
 		notes.sort((i, note1, note2) -> NoteGroup.noteSort(note1, note2), ClientPrefs.data.downScroll ? FlxSort.ASCENDING : FlxSort.DESCENDING);
 	}

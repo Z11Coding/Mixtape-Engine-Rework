@@ -21,7 +21,9 @@ class NoteGroup extends FlxTypedSpriteGroup<Note>
 
 	public function push(n:Note)
 	{
-		if (n != null && !pool.contains(n)) pool.push(n);
+		if (n == null || n.pooled) return;
+		n.pooled = true;
+		pool.push(n);
 	}
 
 	public function spawnNote(castNote:PreloadNotes, ?oldNote:Note, ?parentStrumline:Strumline):Note
@@ -29,6 +31,7 @@ class NoteGroup extends FlxTypedSpriteGroup<Note>
 		if (pool.length > 0)
 		{
 			_ecyc_e = pool.pop();
+			_ecyc_e.pooled = false;
 			_ecyc_e.revive();
 		}
 		else

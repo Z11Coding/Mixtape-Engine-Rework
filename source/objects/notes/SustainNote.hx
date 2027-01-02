@@ -35,6 +35,7 @@ class SustainNote extends ZSprite // doesn't use the correct base (ZSpriteProjec
 {
 	public var spawned:Bool = false;
 	public var poolOwner:Null<SustainGroup> = null;
+	public var pooled:Bool = false;
 	public var swapTween:Null<FlxTween> = null;
 	public var swapTweenStarted:Bool = false;
 	public var swapTweenPreviousCopyX:Bool = true;

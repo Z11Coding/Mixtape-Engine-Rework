@@ -3313,6 +3313,8 @@ class PlayfieldManager {
   //General
   public function resetFields() {
     unspawnNotes = [];
+    killNotes = [];
+    perframeFunctions = []; // script closures would otherwise survive into the next song
 
     // cleanup
     isModchartSong = false;

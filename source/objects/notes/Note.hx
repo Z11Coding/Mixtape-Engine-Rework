@@ -32,6 +32,7 @@ class Note extends BaseNote
 	public static var hardAlpha:Float = 1; // For hard mode
 	public var spawned:Bool = false;
 	public var poolOwner:Null<NoteGroup> = null;
+	public var pooled:Bool = false;
 	public var swapTween:Null<FlxTween> = null;
 	public var swapTweenStarted:Bool = false;
 	public var swapTweenPreviousCopyX:Bool = true;
@@ -739,13 +740,18 @@ class Note extends BaseNote
 		var ns = chartNoteData.noteskin ?? "";
 		var tx = chartNoteData.texture ?? "";
 
-		if (oldNote != null)
-			prevNote = oldNote;
-
 		wasGoodHit = hitByOpponent = tooLate = false; // Don't make an update call of this for the note group
     hasBeenHit = hasMissed = false;
     missed = false;
     handledMiss = false;
+    prevNote = oldNote ?? this;
+    nextNote = null;
+    rating = 'unknown';
+    ratingMod = 0;
+    ratingDisabled = false;
+    copyX = copyY = copyAlpha = true;
+    offsetY = offsetAngle = 0;
+    extraData.clear();
 		canBeHit = mayHit = true;
 
 		if (ns.length > 0 && ns != texture) {
