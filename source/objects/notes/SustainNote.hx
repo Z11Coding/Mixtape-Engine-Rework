@@ -231,6 +231,7 @@ class SustainNote extends ZSprite // doesn't use the correct base (ZSpriteProjec
 			Paths.ensureNoteSkin(value);
 			if (frames != @:privateAccess Paths.noteSkinFramesMap.get(value)) frames = @:privateAccess Paths.noteSkinFramesMap.get(value);
 			if (animation != @:privateAccess Paths.noteSkinAnimsMap.get(value)) animation.copyFrom(@:privateAccess Paths.noteSkinAnimsMap.get(value));
+			_animFrames = null; // animations were replaced, reloadNote must rebuild its own
 
 			antialiasing = ClientPrefs.data.antialiasing;
 
@@ -539,7 +540,7 @@ class SustainNote extends ZSprite // doesn't use the correct base (ZSpriteProjec
 		var skinPostfix:String = getNoteSkinPostfix();
 		var customSkin:String = skin + skinPostfix;
 		var path:String = pixelNote ? 'pixelUI/' : '';
-		if(skinPostfix != '' && (customSkin == _lastValidChecked || Paths.fileExists('images/' + path + customSkin + '.png', IMAGE)))
+		if(skinPostfix != '' && (customSkin == _lastValidChecked || Paths.noteSkinFileExists('images/' + path + customSkin + '.png')))
 		{
 			skin = customSkin;
 			_lastValidChecked = customSkin;
@@ -549,9 +550,9 @@ class SustainNote extends ZSprite // doesn't use the correct base (ZSpriteProjec
     //Now lets do a psych 0.6.x and below check to see if the notes ARE there, just not in a noteSkins folder
 		var pixelFolder:String = PlayState.isPixelStage ? 'pixelUI/' : '';
 		var skinPostfix:String = Note.getNoteSkinPostfix();
-		if (Paths.fileExists('images/$pixelFolder$texture$skinPostfix.png', IMAGE)) { // If a varient of a skin exists and is selected, load it
+		if (Paths.noteSkinFileExists('images/$pixelFolder$texture$skinPostfix.png')) { // If a varient of a skin exists and is selected, load it
 			skin = texture + skinPostfix;
-		} else if (Paths.fileExists('images/${pixelFolder}noteSkins/$texture$skinPostfix.png', IMAGE)) { // If a noteSkins folder exists and the note is in it, use that
+		} else if (Paths.noteSkinFileExists('images/${pixelFolder}noteSkins/$texture$skinPostfix.png')) { // If a noteSkins folder exists and the note is in it, use that
 			skin = 'noteSkins/$texture$skinPostfix';
 		}
 
@@ -635,19 +636,31 @@ class SustainNote extends ZSprite // doesn't use the correct base (ZSpriteProjec
 		return skin;
 	}
 
+  // What the current lane animations were built from.
+  var _animFrames:flixel.graphics.frames.FlxFramesCollection;
+  var _animMania:Int = -1;
+  var _animNoteData:Int = -1;
+
   function loadNoteAnims() {
-		for (i in 0...ExtraKeys.keysShit.get(ExtraKeys.mania).get('letters').length)
-		{
-			attemptToAddAnimationByPrefix(ExtraKeys.keysShit.get(ExtraKeys.mania).get('letters')[i] + ' tail', ExtraKeys.colArray4k[ExtraKeys.keysShit.get(ExtraKeys.mania).get('colArray')[noteData]] + ' hold end');
-      attemptToAddAnimationByPrefix(ExtraKeys.keysShit.get(ExtraKeys.mania).get('letters')[i] + ' hold', ExtraKeys.colArray4k[ExtraKeys.keysShit.get(ExtraKeys.mania).get('colArray')[noteData]] + ' hold piece');
-      attemptToAddAnimationByPrefix(ExtraKeys.keysShit.get(ExtraKeys.mania).get('letters')[i] + ' hold', ExtraKeys.keysShit.get(ExtraKeys.mania).get('letters')[i] + ' hold');
-      attemptToAddAnimationByPrefix(ExtraKeys.keysShit.get(ExtraKeys.mania).get('letters')[i] + ' tail', ExtraKeys.keysShit.get(ExtraKeys.mania).get('letters')[i] + ' tail');
+    final letters:Array<String> = ExtraKeys.keysShit.get(ExtraKeys.mania).get('letters');
+    if (_animFrames != frames || _animMania != ExtraKeys.mania || _animNoteData != noteData || !animation.exists(letters[noteData] + ' hold'))
+    {
+      _animFrames = frames;
+      _animMania = ExtraKeys.mania;
+      _animNoteData = noteData;
+  		for (i in 0...ExtraKeys.keysShit.get(ExtraKeys.mania).get('letters').length)
+  		{
+  			attemptToAddAnimationByPrefix(ExtraKeys.keysShit.get(ExtraKeys.mania).get('letters')[i] + ' tail', ExtraKeys.colArray4k[ExtraKeys.keysShit.get(ExtraKeys.mania).get('colArray')[noteData]] + ' hold end');
+        attemptToAddAnimationByPrefix(ExtraKeys.keysShit.get(ExtraKeys.mania).get('letters')[i] + ' hold', ExtraKeys.colArray4k[ExtraKeys.keysShit.get(ExtraKeys.mania).get('colArray')[noteData]] + ' hold piece');
+        attemptToAddAnimationByPrefix(ExtraKeys.keysShit.get(ExtraKeys.mania).get('letters')[i] + ' hold', ExtraKeys.keysShit.get(ExtraKeys.mania).get('letters')[i] + ' hold');
+        attemptToAddAnimationByPrefix(ExtraKeys.keysShit.get(ExtraKeys.mania).get('letters')[i] + ' tail', ExtraKeys.keysShit.get(ExtraKeys.mania).get('letters')[i] + ' tail');
 
-      attemptToAddAnimationByPrefix(ExtraKeys.keysShit.get(ExtraKeys.mania).get('letters')[i] + ' tail', 'pruple end hold');
-      attemptToAddAnimationByPrefix(ExtraKeys.keysShit.get(ExtraKeys.mania).get('letters')[i] + ' tail', ExtraKeys.colArray4k[ExtraKeys.keysShit.get(ExtraKeys.mania).get('colArray')[noteData]] + ' hold end');
+        attemptToAddAnimationByPrefix(ExtraKeys.keysShit.get(ExtraKeys.mania).get('letters')[i] + ' tail', 'pruple end hold');
+        attemptToAddAnimationByPrefix(ExtraKeys.keysShit.get(ExtraKeys.mania).get('letters')[i] + ' tail', ExtraKeys.colArray4k[ExtraKeys.keysShit.get(ExtraKeys.mania).get('colArray')[noteData]] + ' hold end');
 
-      attemptToAddAnimationByPrefix(ExtraKeys.keysShit.get(ExtraKeys.mania).get('letters')[i] + ' hold', ExtraKeys.colArray4k[ExtraKeys.keysShit.get(ExtraKeys.mania).get('colArray')[noteData]] + ' hold piece');
-		}
+        attemptToAddAnimationByPrefix(ExtraKeys.keysShit.get(ExtraKeys.mania).get('letters')[i] + ' hold', ExtraKeys.colArray4k[ExtraKeys.keysShit.get(ExtraKeys.mania).get('colArray')[noteData]] + ' hold piece');
+  		}
+    }
 		setGraphicSize(Std.int(width * ExtraKeys.scales[ExtraKeys.mania]), Std.int(defaultHeight * ExtraKeys.scales[ExtraKeys.mania] * 5));
 		updateHitbox();
 	}

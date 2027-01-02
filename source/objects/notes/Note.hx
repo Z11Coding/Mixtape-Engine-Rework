@@ -82,6 +82,7 @@ class Note extends BaseNote
 			Paths.ensureNoteSkin(value);
 			if (frames != @:privateAccess Paths.noteSkinFramesMap.get(value)) frames = @:privateAccess Paths.noteSkinFramesMap.get(value);
 			if (animation != @:privateAccess Paths.noteSkinAnimsMap.get(value)) animation.copyFrom(@:privateAccess Paths.noteSkinAnimsMap.get(value));
+			_animFrames = null; // animations were replaced, reloadNote must rebuild its own
 
 			antialiasing = ClientPrefs.data.antialiasing;
 
@@ -322,7 +323,7 @@ class Note extends BaseNote
 		var skinPostfix:String = getNoteSkinPostfix();
 		var customSkin:String = skin + skinPostfix;
 		var path:String = pixelNote ? 'pixelUI/' : '';
-		if(skinPostfix != '' && (customSkin == _lastValidChecked || Paths.fileExists('images/' + path + customSkin + '.png', IMAGE)))
+		if(skinPostfix != '' && (customSkin == _lastValidChecked || Paths.noteSkinFileExists('images/' + path + customSkin + '.png')))
 		{
 			skin = customSkin;
 			_lastValidChecked = customSkin;
@@ -332,9 +333,9 @@ class Note extends BaseNote
     //Now lets do a psych 0.6.x and below check to see if the notes ARE there, just not in a noteSkins folder
 		var pixelFolder:String = PlayState.isPixelStage ? 'pixelUI/' : '';
 		var skinPostfix:String = Note.getNoteSkinPostfix();
-		if (Paths.fileExists('images/$pixelFolder$texture$skinPostfix.png', IMAGE)) { // If a varient of a skin exists and is selected, load it
+		if (Paths.noteSkinFileExists('images/$pixelFolder$texture$skinPostfix.png')) { // If a varient of a skin exists and is selected, load it
 			skin = texture + skinPostfix;
-		} else if (Paths.fileExists('images/${pixelFolder}noteSkins/$texture$skinPostfix.png', IMAGE)) { // If a noteSkins folder exists and the note is in it, use that
+		} else if (Paths.noteSkinFileExists('images/${pixelFolder}noteSkins/$texture$skinPostfix.png')) { // If a noteSkins folder exists and the note is in it, use that
 			skin = 'noteSkins/$texture$skinPostfix';
 		}
 
@@ -421,15 +422,24 @@ class Note extends BaseNote
 		return skin;
 	}
 
+  // What the current lane animations were built from.
+  var _animFrames:flixel.graphics.frames.FlxFramesCollection;
+  var _animMania:Int = -1;
+
   function loadNoteAnims() {
     final mapping = ExtraKeys.keysShit.get(ExtraKeys.mania);
     final letters:Array<String> = mapping.get('letters');
     final colors:Array<Int> = mapping.get('colArray');
-    for (i in 0...letters.length)
+    if (_animFrames != frames || _animMania != ExtraKeys.mania || !animation.exists(letters[letters.length - 1]))
     {
-      // Every recycled alias belongs to its own lane, not the sprite's old lane.
-      if (!attemptToAddAnimationByPrefix(letters[i], letters[i] + '0'))
-        attemptToAddAnimationByPrefix(letters[i], ExtraKeys.colArray[colors[i]] + '0');
+      for (i in 0...letters.length)
+      {
+        // Every recycled alias belongs to its own lane, not the sprite's old lane.
+        if (!attemptToAddAnimationByPrefix(letters[i], letters[i] + '0'))
+          attemptToAddAnimationByPrefix(letters[i], ExtraKeys.colArray[colors[i]] + '0');
+      }
+      _animFrames = frames;
+      _animMania = ExtraKeys.mania;
     }
     setGraphicSize(Std.int(width * ExtraKeys.scales[ExtraKeys.mania]));
     updateHitbox();

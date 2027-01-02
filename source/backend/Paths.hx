@@ -76,6 +76,31 @@ class Paths
   public static var noteSkinAnimationMania:Map<String, Int> = new Map();
 	public static var popUpFramesMap:Map<String, FlxFramesCollection> = new Map();
 
+  /** Parsed Sparrow atlases by key, so repeat requests never touch the XML again. */
+  static var sparrowCache:Map<String, FlxAtlasFrames> = new Map();
+
+  /** Note skin lookups. Notes ask for the same few files on every spawn. */
+  static var noteSkinFileCache:Map<String, Bool> = new Map();
+
+  public static function noteSkinFileExists(key:String):Bool
+  {
+    var cacheKey:String = Mods.currentModDirectory + '|' + key;
+    var found:Null<Bool> = noteSkinFileCache.get(cacheKey);
+    if (found == null)
+    {
+      found = fileExists(key, IMAGE);
+      noteSkinFileCache.set(cacheKey, found);
+    }
+    return found;
+  }
+
+  public static function clearSkinLookupCaches():Void
+  {
+    sparrowCache.clear();
+    noteSkinFileCache.clear();
+    noteSkinAnimationMania.clear();
+  }
+
   /** Animation aliases depend on the lane layout, even when the image is shared. */
   public static function ensureNoteSkin(noteSkin:String):Void
   {
@@ -1267,16 +1292,24 @@ class Paths
 	{
 		if(key.contains('psychic')) trace(key, parentFolder, allowGPU);
 		var imageLoaded:FlxGraphic = image(key, parentFolder, allowGPU);
+
+		// Reuse the parsed atlas while it still belongs to this graphic.
+		// (A destroyed atlas has a null parent, so it is rebuilt.)
+		var cached:FlxAtlasFrames = sparrowCache.get(key);
+		if (cached != null && imageLoaded != null && cached.parent == imageLoaded) return cached;
+
 		#if MODS_ALLOWED
 		var xmlExists:Bool = false;
 
 		var xml:String = modsXml(key);
 		if(Paths.exists(xml)) xmlExists = true;
 
-		return FlxAtlasFrames.fromSparrow(imageLoaded, (xmlExists ? File.getContent(xml) : getPath(Language.getFileTranslation('images/$key') + '.xml', TEXT, parentFolder)));
+		var atlas:FlxAtlasFrames = FlxAtlasFrames.fromSparrow(imageLoaded, (xmlExists ? File.getContent(xml) : getPath(Language.getFileTranslation('images/$key') + '.xml', TEXT, parentFolder)));
 		#else
-		return FlxAtlasFrames.fromSparrow(imageLoaded, getPath(Language.getFileTranslation('images/$key') + '.xml', TEXT, parentFolder));
+		var atlas:FlxAtlasFrames = FlxAtlasFrames.fromSparrow(imageLoaded, getPath(Language.getFileTranslation('images/$key') + '.xml', TEXT, parentFolder));
 		#end
+		if (atlas != null) sparrowCache.set(key, atlas);
+		return atlas;
 	}
 
 	inline static public function getPackerAtlas(key:String, ?parentFolder:String = null, ?allowGPU:Bool = true):FlxAtlasFrames

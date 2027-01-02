@@ -145,7 +145,7 @@ class NoteSplash extends ZSprite
 		if (doR)return;*/ //TODO: Psych-ify this later
 
 		// Reuse the parsed config/animations when the same skin is recycled.
-		if (this.texture == null || texture != null && this.texture != texture)
+		if (this.texture == null || texture != null && this.texture != texture && _requestedSplash != texture)
 			loadSplash(texture);
 		setPosition(x, y);
 		animationAmount = 2;
@@ -158,6 +158,9 @@ class NoteSplash extends ZSprite
 	}
 
 	public var maxAnims(default, set):Int = 0;
+	// The skin last asked for, which differs from `texture` when we fell back to another.
+	var _requestedSplash:String;
+
 	public function loadSplash(?splash:String)
 	{
 		config = null;
@@ -169,6 +172,7 @@ class NoteSplash extends ZSprite
 			if (PlayfieldManager.SONG != null && PlayfieldManager.SONG.splashSkin != null && PlayfieldManager.SONG.splashSkin.length > 0) splash = PlayfieldManager.SONG.splashSkin;
 		}
 
+		_requestedSplash = splash;
 		texture = splash;
 		frames = Paths.getSparrowAtlas(texture);
 		if (frames == null)

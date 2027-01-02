@@ -9441,6 +9441,7 @@ class PlayState extends MusicBeatState
 
 		Paths.noteSkinFramesMap.clear();
 		Paths.noteSkinAnimsMap.clear();
+		Paths.clearSkinLookupCaches();
 		Paths.popUpFramesMap.clear();
 
 		@:nullSafety(Off)
