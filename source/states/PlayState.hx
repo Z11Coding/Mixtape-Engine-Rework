@@ -212,6 +212,7 @@ class PlayState extends MusicBeatState
 	// Charts, Playfields, and Notes Manager
 	public var SONG(get, never):SwagSong;
 	public var mania(get, never):Int;
+	private var _cachedAllNotes:Null<NoteGroup> = null;
 	public var notes(get, never):NoteGroup;
 	public var unspawnNotes(get, set):Array<PreloadNotes>;
 	public var eventNotes(get, set):Array<EventNote>;
@@ -248,9 +249,22 @@ class PlayState extends MusicBeatState
 		return ExtraKeys.mania;
 	}
 	private function get_notes():NoteGroup {
-		var allLiveNotes:NoteGroup = new NoteGroup();
-		for (note in playfield.playerStrums.notes.members) allLiveNotes.members.push(note);
-		for (note in playfield.opponentStrums.notes.members) allLiveNotes.members.push(note);
+		// Keep the Psych-compatible combined view reusable instead of allocating
+		// and sorting a new group every time a script reads game.notes.
+		var allLiveNotes:NoteGroup = _cachedAllNotes ?? new NoteGroup();
+		_cachedAllNotes = allLiveNotes;
+		allLiveNotes.members.resize(0);
+
+		if (playfield != null) {
+			var playerLine = playfield.playerStrums;
+			if (playerLine != null && playerLine.notes != null)
+				for (note in playerLine.notes.members) allLiveNotes.members.push(note);
+
+			var opponentLine = playfield.opponentStrums;
+			if (opponentLine != null && opponentLine.notes != null)
+				for (note in opponentLine.notes.members) allLiveNotes.members.push(note);
+		}
+
 		allLiveNotes.fasterSort();
 		return allLiveNotes;
 	}
@@ -937,7 +951,8 @@ class PlayState extends MusicBeatState
 	var judgementCounter:Null<JudCounter> = null;
 
 	// TPS/NPS System
-	var notesHitArray:Array<Date> = [];
+	var notesHitArray:Array<Float> = [];
+	var notesHitArrayHead:Int = 0;
 	public var nps:Int = 0;
 	public var maxNPS:Int = 0;
 	var npsCheck:Int = 0;
@@ -1216,6 +1231,7 @@ class PlayState extends MusicBeatState
 
 		// Initialize TPS/NPS system
 		notesHitArray = [];
+		notesHitArrayHead = 0;
 		nps = 0;
 		maxNPS = 0;
 		npsCheck = 0;
@@ -4483,17 +4499,20 @@ class PlayState extends MusicBeatState
 
 		// TPS/NPS System Update
 		{
-			var i = notesHitArray.length - 1;
-			while (i >= 0)
+			// Use an append-only timestamp window and a head cursor. This avoids
+			// Date allocations, front insertion, and linear searches on every hit.
+			final now:Float = haxe.Timer.stamp();
+			while (notesHitArrayHead < notesHitArray.length
+				&& now - notesHitArray[notesHitArrayHead] > 1.0)
+				notesHitArrayHead++;
+
+			nps = notesHitArray.length - notesHitArrayHead;
+			if (notesHitArrayHead > 256 && notesHitArrayHead * 2 >= notesHitArray.length)
 			{
-				var time:Date = notesHitArray[i];
-				if (time != null && time.getTime() + 1000 < Date.now().getTime())
-					notesHitArray.remove(time);
-				else
-					i = -1; // break the loop
-				i--;
+				notesHitArray.splice(0, notesHitArrayHead);
+				notesHitArrayHead = 0;
 			}
-			nps = notesHitArray.length;
+
 			if (nps > maxNPS)
 				maxNPS = nps;
 
@@ -4991,14 +5010,16 @@ class PlayState extends MusicBeatState
 
 						// Optimize swap note processing with cached conductor position
 						var lastCopyX:Bool = cast daNote.copyX;
-						if (daNote.expectedData != -1 && Math.abs(daNote.strumTime - cachedConductorPos) < 500)
+						if (daNote.expectedData != -1 && Math.abs(daNote.strumTime - cachedConductorPos) < 500 && !daNote.swapTweenStarted)
 						{
 							var gottenStrum = strumGroup;
 
 							if (noteType == 'Swap Note')
 								gottenStrum = invertStrumGroup(gottenStrum);
 
-							FlxTween.tween(daNote, {x: gottenStrum.members[daNote.expectedData].formerPosition.x - 100}, 1, {
+							daNote.swapTweenPreviousCopyX = lastCopyX;
+							daNote.swapTweenStarted = true;
+							daNote.swapTween = FlxTween.tween(daNote, {x: gottenStrum.members[daNote.expectedData].formerPosition.x - 100}, 1, {
 								ease: FlxEase.quadOut,
 								onStart: function(twn:FlxTween)
 								{
@@ -5007,6 +5028,7 @@ class PlayState extends MusicBeatState
 								onComplete: function(twn:FlxTween)
 								{
 									daNote.copyX = lastCopyX;
+									daNote.swapTween = null;
 								}
 							});
 						}
@@ -5032,7 +5054,7 @@ class PlayState extends MusicBeatState
 
 						// Optimize swap note processing with cached conductor position
 						var lastCopyX:Bool = cast daNote.copyX;
-						if (daNote.expectedData != -1 && Math.abs(daNote.strumTime - cachedConductorPos) < 500)
+						if (daNote.expectedData != -1 && Math.abs(daNote.strumTime - cachedConductorPos) < 500 && !daNote.swapTweenStarted)
 						{
 							var gottenStrum = strumGroup;
 
@@ -5040,8 +5062,10 @@ class PlayState extends MusicBeatState
 								gottenStrum = invertStrumGroup(gottenStrum);
 
 							lastCopyX = cast daNote.copyX;
+							daNote.swapTweenPreviousCopyX = lastCopyX;
 							daNote.copyX = false;
-							FlxTween.tween(daNote, {x: (gottenStrum.members[daNote.expectedData].formerPosition.x + (BaseNote.swagWidth / 2) - 100)}, 1, {
+							daNote.swapTweenStarted = true;
+							daNote.swapTween = FlxTween.tween(daNote, {x: (gottenStrum.members[daNote.expectedData].formerPosition.x + (BaseNote.swagWidth / 2) - 100)}, 1, {
 								ease: FlxEase.quadOut,
 								onStart: function(twn:FlxTween)
 								{
@@ -5050,6 +5074,7 @@ class PlayState extends MusicBeatState
 								onComplete: function(twn:FlxTween)
 								{
 									daNote.copyX = lastCopyX;
+									daNote.swapTween = null;
 								}
 							});
 						}
@@ -8767,7 +8792,10 @@ class PlayState extends MusicBeatState
 			if(result == LuaUtils.Function_Stop) return;
 
 			if (note.expectedData != -1)
+			{
+				note.resetSwapTween();
 				FlxTween.cancelTweensOf(note);
+			}
 
 			note.wasGoodHit = true;
 
@@ -8780,7 +8808,7 @@ class PlayState extends MusicBeatState
 			if(!note.hitCausesMiss) //Common notes
 			{
 				// Register note hit for TPS/NPS calculation
-				if (!note.isSustainNote) notesHitArray.unshift(Date.now());
+				if (!note.isSustainNote) notesHitArray.push(haxe.Timer.stamp());
 
 				if(!note.noAnimation)
 				{
@@ -9031,7 +9059,7 @@ class PlayState extends MusicBeatState
 			{
 				// Register noteAlt hit for TPS/NPS calculation
 				if (!(noteAlt is SustainNote))
-					notesHitArray.unshift(Date.now());
+					notesHitArray.push(haxe.Timer.stamp());
 
 				if(!noteAlt.noAnimation)
 				{
@@ -9375,6 +9403,12 @@ class PlayState extends MusicBeatState
 		NoteSplash.configs.clear();
 
 		NoteSplash.configs.clear();
+		// The Psych-compatible aggregate is not part of the Flixel display tree.
+		// Release its references before the playfield destroys/replaces the note groups.
+		if (_cachedAllNotes != null) _cachedAllNotes.members.resize(0);
+		_cachedAllNotes = null;
+		notesHitArray = [];
+		notesHitArrayHead = 0;
 		playfield.resetFields();
 
 		// yutautil.MemoryHelper.freeMemory(this);

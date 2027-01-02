@@ -10,6 +10,7 @@ import flixel.graphics.tile.FlxDrawTrianglesItem.DrawData;
 import flixel.math.FlxAngle;
 import flixel.math.FlxMath;
 import flixel.math.FlxRect;
+import flixel.tweens.FlxTween;
 import flixel.util.FlxColor;
 import lime.math.Vector2;
 import objects.funkin.data.SongNoteData;
@@ -33,6 +34,17 @@ using backend.funkin.util.tools.FloatTools;
 class SustainNote extends ZSprite // doesn't use the correct base (ZSpriteProjected instead of ZSprite), but it should be fine so it's whatever
 {
 	public var spawned:Bool = false;
+	public var poolOwner:Null<SustainGroup> = null;
+	public var swapTween:Null<FlxTween> = null;
+	public var swapTweenStarted:Bool = false;
+	public var swapTweenPreviousCopyX:Bool = true;
+
+	public function resetSwapTween():Void {
+		if (swapTween != null) swapTween.cancel();
+		swapTween = null;
+		if (swapTweenStarted) copyX = swapTweenPreviousCopyX;
+		swapTweenStarted = false;
+	}
 
   public var extraData:Map<String, Dynamic> = new Map<String, Dynamic>();
 	public var noteModData:NoteData;
@@ -1616,6 +1628,9 @@ class SustainNote extends ZSprite // doesn't use the correct base (ZSpriteProjec
     {
       holdResolution = 1;
     }
+    // Match the atlas-hold builder's existing 256-segment ceiling. Without this,
+    // very long holds can generate arbitrarily large per-frame mesh buffers.
+    if (holdResolution > 256) holdResolution = 256;
 
     // Renders the holds to face the direction of travel.
     final spiralHolds:Bool = noteModData.usingSpiralHolds();
@@ -2316,6 +2331,7 @@ class SustainNote extends ZSprite // doesn't use the correct base (ZSpriteProjec
 	var shouldCenterOffsets:Bool = true;
 	public function setupNoteData(chartNoteData:PreloadNotes):Void
 	{
+    resetSwapTween();
     spawned = false;
     hsvShader.hue = 1;
     hsvShader.saturation = 1;
@@ -2481,6 +2497,9 @@ class SustainNote extends ZSprite // doesn't use the correct base (ZSpriteProjec
 
   override public function kill():Void
   {
+    final shouldRecycle:Bool = alive;
+    final owner:Null<SustainGroup> = poolOwner;
+    resetSwapTween();
     super.kill();
 
     // A later segment may already own this lane's recycled cover.
@@ -2502,10 +2521,13 @@ class SustainNote extends ZSprite // doesn't use the correct base (ZSpriteProjec
       if (cover.sustainNote == this) cover.sustainNote = null;
       this.cover = null;
     }
+
+    if (shouldRecycle && owner != null) owner.push(this);
   }
 
   override public function revive():Void
   {
+    resetSwapTween();
     super.revive();
 
     strumTime = 0;
@@ -2524,6 +2546,8 @@ class SustainNote extends ZSprite // doesn't use the correct base (ZSpriteProjec
 
   public override function destroy():Void
   {
+    resetSwapTween();
+    poolOwner = null;
     if (fakeNote != null)
     {
       fakeNote.destroy();

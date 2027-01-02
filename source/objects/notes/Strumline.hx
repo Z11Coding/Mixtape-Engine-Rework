@@ -339,6 +339,7 @@ class Strumline extends FlxSpriteGroup
   public static final INITIAL_OFFSET:Float = -0.275 * STRUMLINE_SIZE;
   public static final NUDGE:Float = 2.0;
   static final NOTE_SPLASH_CAP:Int = 6;
+  static final NOTE_SPAWN_BUDGET:Int = 256;
 
 
   // JS-Engine stuff
@@ -1314,13 +1315,23 @@ class Strumline extends FlxSpriteGroup
   var shownCnt:Int = 0;
   var skipTimeOut:Int = 0;
   var spawnTime:Float = 1500;
+  function resetSpawnDistanceBuffers():Void
+  {
+    if (lDist.length != 8) lDist.resize(8);
+    if (dist.length != 8) dist.resize(8);
+    for (i in 0...8)
+    {
+      lDist[i] = 0;
+      dist[i] = 0;
+    }
+  }
+
   public function noteSpawn()
 	{
     spawnTime = (ClientPrefs.data.dynamicSpawnTime ? (1600 * MegaManager.playfield.songSpeed) : 1600 * ClientPrefs.data.noteSpawnTime);
 		timeout = nanoPosition ? CoolUtil.getNanoTime() : Timer.stamp();
 
-		lDist = []; dist = [];
-		lDist.resize(8); dist.resize(8);
+		resetSpawnDistanceBuffers();
 
 		if (unspawnNotes.length > totalCnt)
 		{
@@ -1339,7 +1350,8 @@ class Strumline extends FlxSpriteGroup
 			shownRealTime = shownTime / 1000;
 			isDisplay = targetNote.strumTime - fixedPosition < shownTime;
 
-			while (isDisplay && limitNC < noteLimit)
+			var processedThisFrame:Int = 0;
+			while (isDisplay && limitNC < noteLimit && processedThisFrame < NOTE_SPAWN_BUDGET)
 			{
 				canBeHit = fixedPosition > targetNote.strumTime; // false is before, true is after
 				tooLate = fixedPosition > targetNote.strumTime + PlayState.instance.noteKillOffset;
@@ -1351,8 +1363,7 @@ class Strumline extends FlxSpriteGroup
 				if (showAfter) {
 					if (!showAgain && !canBeHit) {
 						showAgain = true;
-						lDist = []; dist = [];
-						lDist.resize(8); dist.resize(8);
+						resetSpawnDistanceBuffers();
 						timeout = nanoPosition ? CoolUtil.getNanoTime() : Timer.stamp();
 					}
 				}
@@ -1449,6 +1460,8 @@ class Strumline extends FlxSpriteGroup
               }
             } else ++shownCnt;
           }
+          // Count spawned sprites toward the configured concurrent note limit.
+          limitNC++;
 				} else {
           if (PlayState.instance.startedSong && targetNote != null && !targetNote.wasHit)
           {
@@ -1464,6 +1477,7 @@ class Strumline extends FlxSpriteGroup
           }
 				}
 
+				processedThisFrame++;
 				oldNote = dunceNote; ++totalCnt;
 				if (unspawnNotes.length > totalCnt) targetNote = unspawnNotes[totalCnt]; else break;
 
@@ -1725,8 +1739,9 @@ class Strumline extends FlxSpriteGroup
 
   function updateGhostTapTimer(elapsed:Float):Void
   {
-    // If it's still our turn, don't update the ghost tap timer.
-    if (getNotesOnScreen().length > 0) return;
+    // Avoid allocating a filtered Array on every frame.
+    for (note in notes.members)
+      if (note != null && note.alive && !note.wasGoodHit) return;
 
     ghostTapTimer -= elapsed;
 

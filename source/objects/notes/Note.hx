@@ -2,6 +2,7 @@ package objects.notes;
 
 import backend.animation.PsychAnimationController;
 import backend.modchartSystem.NoteData;
+import flixel.tweens.FlxTween;
 import objects.funkin.graphics.ZSpriteProjected;
 import objects.notes.NoteTypesConfig;
 import objects.notes.SustainSplash;
@@ -30,6 +31,17 @@ class Note extends BaseNote
 {
 	public static var hardAlpha:Float = 1; // For hard mode
 	public var spawned:Bool = false;
+	public var poolOwner:Null<NoteGroup> = null;
+	public var swapTween:Null<FlxTween> = null;
+	public var swapTweenStarted:Bool = false;
+	public var swapTweenPreviousCopyX:Bool = true;
+
+	public function resetSwapTween():Void {
+		if (swapTween != null) swapTween.cancel();
+		swapTween = null;
+		if (swapTweenStarted) copyX = swapTweenPreviousCopyX;
+		swapTweenStarted = false;
+	}
 
 	public var rgbShader:RGBShaderReference;
 
@@ -580,7 +592,8 @@ class Note extends BaseNote
 	public override function destroy()
 	{
 		// This function should ONLY get called as you leave PlayState entirely.
-    // Otherwise, we want the game to keep reusing note sprites to save memory.
+		resetSwapTween();
+		poolOwner = null;
 		super.destroy();
 		_lastValidChecked = '';
 	}
@@ -714,6 +727,7 @@ class Note extends BaseNote
 	var shouldCenterOffsets:Bool = true;
 	public function setupNoteData(chartNoteData:PreloadNotes, ?oldNote:Note):Void
 	{
+		resetSwapTween();
 		spawned = false;
 		hsvShader.hue = 1;
 		hsvShader.saturation = 1;
@@ -730,6 +744,8 @@ class Note extends BaseNote
 
 		wasGoodHit = hitByOpponent = tooLate = false; // Don't make an update call of this for the note group
     hasBeenHit = hasMissed = false;
+    missed = false;
+    handledMiss = false;
 		canBeHit = mayHit = true;
 
 		if (ns.length > 0 && ns != texture) {
@@ -908,7 +924,11 @@ class Note extends BaseNote
 
 	override public function kill():Void
   {
+    final shouldRecycle:Bool = alive;
+    final owner:Null<NoteGroup> = poolOwner;
+    resetSwapTween();
     super.kill();
     vwooshing = false;
+    if (shouldRecycle && owner != null) owner.push(this);
   }
 }
